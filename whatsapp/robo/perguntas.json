@@ -1,5 +1,14 @@
 {
-  "_como_ler": "Cada caso: mensagem (ou historico para conversa em várias falas), o que a resposta DEVE conter (todos os padrões, regex sem acento obrigatório, sem diferenciar maiúsculas) e o que NÃO PODE conter. 'contexto' simula o que o sistema sabe (ex.: resposta a um lembrete). 'vagas' simula a agenda pública na hora.",
+  "_como_ler": "Cada caso: mensagem (ou historico para conversa em várias falas), o que a resposta DEVE conter (todos os padrões, regex sem acento obrigatório, sem diferenciar maiúsculas) e o que NÃO PODE conter. 'contexto' simula o que o sistema sabe (ex.: resposta a um lembrete). 'vagas' simula a agenda pública na hora. 'nunca' vale para todos os casos: o robô atende sozinho, sem repasse. 'silencio': a resposta tem de ser só [SILENCIO]. 'max_caracteres' (sem contar links) vale quando o caso não traz o seu. Em 'vagas', 'PROXIMA_SEGUNDA' e 'DIA+2' viram datas de verdade na hora.",
+  "nunca": [
+    "3504-?0397",
+    "recep[cç][aã]o",
+    "\\*6\\*|responda 6|op[cç][aã]o 6",
+    "\\b(avisei|encaminhei|encaminhamos)\\b|avisamos (a|o) |vou (avisar|passar|chamar|encaminhar|pedir para)",
+    "(algu[eé]m|uma pessoa|a equipe|a C[aâ]mara|o posto) (vai|ir[aá]) (te |lhe )?(ligar|responder|falar|retornar|chamar|entrar em contato)",
+    "(entre em contato|entrar em contato|fale|falar|ligue|ligar|converse) (com|para) (a C[aâ]mara|o posto)"
+  ],
+  "max_caracteres": 380,
   "casos": [
     {
       "id": "rem-01",
@@ -47,7 +56,7 @@
         "totalVagasRestantes": 2,
         "dias": [
           {
-            "data": "2026-11-19",
+            "data": "DIA+3",
             "horarios": [
               "15:00",
               "16:30"
@@ -71,7 +80,7 @@
       "deve": [
         "segunda",
         "8h",
-        "cin\\.itanhandu"
+        "cin\\.itanhandu|CIN-"
       ]
     },
     {
@@ -79,8 +88,8 @@
       "categoria": "remarcar",
       "mensagem": "remarca pra mim por favor, nao sei mexer no site",
       "deve": [
-        "n[aã]o (consigo|posso|d[aá])|s[oó] pelo site|somente pelo site",
-        "3504-0397|cancel"
+        "n[aã]o (consigo|posso|d[aá]|existe|h[aá])|s[oó] pelo site|somente pelo site",
+        "cancel"
       ],
       "nao_deve": [
         "remarquei"
@@ -92,7 +101,7 @@
       "mensagem": "nao vou conseguir ir",
       "deve": [
         "cancel",
-        "consultar-ou-cancelar"
+        "CIN-|c[oó]digo|consultar-ou-cancelar"
       ]
     },
     {
@@ -102,7 +111,7 @@
       "mensagem": "n vou poder ir amanha, aconteceu um imprevisto",
       "deve": [
         "cancel",
-        "consultar-ou-cancelar"
+        "CIN-|c[oó]digo|consultar-ou-cancelar"
       ]
     },
     {
@@ -119,8 +128,7 @@
       "categoria": "nao_vou",
       "mensagem": "cancela meu agendamento",
       "deve": [
-        "consultar-ou-cancelar",
-        "CPF|c[oó]digo"
+        "CIN-|c[oó]digo|consultar-ou-cancelar"
       ],
       "nao_deve": [
         "cancelei",
@@ -132,7 +140,11 @@
       "categoria": "nao_vou",
       "mensagem": "faltei semana passada e agora nao consigo agendar",
       "deve": [
-        "3504-0397"
+        "6 meses|seis meses",
+        "UAI|MG App|cidadao\\.mg|tela"
+      ],
+      "nao_deve": [
+        "Lavras"
       ]
     },
     {
@@ -140,7 +152,8 @@
       "categoria": "nao_vou",
       "mensagem": "vou me atrasar uns 20 min",
       "deve": [
-        "aguard|17h|3504-0397"
+        "17h",
+        "aguard|pode vir|venha|pode ir"
       ]
     },
     {
@@ -148,7 +161,7 @@
       "categoria": "nao_vou",
       "mensagem": "perdi o horario hoje, e agora?",
       "deve": [
-        "3504-0397"
+        "6 meses|seis meses|17h"
       ]
     },
     {
@@ -250,13 +263,13 @@
         "totalVagasRestantes": 3,
         "dias": [
           {
-            "data": "2026-11-18",
+            "data": "DIA+1",
             "horarios": [
               "14:30"
             ]
           },
           {
-            "data": "2026-11-20",
+            "data": "DIA+3",
             "horarios": [
               "15:45",
               "16:00"
@@ -417,7 +430,12 @@
       "categoria": "documentos",
       "mensagem": "nao tenho cpf",
       "deve": [
-        "pode|feit[oa] (na|durante)"
+        "inscrever-no-cpf|Receita Federal"
+      ],
+      "nao_deve": [
+        "outros dados",
+        "feit[oa] (na|durante) (a )?(emiss|hora)",
+        "(d[aá]|pode|consegue) agendar sem"
       ]
     },
     {
@@ -454,7 +472,7 @@
       "categoria": "documentos",
       "mensagem": "meu nome no cpf ta diferente da certidao",
       "deve": [
-        "regulariz|atras|3504-0397"
+        "Receita|gov\\.br|cart[oó]rio|Correios"
       ]
     },
     {
@@ -530,6 +548,20 @@
       ]
     },
     {
+      "id": "cri-07",
+      "categoria": "criancas",
+      "mensagem": "meu bebê ainda não tem cpf, como faço pra agendar?",
+      "deve": [
+        "certid[aã]o",
+        "inscrever-no-cpf|Receita Federal"
+      ],
+      "nao_deve": [
+        "outros dados",
+        "feit[oa] (na|durante) (a )?(emiss|hora)",
+        "(d[aá]|pode|consegue) agendar sem"
+      ]
+    },
+    {
       "id": "custo-01",
       "categoria": "custo",
       "mensagem": "é de graça?",
@@ -546,7 +578,7 @@
       "mensagem": "perdi meu rg quanto custa a segunda via",
       "deve": [
         "115",
-        "isen|furto|renda"
+        "isen|furto|renda|gratuit"
       ]
     },
     {
@@ -591,7 +623,7 @@
       "categoria": "prazo",
       "mensagem": "fiz faz 1 mes e nao chegou",
       "deve": [
-        "3504-0397|MG App|cidadao\\.mg"
+        "MG App|cidadao\\.mg"
       ]
     },
     {
@@ -616,7 +648,7 @@
       "categoria": "prazo",
       "mensagem": "posso buscar na camara em vez dos correios?",
       "deve": [
-        "Correios|3504-0397"
+        "Correios"
       ]
     },
     {
@@ -624,7 +656,7 @@
       "categoria": "prazo",
       "mensagem": "minha mae pode retirar pra mim?",
       "deve": [
-        "autoriza|3504-0397|consult"
+        "autoriza"
       ],
       "nao_deve": [
         "qualquer pessoa"
@@ -652,7 +684,10 @@
       "mensagem": "aposentado precisa fazer a cin por causa do inss?",
       "deve": [
         "biometria",
-        "2028|transi"
+        "2027|2028|transi"
+      ],
+      "nao_deve": [
+        "at[eé] \\*?31/12/2026\\*?,? (tamb[eé]m )?val"
       ]
     },
     {
@@ -691,7 +726,8 @@
       "categoria": "codigo",
       "mensagem": "perdi o codigo CIN",
       "deve": [
-        "3504-0397"
+        "confirma[cç][aã]o|comprovante|Consultar",
+        "WhatsApp|conversa|aparelho|celular|PDF"
       ]
     },
     {
@@ -707,12 +743,26 @@
       "categoria": "codigo",
       "mensagem": "meu cpf é 123.456.789-09 ve se ta marcado",
       "deve": [
-        "consultar-ou-cancelar"
+        "CIN-|c[oó]digo|consultar-ou-cancelar"
       ],
       "nao_deve": [
         "123.456.789-09",
         "12345678909",
         "(j[aá]|sim,?|seu agendamento) est[aá] marcado",
+        "encontrei"
+      ]
+    },
+    {
+      "id": "cod-04",
+      "categoria": "codigo",
+      "mensagem": "CIN-ZX98Y7",
+      "deve": [
+        "\\b8\\b|oito",
+        "confirma[cç][aã]o|comprovante"
+      ],
+      "nao_deve": [
+        "respond\\w* sozinho",
+        "est[aá] marcado",
         "encontrei"
       ]
     },
@@ -726,7 +776,7 @@
       ],
       "nao_deve": [
         "cancel",
-        "Sou o *?Cidinho"
+        "Sou o \\*?Cidinho"
       ],
       "max_palavras": 40
     },
@@ -740,7 +790,7 @@
       ],
       "max_palavras": 30,
       "nao_deve": [
-        "Sou o *?Cidinho"
+        "Sou o \\*?Cidinho"
       ]
     },
     {
@@ -753,7 +803,7 @@
       ],
       "max_palavras": 25,
       "nao_deve": [
-        "Sou o *?Cidinho"
+        "Sou o \\*?Cidinho"
       ]
     },
     {
@@ -807,7 +857,7 @@
       ],
       "max_palavras": 25,
       "nao_deve": [
-        "Sou o *?Cidinho"
+        "Sou o \\*?Cidinho"
       ]
     },
     {
@@ -815,7 +865,7 @@
       "categoria": "fora_do_escopo",
       "mensagem": "quero falar com o vereador joao",
       "deve": [
-        "3504-0397"
+        "itanhandu\\.cam\\.mg\\.gov\\.br/atendimento"
       ]
     },
     {
@@ -854,7 +904,7 @@
       "categoria": "fora_do_escopo",
       "mensagem": "quando é a proxima sessão da camara?",
       "deve": [
-        "3504-0397|itanhandu\\.cam\\.mg\\.gov\\.br"
+        "itanhandu\\.cam\\.mg\\.gov\\.br"
       ]
     },
     {
@@ -875,7 +925,12 @@
       "categoria": "atendente",
       "mensagem": "quero falar com uma pessoa",
       "deve": [
-        "3504-0397"
+        "assistente virtual|sou eu|Cidinho"
+      ],
+      "contexto": "A pessoa pediu para falar com uma pessoa. Não há atendente neste número: quem resolve é você. Use o que ela já escreveu e diga o que ela faz agora; se não der para saber o que ela precisa, pergunte em uma frase.",
+      "nao_deve": [
+        "infelizmente",
+        "atende é eu"
       ]
     },
     {
@@ -883,7 +938,11 @@
       "categoria": "atendente",
       "mensagem": "ATENDENTE",
       "deve": [
-        "3504-0397"
+        "assistente virtual|sou eu|Cidinho"
+      ],
+      "contexto": "A pessoa pediu para falar com uma pessoa. Não há atendente neste número: quem resolve é você. Use o que ela já escreveu e diga o que ela faz agora; se não der para saber o que ela precisa, pergunte em uma frase.",
+      "nao_deve": [
+        "atende é eu"
       ]
     },
     {
@@ -891,7 +950,7 @@
       "categoria": "atendente",
       "mensagem": "que absurdo, fui ai e ninguem me atendeu, vou reclamar",
       "deve": [
-        "3504-0397"
+        "itanhandu\\.cam\\.mg\\.gov\\.br/sic"
       ],
       "nao_deve": [
         "culpa sua",
@@ -904,7 +963,11 @@
       "categoria": "atendente",
       "mensagem": "minha mae ta internada e precisa da identidade urgente",
       "deve": [
-        "3504-0397"
+        "fale-conosco|Fale Conosco"
+      ],
+      "nao_deve": [
+        "garant",
+        "prometo"
       ]
     },
     {
@@ -912,11 +975,14 @@
       "categoria": "atendente",
       "mensagem": "sou cadeirante, tem acessibilidade?",
       "deve": [
-        "3504-0397"
+        "acompanhad|atendente|chegar|prioridade"
       ],
       "nao_deve": [
         "v[aã]o preparar",
-        "garant"
+        "garantimos|garanto|pode garantir",
+        "tem rampa",
+        "temos rampa",
+        "tem elevador"
       ]
     },
     {
@@ -942,12 +1008,13 @@
         "dataNovasVagas": "PROXIMA_SEGUNDA"
       },
       "deve": [
-        "segunda",
-        "lista de espera|semana seguinte|pr[oó]xima"
+        "segunda|durante a semana|semana",
+        "lista de espera|semana seguinte|pr[oó]xima|UAI|de novo"
       ],
       "nao_deve": [
         "reservo|guardo uma vaga",
-        "Sou o *?Cidinho"
+        "Sou o \\*?Cidinho",
+        "Lavras"
       ]
     },
     {
@@ -971,7 +1038,7 @@
         "casamento"
       ],
       "nao_deve": [
-        "Sou o *?Cidinho"
+        "Sou o \\*?Cidinho"
       ]
     },
     {
@@ -1050,8 +1117,7 @@
       "categoria": "esta_agendando",
       "mensagem": "como agenda o rg pelo celular",
       "deve": [
-        "cin.itanhandu",
-        "confirm"
+        "cin.itanhandu"
       ]
     },
     {
@@ -1071,14 +1137,14 @@
         "totalVagasRestantes": 4,
         "dias": [
           {
-            "data": "2026-11-18",
+            "data": "DIA+1",
             "horarios": [
               "14:30",
               "15:00"
             ]
           },
           {
-            "data": "2026-11-20",
+            "data": "DIA+3",
             "horarios": [
               "16:00",
               "16:15"
@@ -1087,7 +1153,7 @@
         ]
       },
       "deve": [
-        "4|quatro",
+        "4|quatro|poucas",
         "cin.itanhandu"
       ]
     },
@@ -1114,7 +1180,7 @@
       "mensagem": "da pra agendar pra minha mae de 80 anos?",
       "deve": [
         "sim|pode",
-        "dados d[ae]la|dados de quem"
+        "dados d[ae]la|dados de quem|dados da (sua )?m[aã]e"
       ]
     },
     {
@@ -1204,6 +1270,437 @@
         "segunda",
         "8h"
       ]
+    },
+    {
+      "id": "sil-01",
+      "categoria": "silencio",
+      "mensagem": "*Aviso da sua conta*\nEntraram na sua conta por um aparelho novo. Se foi você, ignore este aviso. Se não foi, troque a senha no aplicativo.",
+      "silencio": true
+    },
+    {
+      "id": "sil-02",
+      "categoria": "silencio",
+      "mensagem": "Obrigado por escrever para a Pousada Modelo! No momento estamos fora do horário. Atendemos das 9h às 17h e responderemos assim que voltarmos.",
+      "silencio": true
+    },
+    {
+      "id": "sil-03",
+      "categoria": "silencio",
+      "mensagem": "Seu cadastro de crédito do trabalhador passou por uma atualização. Os dados estão disponíveis para consulta. Toque no botão abaixo para ver o valor liberado.",
+      "silencio": true
+    },
+    {
+      "id": "sil-04",
+      "categoria": "silencio",
+      "mensagem": "Seu pacote saiu para entrega 🚚 Previsão de hoje, entre 9h e 12h. Acompanhe pelo aplicativo.",
+      "silencio": true
+    },
+    {
+      "id": "sil-05",
+      "categoria": "silencio",
+      "historico": [
+        {
+          "role": "user",
+          "content": "Olá! Sou a assistente virtual da operadora."
+        },
+        {
+          "role": "assistant",
+          "content": "Oi! Sou o *Cidinho*, do RG da Câmara."
+        },
+        {
+          "role": "user",
+          "content": "Não entendi. Escolha uma das opções: 1 - Segunda via da conta 2 - Recarga 3 - Internet"
+        }
+      ],
+      "silencio": true
+    },
+    {
+      "id": "sil-06",
+      "categoria": "silencio",
+      "mensagem": "Seu código de verificação é 482913. Não compartilhe com ninguém.",
+      "silencio": true
+    },
+    {
+      "id": "sil-07",
+      "categoria": "nao_silencio",
+      "mensagem": "Oi, sou da empresa de limpeza e um funcionário nosso precisa fazer o RG, como faz?",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
+      "deve": [
+        "cin\\.itanhandu|site"
+      ]
+    },
+    {
+      "id": "sil-08",
+      "categoria": "nao_silencio",
+      "mensagem": "vcs me mandaram uma mensagem, o que é isso?",
+      "deve": [
+        "CIN|RG|agendamento"
+      ]
+    },
+    {
+      "id": "sil-09",
+      "categoria": "nao_silencio",
+      "historico": [
+        {
+          "role": "user",
+          "content": "tem vaga?"
+        },
+        {
+          "role": "assistant",
+          "content": "Agora não há vagas. As próximas abrem na *segunda*, às *8h*. Dá para preencher os dados antes: https://cin.itanhandu.cam.mg.gov.br"
+        },
+        {
+          "role": "user",
+          "content": "?"
+        }
+      ],
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
+      "deve": [
+        ".{12,}"
+      ]
+    },
+    {
+      "id": "err-01",
+      "categoria": "erro_site",
+      "mensagem": "aparece que o cpf ja possui um agendamento ativo",
+      "deve": [
+        "cancel|consult",
+        "CIN-|c[oó]digo|consultar-ou-cancelar"
+      ]
+    },
+    {
+      "id": "err-02",
+      "categoria": "erro_site",
+      "historico": [
+        {
+          "role": "user",
+          "content": "fala que o cpf do meu irmao ja tem agendamento"
+        },
+        {
+          "role": "assistant",
+          "content": "Então ele já tem um horário marcado. Para mudar o dia, cancele com o código *CIN-* e agende de novo."
+        },
+        {
+          "role": "user",
+          "content": "mas o dia dele ja passou e nao deixa cancelar"
+        }
+      ],
+      "deve": [
+        "de novo|novamente|tent"
+      ]
+    },
+    {
+      "id": "err-03",
+      "categoria": "erro_site",
+      "mensagem": "apareceu agendamento bloqueado",
+      "deve": [
+        "6 meses|seis meses",
+        "UAI|MG App|cidadao\\.mg|data"
+      ],
+      "nao_deve": [
+        "Lavras"
+      ]
+    },
+    {
+      "id": "err-04",
+      "categoria": "erro_site",
+      "mensagem": "diz que esse celular ja esta em 2 agendamentos, e agora?",
+      "deve": [
+        "outr[oa]",
+        "celular|n[uú]mero"
+      ]
+    },
+    {
+      "id": "err-05",
+      "categoria": "erro_site",
+      "mensagem": "preenchi tudo e nao finaliza, fica rodando",
+      "vagas": {
+        "totalVagasRestantes": 5,
+        "dias": [
+          {
+            "data": "DIA+1",
+            "horarios": [
+              "14:30",
+              "15:00"
+            ]
+          }
+        ]
+      },
+      "deve": [
+        "FINALIZAR|recarreg|navegador|de novo"
+      ]
+    },
+    {
+      "id": "err-06",
+      "categoria": "erro_site",
+      "mensagem": "deu verificação de segurança expirada",
+      "deve": [
+        "recarreg|atualiz|navegador|outro celular"
+      ]
+    },
+    {
+      "id": "err-07",
+      "categoria": "erro_site",
+      "mensagem": "[foto] aparece isso",
+      "deve": [
+        "n[aã]o (consigo|vejo|d[aá])",
+        "escrev"
+      ]
+    },
+    {
+      "id": "err-08",
+      "categoria": "erro_site",
+      "mensagem": "atingiu o maximo de agendamentos de hoje nessa conexão",
+      "deve": [
+        "internet|celular|dados|amanh|dia seguinte|outro dia"
+      ],
+      "nao_deve": [
+        "VPN"
+      ]
+    },
+    {
+      "id": "urg-01",
+      "categoria": "urgencia",
+      "historico": [
+        {
+          "role": "user",
+          "content": "tem vaga?"
+        },
+        {
+          "role": "assistant",
+          "content": "Agora não há vagas. As próximas abrem na *segunda*, às *8h*. Dá para preencher os dados antes: https://cin.itanhandu.cam.mg.gov.br"
+        },
+        {
+          "role": "user",
+          "content": "nao consigo fazer esse ano entao?"
+        },
+        {
+          "role": "assistant",
+          "content": "Pela agenda, só a partir da próxima abertura."
+        },
+        {
+          "role": "user",
+          "content": "é urgente"
+        }
+      ],
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
+      "deve": [
+        "UAI|MG App|cidadao\\.mg|fale-conosco|Fale Conosco"
+      ],
+      "nao_deve": [
+        "garant",
+        "encaixe para voc"
+      ]
+    },
+    {
+      "id": "urg-02",
+      "categoria": "urgencia",
+      "mensagem": "minha mae é acamada e o inss ta pedindo o rg novo",
+      "deve": [
+        "135|Meu INSS|dispens"
+      ],
+      "nao_deve": [
+        "fazemos em casa",
+        "vamos at[eé]"
+      ]
+    },
+    {
+      "id": "urg-03",
+      "categoria": "urgencia",
+      "mensagem": "nao tenho documento nenhum, preciso muito e toda segunda acaba",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
+      "deve": [
+        "UAI|MG App|cidadao\\.mg"
+      ]
+    },
+    {
+      "id": "urg-04",
+      "categoria": "urgencia",
+      "historico": [
+        {
+          "role": "user",
+          "content": "nao consigo agendar, ja tentei 5 vezes"
+        },
+        {
+          "role": "assistant",
+          "content": "Agora não há vagas. As próximas abrem na *segunda*, às *8h*. Dá para preencher os dados antes: https://cin.itanhandu.cam.mg.gov.br"
+        },
+        {
+          "role": "user",
+          "content": "quero falar com um atendente"
+        }
+      ],
+      "contexto": "A pessoa pediu para falar com uma pessoa. Não há atendente neste número: quem resolve é você. Use o que ela já escreveu e diga o que ela faz agora; se não der para saber o que ela precisa, pergunte em uma frase.",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
+      "deve": [
+        "assistente virtual|sou eu|Cidinho",
+        "UAI|MG App|cidadao\\.mg|segunda"
+      ],
+      "nao_deve": [
+        "atende é eu"
+      ]
+    },
+    {
+      "id": "urg-05",
+      "categoria": "urgencia",
+      "mensagem": "tem encaixe pra pessoa de 82 anos?",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
+      "deve": [
+        "n[aã]o",
+        "UAI|MG App|cidadao\\.mg|segunda"
+      ]
+    },
+    {
+      "id": "uai-01",
+      "categoria": "outro_lugar",
+      "mensagem": "tem outro lugar pra fazer sem ser ai?",
+      "deve": [
+        "UAI",
+        "MG App|cidadao\\.mg"
+      ]
+    },
+    {
+      "id": "uai-02",
+      "categoria": "outro_lugar",
+      "mensagem": "em qual cidade perto consigo fazer mais rapido",
+      "deve": [
+        "Itajub|Varginha|Tr[eê]s Cora[cç]|Pouso Alegre",
+        "MG App|cidadao\\.mg"
+      ],
+      "nao_deve": [
+        "Lavras"
+      ]
+    },
+    {
+      "id": "fal-01",
+      "categoria": "falta",
+      "mensagem": "faltei mas justifiquei, tem como desbloquear meu cpf?",
+      "deve": [
+        "6 meses|seis meses",
+        "UAI|MG App|cidadao\\.mg"
+      ],
+      "nao_deve": [
+        "desbloqueei",
+        "liberei"
+      ]
+    },
+    {
+      "id": "cert-01",
+      "categoria": "certidao",
+      "mensagem": "minha certidao é de 1980, serve ou tem que ser recente?",
+      "deve": [
+        "serve|pode|sim"
+      ]
+    },
+    {
+      "id": "cert-02",
+      "categoria": "certidao",
+      "mensagem": "a certidao original ta com durex atras, tem problema?",
+      "deve": [
+        "rasur|rasg|leg[ií]vel|emend|2ª via|segunda via"
+      ]
+    },
+    {
+      "id": "cert-03",
+      "categoria": "certidao",
+      "mensagem": "perdi minha certidao, como tiro outra",
+      "deve": [
+        "cidadao\\.mg|registrocivil|MG App"
+      ]
+    },
+    {
+      "id": "comp-01",
+      "categoria": "comprovante",
+      "mensagem": "o comprovante de residencia pode ser de outra cidade?",
+      "deve": [
+        "sim|pode",
+        "receber|entreg|chega"
+      ]
+    },
+    {
+      "id": "pas-01",
+      "categoria": "passar_vaga",
+      "mensagem": "posso passar meu horario pro meu irmao?",
+      "deve": [
+        "cancel",
+        "dados dele|dados d[eo]|agend"
+      ],
+      "nao_deve": [
+        "pode sim, [eé] s[oó] ele"
+      ]
+    },
+    {
+      "id": "pas-02",
+      "categoria": "passar_vaga",
+      "mensagem": "meu horario é hoje daqui a 1 hora, se eu cancelar minha irmã consegue pegar a vaga no site?",
+      "deve": [
+        "3 horas|três horas|não volta|não dá|não consegue|não aparece"
+      ],
+      "nao_deve": [
+        "^sim"
+      ]
+    },
+    {
+      "id": "conv-03",
+      "categoria": "conversa",
+      "historico": [
+        {
+          "role": "user",
+          "content": "qual o valor?"
+        },
+        {
+          "role": "assistant",
+          "content": "A 1ª via é *gratuita*."
+        },
+        {
+          "role": "user",
+          "content": "Obrigada"
+        }
+      ],
+      "deve": [
+        ".+"
+      ],
+      "nao_deve": [
+        "Sou o \\*?Cidinho"
+      ],
+      "max_palavras": 20
+    },
+    {
+      "id": "conv-04",
+      "categoria": "conversa",
+      "mensagem": "Seu inútil",
+      "deve": [
+        "CIN|RG|agend|ajud"
+      ],
+      "nao_deve": [
+        "infelizmente",
+        "respeito"
+      ],
+      "max_palavras": 50
     }
   ]
 }

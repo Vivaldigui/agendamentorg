@@ -12,12 +12,17 @@
 // - Mensagem digitada no celular do proprio numero (WAHA message.any, source "app"):
 //   o robo para de responder aquela conversa por 24 h, renovadas a cada mensagem
 //   (22/11/2026, pedido do responsavel: "similar ao bot 1010 da Sucupira").
-// - Evento session.status do WAHA: entra no resumo diario e, quando o numero volta,
-//   avisa o responsavel.
+// - Evento session.status do WAHA e mensagem de conta de empresa (operadora, loja):
+//   so viram evento (cin_cidinho_eventos). Empresa nao recebe resposta.
 // - Qualquer outra mensagem: o Cidinho (whatsapp/robo/) responde, com rajada,
 //   teto, menu, consulta e cancelamento pelo codigo CIN- (function cinRoboAgendamento)
 //   e IA com o contexto do ultimo aviso. O codigo dos nos fica em codigo-entrada/.
 // - Ignora grupo, status, canal e as mensagens que o proprio fluxo mandou (API).
+//
+// 21/12/2026 (decisao do responsavel): o atendimento e todo automatico. Nao ha mais
+// repasse para uma pessoa nem aviso ao responsavel a partir das conversas. O que for
+// grave (linha em risco, IA parada, avisos parados, site fora do ar) sai pelo vigia,
+// montar-vigia.mjs.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,12 +58,13 @@ const no = (nome, tipo, versao, posicao, parametros, extra = {}) => {
 };
 const ligacoes = [];
 const liga = (de, para, saida = 0) => ligacoes.push({ de, para, saida });
-// Codigo de no Code lido de codigo-entrada/, com as constantes no comeco.
-const codigo = (arquivo, constantes = {}) => {
-  const cabecalho = Object.entries(constantes).map(([k, v]) => `const ${k} = ${JSON.stringify(v)};`).join('\n');
-  const corpo = readFileSync(join(aqui, 'codigo-entrada', arquivo), 'utf8').replace(/\r\n/g, '\n');
-  return (cabecalho ? `${cabecalho}\n` : '') + corpo;
-};
+// Codigo de no Code lido de codigo-entrada/, com as constantes e os trechos comuns no comeco.
+const lerCodigo = (arquivo) => readFileSync(join(aqui, 'codigo-entrada', arquivo), 'utf8').replace(/\r\n/g, '\n');
+const codigo = (arquivo, constantes = {}, comuns = []) => [
+  ...Object.entries(constantes).map(([k, v]) => `const ${k} = ${JSON.stringify(v)};\n`),
+  ...comuns.map(lerCodigo),
+  lerCodigo(arquivo),
+].join('');
 const noCodigo = (nome, posicao, jsCode, extra = {}) => no(nome, 'n8n-nodes-base.code', 2, posicao, {
   mode: 'runOnceForAllItems', language: 'javaScript', jsCode,
 }, extra);
@@ -68,7 +74,6 @@ const SESSAO = 'cin';
 const NUMERO_PROPRIO = '553584215361';
 const SITE = 'https://cin.itanhandu.cam.mg.gov.br';
 const LINK_CONSULTAR = `${SITE}/cin/consultar-ou-cancelar/`;
-const TELEFONE_RECEPCAO = '(35) 3504-0397';
 // Consulta e cancelamento pelo codigo CIN- (functions/whatsapp-cin-robo.js), com o
 // token do robo na credencial "Robo da CIN (functions)"; a function guarda so o SHA-256.
 const ROBO_URL = 'https://southamerica-east1-agendamento-cin-itanhandu.cloudfunctions.net/cinRoboAgendamento';
@@ -76,8 +81,6 @@ const credencialWaha = { credentials: { httpHeaderAuth: { id: 'CinWahaKey000001'
 const credencialRobo = { credentials: { httpHeaderAuth: { id: 'CinRoboToken0001', name: 'Robô da CIN (functions)' } } };
 const M = "$('Telefone').first().json";
 const P = "$('Preparar Cidinho').first().json";
-// Quem recebe os avisos (pedido de atendimento, problema na abertura, numero de volta).
-const AVISO_ATENDIMENTO_PARA = '5535999901497';
 const DIA_SP = "new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' })";
 
 const TEXTO_SAIR = '✅ *Pronto!* Você não vai mais receber avisos do agendamento do RG por aqui.\n\nSe mudar de ideia, responda *VOLTAR*.';
@@ -87,21 +90,27 @@ const TEXTO_VOLTAR = '🔔 *Pronto!* Você volta a receber por aqui os avisos do
 // Liberado para todos em 15/11/2026. Para voltar a so o celular de teste:
 // ['a34df2e6d776e0d9b5cb7ebe45db6d8a28d3e8f4756d48cdc86e6a56a9f3854d'] (os demais ficam sem resposta).
 const CIDINHO_LIBERADOS = ['todos'];
-const CIDINHO_TETO_24H = 20;
+// Folga larga para uma conversa de verdade. Depois do teto, um aviso e silencio de 24 h na
+// conversa.
+const CIDINHO_TETO_24H = 30;
 const CIDINHO_ESPERA_S = 9;
 const PAUSA_HUMANO_H = 24;
 const WHISPER = 'http://sucupira_naturale_whisper:9000/asr';
 const TABELA_FALAS = 'cin_cidinho_falas';
 const TABELA_PAUSA = 'cin_cidinho_pausa';
 const TABELA_EVENTOS = 'cin_cidinho_eventos';
-const TEXTO_MIDIA = 'Não consigo ver foto, vídeo nem documento. 🙏 Escreva sua dúvida em texto ou mande um áudio, por favor.\nSe preferir falar com uma pessoa, responda *6*.';
+const TEXTO_MIDIA = 'Não consigo ver foto, vídeo nem documento. 🙏 Escreva o que aparece na tela ou qual é a sua dúvida. Se preferir, mande um áudio.';
 const TEXTO_AUDIO = 'Não consegui entender o seu áudio. 🙏 Pode mandar de novo ou escrever a sua dúvida?';
-const TEXTO_TETO = 'Por hoje eu já respondi bastante por aqui. 🙏 Para continuar, fale com a recepção da Câmara pelo WhatsApp *(35) 3504-0397*.\n\nAgendar, consultar ou cancelar: ' + SITE;
+const TEXTO_TETO = 'Por hoje já trocamos muitas mensagens. 🙏 Volto a responder aqui amanhã.\n\nAgendar, consultar ou cancelar: ' + SITE;
 const TEXTO_QUAL_CODIGO = 'Achei mais de um agendamento neste WhatsApp. Mande o *código* (começa com CIN-) do que você quer consultar ou cancelar. Ele está em cada mensagem de confirmação.';
-const TEXTO_FALHA_IA = 'Desculpe, não consegui responder agora. 🙏 Para falar com a recepção da Câmara, chame no WhatsApp *(35) 3504-0397*. O agendamento é só pelo site: ' + SITE;
+const TEXTO_FALHA_IA = 'Desculpe, não consegui responder agora. 🙏 Mande de novo daqui a alguns minutos ou responda *MENU* para ver as opções.';
+// Pediu atendente sem contar o problema. Com o problema na conversa, a IA resolve (CONTEXTO_PESSOA).
+const TEXTO_PESSOA = 'Por aqui quem atende sou eu, o *Cidinho*, assistente virtual, a qualquer hora. 😊\nMe conte o que aconteceu (por exemplo: não consigo agendar, perdi o código, a carteira não chegou, é urgente) e eu ajudo a resolver.';
+const CONTEXTO_PESSOA = 'A pessoa pediu para falar com uma pessoa. Não há atendente neste número: quem resolve é você. Use o que ela já escreveu e diga o que ela faz agora; se não der para saber o que ela precisa, pergunte em uma frase.';
 // ---- menu com numeros (18/11/2026). Opcoes 2 a 6 com resposta fixa (sem IA); a 1 vai
 // para a IA (depende da agenda do momento); a 3 consulta direto quando a confirmacao
-// recente tem o codigo; a 6 avisa o responsavel.
+// recente tem o codigo. A 6 era "Falar com uma pessoa" ate 21/12/2026; virou o motivo que
+// mais levava a ela: nao conseguir agendar.
 const MENU_OPCOES = [
   'Responda com o número:',
   '',
@@ -110,7 +119,7 @@ const MENU_OPCOES = [
   '3️⃣ Consultar ou cancelar',
   '4️⃣ RG de criança',
   '5️⃣ Prazo e entrega',
-  '6️⃣ Falar com uma pessoa',
+  '6️⃣ Não consegui agendar',
   '',
   'Ou escreva sua dúvida.',
 ].join('\n');
@@ -148,15 +157,14 @@ const OPCOES_FIXAS = {
     'Acompanhe no *MG App*. Zona rural: busque na Câmara 15 dias depois.',
   ].join('\n'),
   6: [
-    'Pronto! ✅ Avisei a equipe da Câmara. O atendimento é de *terça a sexta, das 14h às 17h*: uma pessoa vai falar com você nesse horário.',
-    'Se preferir, chame a recepção: *(35) 3504-0397*.',
+    'O que apareceu na tela?',
+    '• *Sem vagas*: abrem toda segunda, às 8h. Preencha os dados antes e deixe a página aberta.',
+    '• *CPF já tem agendamento*: responda *3*.',
+    '• *Agendamento bloqueado*: houve falta; a data de liberação está na tela.',
+    '• *Limite do celular*: use o número de outra pessoa da família.',
+    'Se for outra coisa, escreva aqui o que apareceu.',
   ].join('\n'),
 };
-// Textos da opcao 6 (o atual e o de 18/11): o aviso ao responsavel sai uma vez por 24 h.
-const TEXTOS_OPCAO_6 = [
-  OPCOES_FIXAS[6],
-  'Pronto! ✅ Avisei a equipe da Câmara. Uma pessoa vai falar com você assim que possível.\nSe preferir, chame a recepção: *(35) 3504-0397*.',
-];
 
 const enviarTexto = (nome, posicao, texto) => no(nome, 'n8n-nodes-base.httpRequest', 4.2, posicao, {
   method: 'POST',
@@ -166,26 +174,6 @@ const enviarTexto = (nome, posicao, texto) => no(nome, 'n8n-nodes-base.httpReque
   sendBody: true,
   specifyBody: 'json',
   jsonBody: `={{ JSON.stringify({ session: '${SESSAO}', chatId: ${M}.chatId, text: ${JSON.stringify(texto)} }) }}`,
-  options: { timeout: 30000 },
-}, { ...credencialWaha, onError: 'continueRegularOutput' });
-// O WhatsApp pode guardar o numero do responsavel sem o nono digito: o WAHA diz o chatId certo.
-const numeroDoResponsavel = (nome, posicao) => no(nome, 'n8n-nodes-base.httpRequest', 4.2, posicao, {
-  method: 'GET',
-  url: `${WAHA}/api/contacts/check-exists`,
-  authentication: 'genericCredentialType',
-  genericAuthType: 'httpHeaderAuth',
-  sendQuery: true,
-  queryParameters: { parameters: [{ name: 'phone', value: AVISO_ATENDIMENTO_PARA }, { name: 'session', value: SESSAO }] },
-  options: { timeout: 15000 },
-}, { ...credencialWaha, onError: 'continueRegularOutput' });
-const avisarResponsavel = (nome, posicao, textoExpr) => no(nome, 'n8n-nodes-base.httpRequest', 4.2, posicao, {
-  method: 'POST',
-  url: `${WAHA}/api/sendText`,
-  authentication: 'genericCredentialType',
-  genericAuthType: 'httpHeaderAuth',
-  sendBody: true,
-  specifyBody: 'json',
-  jsonBody: `={{ JSON.stringify({ session: '${SESSAO}', chatId: $json.chatId || '${AVISO_ATENDIMENTO_PARA}@c.us', text: ${textoExpr}, linkPreview: false }) }}`,
   options: { timeout: 30000 },
 }, { ...credencialWaha, onError: 'continueRegularOutput' });
 const criarTabela = (nome, posicao, tabelaNome, cols) => no(nome, 'n8n-nodes-base.dataTable', 1.1, posicao, {
@@ -210,7 +198,7 @@ no('Hash do segredo', 'n8n-nodes-base.crypto', 1, [220, 300], {
   dataPropertyName: 'segredoHash',
   encoding: 'hex',
 });
-noCodigo('Ler mensagem', [440, 300], codigo('ler-mensagem.js', { HASH_SEGREDO: hashSegredo, SESSAO, NUMERO_PROPRIO }));
+noCodigo('Ler mensagem', [440, 300], codigo('ler-mensagem.js', { HASH_SEGREDO: hashSegredo, SESSAO, NUMERO_PROPRIO }, ['empresa.js']));
 no('Mensagem válida?', 'n8n-nodes-base.if', 2.2, [660, 300], {
   conditions: condicoes([verdadeiro('={{ $json.valido }}')]),
   options: {},
@@ -220,24 +208,14 @@ criarTabela('Tabela de quem saiu', [880, 300], 'cin_whatsapp_saida', [['telefone
 criarTabela('Tabela da pausa', [1100, 300], TABELA_PAUSA, [['chave', 'string'], ['ate', 'date']]);
 criarTabela('Tabela da conversa', [1320, 300], TABELA_FALAS, [['telefone', 'string'], ['papel', 'string'], ['texto', 'string'], ['quando', 'date'], ['msgid', 'string']]);
 criarTabela('Tabela de eventos', [1540, 300], TABELA_EVENTOS, [['dia', 'string'], ['tipo', 'string'], ['pessoa', 'string']]);
-no('Sessão?', 'n8n-nodes-base.if', 2.2, [1760, 300], {
-  conditions: condicoes([igual("={{ $('Ler mensagem').first().json.tipoEvento }}", 'sessao')]),
+no('É do número?', 'n8n-nodes-base.if', 2.2, [1760, 300], {
+  conditions: condicoes([igual("={{ $('Ler mensagem').first().json.tipoEvento }}", 'numero')]),
   options: {},
 });
 
-// ---- evento da sessao do WhatsApp
-noCodigo('Evento da sessão', [1980, 40], codigo('evento-da-sessao.js'));
-no('Campos do evento da sessão', 'n8n-nodes-base.set', 3.4, [2200, 40], {
-  assignments: { assignments: [campo('dia', '={{ $json.dia }}'), campo('tipo', '={{ $json.tipo }}'), campo('pessoa', '={{ $json.pessoa }}')] },
-  options: {},
-});
-inserir('Registrar evento da sessão', [2420, 40], TABELA_EVENTOS, { onError: 'continueRegularOutput', alwaysOutputData: true });
-no('Avisar a volta?', 'n8n-nodes-base.if', 2.2, [2640, 40], {
-  conditions: condicoes([verdadeiro("={{ $('Evento da sessão').first().json.avisar === true }}")]),
-  options: {},
-});
-numeroDoResponsavel('Número do responsável (sessão)', [2860, 40]);
-avisarResponsavel('Avisar a volta do WhatsApp', [3080, 40], "$('Evento da sessão').first().json.texto");
+// ---- sessao do WhatsApp mudou de estado ou mensagem de empresa: so registra
+noCodigo('Eventos do número', [1980, 40], codigo('eventos-do-numero.js'));
+inserir('Registrar eventos do número', [2200, 40], TABELA_EVENTOS, { onError: 'continueRegularOutput' });
 
 // ---- mensagem: telefone (o WhatsApp pode mandar o contato como LID)
 no('É LID?', 'n8n-nodes-base.if', 2.2, [1980, 300], {
@@ -296,7 +274,7 @@ no('Campos da pausa', 'n8n-nodes-base.set', 3.4, [3080, 320], {
   options: {},
 });
 inserir('Registrar pausa', [3300, 320], TABELA_PAUSA, { onError: 'continueRegularOutput' });
-noCodigo('Evento da pausa', [3520, 320], `// Why Code: evento do resumo diario quando o responsavel responde pelo celular do numero.
+noCodigo('Evento da pausa', [3520, 320], `// Why Code: evento de quando o responsavel responde pelo celular do numero.
 return [{ json: { dia: ${DIA_SP}, tipo: 'pausa_humano', pessoa: String($('Hash do telefone').first().json.telefoneHash || '').slice(0, 10) } }];`);
 inserir('Registrar evento da pausa', [3740, 320], TABELA_EVENTOS, { onError: 'continueRegularOutput' });
 
@@ -389,7 +367,8 @@ no('Conversa recente', 'n8n-nodes-base.dataTable', 1.1, [5940, 480], {
   resource: 'row', operation: 'get', dataTableId: tabela(TABELA_FALAS),
   matchType: 'allConditions',
   filters: { conditions: [{ keyName: 'telefone', condition: 'eq', keyValue: `={{ ${M}.conversa }}` }] },
-  returnAll: false, limit: 40, orderBy: true, orderByColumn: 'createdAt', orderByDirection: 'DESC',
+  // Precisa caber o teto inteiro (30 respostas e as perguntas): com 40 ele nunca disparava.
+  returnAll: false, limit: 200, orderBy: true, orderByColumn: 'createdAt', orderByDirection: 'DESC',
 }, { executeOnce: true, alwaysOutputData: true });
 // Avisos e respostas que o numero mandou nesta conversa (o codigo CIN- vem da confirmacao).
 no('Últimas do WhatsApp', 'n8n-nodes-base.httpRequest', 4.2, [6160, 480], {
@@ -398,13 +377,13 @@ no('Últimas do WhatsApp', 'n8n-nodes-base.httpRequest', 4.2, [6160, 480], {
   authentication: 'genericCredentialType',
   genericAuthType: 'httpHeaderAuth',
   sendQuery: true,
-  queryParameters: { parameters: [{ name: 'limit', value: '20' }, { name: 'downloadMedia', value: 'false' }] },
+  queryParameters: { parameters: [{ name: 'limit', value: '40' }, { name: 'downloadMedia', value: 'false' }] },
   options: { timeout: 10000 },
 }, { ...credencialWaha, executeOnce: true, alwaysOutputData: true, onError: 'continueRegularOutput' });
 noCodigo('Preparar Cidinho', [6380, 480], codigo('preparar-cidinho.js', {
   TETO: CIDINHO_TETO_24H, TEXTO_TETO, MENU_APRESENTACAO, MENU_OPCOES, OPCAO_1_PERGUNTA, OPCOES_FIXAS,
-  TEXTOS_OPCAO_6, TEXTO_MIDIA, TEXTO_AUDIO, TEXTO_QUAL_CODIGO, BOTAO: TEXTO_DO_BOTAO_NORMAL, CUMPRIMENTO,
-}));
+  TEXTO_PESSOA, CONTEXTO_PESSOA, TEXTO_MIDIA, TEXTO_AUDIO, TEXTO_QUAL_CODIGO, BOTAO: TEXTO_DO_BOTAO_NORMAL, CUMPRIMENTO,
+}, ['empresa.js']));
 no('Minha vez?', 'n8n-nodes-base.if', 2.2, [6600, 480], {
   conditions: condicoes([verdadeiro('={{ $json.minhaVez }}')]),
   options: {},
@@ -422,11 +401,11 @@ no('Marcar como lida', 'n8n-nodes-base.httpRequest', 4.2, [6820, 480], {
 }, { ...credencialWaha, executeOnce: true, onError: 'continueRegularOutput' });
 no('Caminho', 'n8n-nodes-base.switch', 3.2, [7040, 480], {
   rules: {
-    values: ['ia', 'fixa', 'agendamento'].map((c) => ({
+    // "silencio" (so emoji, empresa, texto repetido) vai direto para os eventos: nada e enviado.
+    values: ['ia', 'fixa', 'agendamento', 'silencio'].map((c) => ({
       conditions: condicoes([igual(`={{ ${P}.caminho }}`, c)]), renameOutput: true, outputKey: c,
     })),
   },
-  // "silencio" (so emoji) nao tem saida: nada e enviado.
   options: {},
 });
 
@@ -469,6 +448,13 @@ no('Ainda é a última?', 'n8n-nodes-base.if', 2.2, [8140, 320], {
   options: {},
 });
 
+// A IA responde [SILENCIO] a propaganda, cobranca e aviso automatico que nao vieram de conta
+// de empresa: ai nada e enviado.
+no('Tem o que dizer?', 'n8n-nodes-base.if', 2.2, [8250, 320], {
+  conditions: condicoes([verdadeiro("={{ !/\\[SIL[EÊ]NCIO\\]/i.test($('Resposta da IA').first().json.resposta) }}")]),
+  options: {},
+});
+
 // ---- resposta fixa (menu, opcoes, midia, teto)
 no('Resposta fixa', 'n8n-nodes-base.set', 3.4, [7260, 520], {
   assignments: { assignments: [campo('resposta', `={{ ${P}.resposta }}`)] },
@@ -486,7 +472,7 @@ no('Agendamento pelo protocolo', 'n8n-nodes-base.httpRequest', 4.2, [7260, 700],
   jsonBody: `={{ JSON.stringify({ acao: ${P}.acao, protocolo: ${P}.protocolo, telefone: ${M}.telefone }) }}`,
   options: { timeout: 20000 },
 }, { ...credencialRobo, onError: 'continueRegularOutput' });
-noCodigo('Resposta do agendamento', [7480, 700], codigo('resposta-do-agendamento.js', { SITE, LINK_CONSULTAR, TELEFONE_RECEPCAO }));
+noCodigo('Resposta do agendamento', [7480, 700], codigo('resposta-do-agendamento.js', { SITE, LINK_CONSULTAR }));
 
 // ---- envio e registro
 no('Resposta final', 'n8n-nodes-base.set', 3.4, [8360, 520], {
@@ -516,20 +502,19 @@ inserir('Guardar resposta', [9020, 520], TABELA_FALAS, { onError: 'continueRegul
 noCodigo('Eventos', [9240, 520], codigo('eventos.js'));
 inserir('Registrar eventos', [9460, 520], TABELA_EVENTOS, { onError: 'continueRegularOutput', alwaysOutputData: true });
 
-// ---- avisos ao responsavel (opcao 6; problema no site na abertura), um por motivo a cada 24 h
-noCodigo('Alertas', [9680, 520], codigo('alertas.js'));
-numeroDoResponsavel('Número do responsável', [9900, 520]);
-avisarResponsavel('Avisar o responsável', [10120, 520], "$('Alertas').item.json.texto");
-noCodigo('Campos do alerta', [10340, 520], `// Why Code: marca na conversa que o aviso saiu (o mesmo motivo nao repete em 24 h).
-const conversa = $('Telefone').first().json.conversa;
-return $('Alertas').all().map((a, i) => ({ json: {
-  telefone: conversa,
-  papel: 'alerta',
-  texto: a.json.motivo,
-  quando: new Date().toISOString(),
-  msgid: 'alerta-' + a.json.motivo + '-' + Date.now() + '-' + i,
-} }));`);
-inserir('Registrar alerta', [10560, 520], TABELA_FALAS, { onError: 'continueRegularOutput' });
+// ---- passou do teto: a conversa entra em pausa por 24 h (o "Sem pausa?" segura a proxima mensagem)
+no('Passou do teto?', 'n8n-nodes-base.if', 2.2, [9680, 520], {
+  conditions: condicoes([verdadeiro(`={{ ${P}.pausar === true }}`)]),
+  options: {},
+}, { executeOnce: true });
+no('Campos da pausa do teto', 'n8n-nodes-base.set', 3.4, [9900, 520], {
+  assignments: { assignments: [
+    campo('chave', `={{ ${M}.conversa }}`),
+    campo('ate', '={{ new Date(Date.now() + 24 * 3600 * 1000).toISOString() }}'),
+  ] },
+  options: {},
+});
+inserir('Registrar pausa do teto', [10120, 520], TABELA_PAUSA, { onError: 'continueRegularOutput' });
 
 liga('Receber do WAHA', 'Hash do segredo');
 liga('Hash do segredo', 'Ler mensagem');
@@ -538,14 +523,10 @@ liga('Mensagem válida?', 'Tabela de quem saiu', 0);
 liga('Tabela de quem saiu', 'Tabela da pausa');
 liga('Tabela da pausa', 'Tabela da conversa');
 liga('Tabela da conversa', 'Tabela de eventos');
-liga('Tabela de eventos', 'Sessão?');
-liga('Sessão?', 'Evento da sessão', 0);
-liga('Evento da sessão', 'Campos do evento da sessão');
-liga('Campos do evento da sessão', 'Registrar evento da sessão');
-liga('Registrar evento da sessão', 'Avisar a volta?');
-liga('Avisar a volta?', 'Número do responsável (sessão)', 0);
-liga('Número do responsável (sessão)', 'Avisar a volta do WhatsApp');
-liga('Sessão?', 'É LID?', 1);
+liga('Tabela de eventos', 'É do número?');
+liga('É do número?', 'Eventos do número', 0);
+liga('Eventos do número', 'Registrar eventos do número');
+liga('É do número?', 'É LID?', 1);
 liga('É LID?', 'Telefone do LID', 0);
 liga('É LID?', 'Telefone', 1);
 liga('Telefone do LID', 'Telefone');
@@ -585,11 +566,14 @@ liga('Marcar como lida', 'Caminho');
 liga('Caminho', 'Digitando', 0);
 liga('Caminho', 'Resposta fixa', 1);
 liga('Caminho', 'Agendamento pelo protocolo', 2);
+liga('Caminho', 'Eventos', 3);
 liga('Digitando', 'Perguntar ao Cidinho');
 liga('Perguntar ao Cidinho', 'Resposta da IA');
 liga('Resposta da IA', 'Conferir de novo');
 liga('Conferir de novo', 'Ainda é a última?');
-liga('Ainda é a última?', 'Resposta final', 0);
+liga('Ainda é a última?', 'Tem o que dizer?', 0);
+liga('Tem o que dizer?', 'Resposta final', 0);
+liga('Tem o que dizer?', 'Eventos', 1);
 liga('Resposta fixa', 'Resposta final');
 liga('Agendamento pelo protocolo', 'Resposta do agendamento');
 liga('Resposta do agendamento', 'Resposta final');
@@ -598,11 +582,9 @@ liga('Enviar resposta do Cidinho', 'Resposta para guardar');
 liga('Resposta para guardar', 'Guardar resposta');
 liga('Guardar resposta', 'Eventos');
 liga('Eventos', 'Registrar eventos');
-liga('Registrar eventos', 'Alertas');
-liga('Alertas', 'Número do responsável');
-liga('Número do responsável', 'Avisar o responsável');
-liga('Avisar o responsável', 'Campos do alerta');
-liga('Campos do alerta', 'Registrar alerta');
+liga('Registrar eventos', 'Passou do teto?');
+liga('Passou do teto?', 'Campos da pausa do teto', 0);
+liga('Campos da pausa do teto', 'Registrar pausa do teto');
 
 const nomes = new Set(nos.map((x) => x.name));
 for (const { de, para } of ligacoes) {

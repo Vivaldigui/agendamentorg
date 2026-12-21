@@ -1,0 +1,550 @@
+{
+  "id": "CinWhatsResumo1",
+  "name": "CIN — vigia do WhatsApp (só avisa o responsável se for grave)",
+  "active": false,
+  "nodes": [
+    {
+      "id": "c4000000-0000-4000-8000-000000000001",
+      "name": "A cada 10 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        100
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "3-59/10 * * * *"
+            }
+          ]
+        }
+      },
+      "notes": "Minutos 3, 13, 23…: longe das rodadas de envio (:00, :05, :10…).",
+      "notesInFlow": true
+    },
+    {
+      "id": "c4000000-0000-4000-8000-000000000002",
+      "name": "Rodar agora",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cin-vigia",
+        "responseMode": "lastNode",
+        "options": {
+          "ipWhitelist": "127.0.0.1,::1,::ffff:127.0.0.1"
+        }
+      },
+      "webhookId": "c4a1e2d4-6b7f-4c21-9a3e-7d2b8e4f1d05"
+    },
+    {
+      "id": "c4000000-0000-4000-8000-000000000003",
+      "name": "Sessão do WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        200
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://camara-itanhandu_waha-cin:3000/api/sessions/cin",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CinWahaKey000001",
+          "name": "WAHA da CIN"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c4000000-0000-4000-8000-000000000004",
+      "name": "Eventos recentes",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        200
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "cin_cidinho_eventos"
+        },
+        "matchType": "anyCondition",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "dia",
+              "condition": "eq",
+              "keyValue": "={{ new Date(Date.now() - 0 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) }}"
+            },
+            {
+              "keyName": "dia",
+              "condition": "eq",
+              "keyValue": "={{ new Date(Date.now() - 1 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }) }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c4000000-0000-4000-8000-000000000005",
+      "name": "Situação dos avisos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        200
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://southamerica-east1-agendamento-cin-itanhandu.cloudfunctions.net/cinRoboAgendamento",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ acao: \"status\" }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CinRoboToken0001",
+          "name": "Robô da CIN (functions)"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c4000000-0000-4000-8000-000000000006",
+      "name": "Agenda do site",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        200
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "https://cin.itanhandu.cam.mg.gov.br/api/agenda-publica",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c4000000-0000-4000-8000-000000000007",
+      "name": "Decidir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const SITE = \"https://cin.itanhandu.cam.mg.gov.br\";\nconst NUMERO = \"(35) 98421-5361\";\n// Why Code: junta sessao do WhatsApp, eventos, avisos do agendamento e site e decide duas\n// coisas: reiniciar a sessao sozinho e se ha algo grave para dizer ao responsavel. Grave e\n// so o que depende dele; cada motivo sai no maximo uma vez a cada 24 h, das 7h as 22h.\n// Constantes (montar-vigia.mjs): SITE, NUMERO\nconst dados = $getWorkflowStaticData('global');\nconst chamada = $('Rodar agora').isExecuted ? ($('Rodar agora').first().json.body || {}) : {};\nconst simulado = chamada.simular === true;\n// Na simulacao nada muda: nem a memoria do vigia, nem a sessao, nem mensagem.\nconst estado = simulado ? JSON.parse(JSON.stringify(dados)) : dados;\nestado.avisado = estado.avisado || {};\nconst agora = Date.now();\nconst HORA = 3600 * 1000;\nconst ms = (q) => {\n  if (q && typeof q.getTime === 'function') return q.getTime();\n  const t = String(q || '');\n  return new Date(/[zZ]$|[+-]\\d\\d:?\\d\\d$/.test(t) ? t : t.replace(' ', 'T') + 'Z').getTime();\n};\nconst sp = (op) => new Date(agora).toLocaleString('en-CA', { timeZone: 'America/Sao_Paulo', hour12: false, ...op });\nconst hojeISO = new Date(agora).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });\nconst horaSP = Number(sp({ hour: '2-digit' })) % 24;\n\n// ---- sessao do WhatsApp: parada em duas rodadas seguidas, reinicia (no maximo 6 vezes por dia)\nconst sessao = String(($('Sessão do WhatsApp').first().json || {}).status || 'SEM_RESPOSTA').toUpperCase();\nconst parada = ['STOPPED', 'FAILED', 'STARTING'].includes(sessao);\nestado.parada = parada ? (estado.parada || 0) + 1 : 0;\nif (!estado.reinicios || estado.reinicios.dia !== hojeISO) estado.reinicios = { dia: hojeISO, vezes: 0, ultimo: 0 };\nconst reiniciar = !simulado && estado.parada >= 2 && estado.reinicios.vezes < 6 && agora - estado.reinicios.ultimo > 25 * 60 * 1000;\nif (reiniciar) { estado.reinicios.vezes += 1; estado.reinicios.ultimo = agora; }\n\n// ---- eventos (sem texto nem telefone)\nconst eventos = $('Eventos recentes').all().map((i) => i.json).filter((r) => r && r.tipo)\n  .map((r) => ({ dia: r.dia, tipo: r.tipo, pessoa: r.pessoa || '', em: ms(r.createdAt) || 0 }));\nconst pessoas = (lista) => new Set(lista.map((e) => e.pessoa).filter(Boolean)).size;\nconst desde = (motivo, horas) => Math.max(agora - horas * HORA, estado.avisado[motivo] || 0);\nconst doTipo = (tipos, inicio) => eventos.filter((e) => tipos.includes(e.tipo) && e.em > inicio);\n\nconst graves = {};\n// A operadora avisou que a linha vai ser cancelada ou bloqueada.\nif (doTipo(['linha_em_risco'], desde('linha', 24)).length) {\n  graves.linha = '📵 *A linha pode ser cancelada.* A operadora avisou neste número. Faça uma recarga no ' + NUMERO + ' pelo app da operadora. Sem a linha, o Cidinho e os lembretes param.';\n}\n// A IA falha com mais de uma pessoa e em pelo menos metade das perguntas das ultimas 6 h.\nconst falhas = doTipo(['falha_ia'], desde('ia', 6));\nconst perguntas = doTipo(['ia', 'opcao_1'], desde('ia', 6));\nif (falhas.length >= 3 && pessoas(falhas) >= 2 && falhas.length * 2 >= perguntas.length) {\n  graves.ia = '🤖 *O Cidinho não está conseguindo responder*: ' + pessoas(falhas) + ' pessoas receberam só a mensagem de falha nas últimas horas. O mais comum é o crédito da Anthropic ter acabado: console.anthropic.com';\n}\n// Confirmacao, lembrete e \"RG chegou\" parados: so se religa a mao.\nconst avisos = $('Situação dos avisos').first().json || {};\nif (avisos.ok === true && avisos.disjuntor === true) {\n  graves.avisos = '🛑 *As confirmações e os lembretes do agendamento pararam* depois de falhas seguidas no envio. Para religar, apague o documento whatsapp_controle/disjuntor no Firebase.';\n}\n// Site sem resposta em duas rodadas seguidas, ou tres pessoas com erro na mesma abertura.\nconst agenda = $('Agenda do site').first().json || {};\nestado.siteFora = Array.isArray(agenda.dias) ? 0 : (estado.siteFora || 0) + 1;\nconst comErro = pessoas(eventos.filter((e) => e.tipo === 'problema_site' && e.dia === hojeISO && e.em > (estado.avisado.site || 0)));\nif (estado.siteFora >= 2) graves.site = '🌐 *O site do agendamento não está respondendo*: ' + SITE;\nelse if (comErro >= 3) graves.site = '🌐 *' + comErro + ' pessoas relataram erro no site* na abertura de hoje. Vale abrir e testar: ' + SITE;\n\nconst motivos = Object.keys(graves).filter((m) => agora - (estado.avisado[m] || 0) > 24 * HORA);\nconst texto = motivos.length ? ['🔔 *WhatsApp do RG: precisa de você*', ...motivos.map((m) => graves[m])].join('\\n\\n') : '';\nconst hoje = {};\nfor (const e of eventos) if (e.dia === hojeISO) hoje[e.tipo] = (hoje[e.tipo] || 0) + 1;\nreturn [{ json: {\n  enviar: !simulado && motivos.length > 0 && horaSP >= 7 && horaSP < 22,\n  reiniciar, motivos, texto, simulado, sessao,\n  site: estado.siteFora ? 'sem resposta' : 'ok',\n  avisos: avisos.ok === true ? { disjuntor: avisos.disjuntor === true, enviadosHoje: avisos.enviadosHoje } : 'sem resposta',\n  hoje, pessoasHoje: pessoas(eventos.filter((e) => e.dia === hojeISO && e.tipo === 'resposta')),\n} }];\n"
+      }
+    },
+    {
+      "id": "c4000000-0000-4000-8000-000000000009",
+      "name": "Reiniciar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c4000000-0000-4000-8000-000000000008",
+              "leftValue": "={{ $('Decidir').first().json.reiniciar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c4000000-0000-4000-8000-000000000010",
+      "name": "Reiniciar sessão",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1680,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://camara-itanhandu_waha-cin:3000/api/sessions/cin/restart",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CinWahaKey000001",
+          "name": "WAHA da CIN"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c4000000-0000-4000-8000-000000000012",
+      "name": "Avisar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1920,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c4000000-0000-4000-8000-000000000011",
+              "leftValue": "={{ $('Decidir').first().json.enviar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c4000000-0000-4000-8000-000000000013",
+      "name": "Número do responsável",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2160,
+        100
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://camara-itanhandu_waha-cin:3000/api/contacts/check-exists",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "phone",
+              "value": "5535999901497"
+            },
+            {
+              "name": "session",
+              "value": "cin"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CinWahaKey000001",
+          "name": "WAHA da CIN"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c4000000-0000-4000-8000-000000000014",
+      "name": "Avisar o responsável",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        100
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://camara-itanhandu_waha-cin:3000/api/sendText",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session: 'cin', chatId: $json.chatId || '5535999901497@c.us', text: $('Decidir').first().json.texto, linkPreview: false }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CinWahaKey000001",
+          "name": "WAHA da CIN"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c4000000-0000-4000-8000-000000000015",
+      "name": "Marcar avisado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        100
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: guarda quando cada motivo foi avisado. Se o envio falhou, a proxima rodada tenta de novo.\nif (!$input.first().json.error) {\n  const dados = $getWorkflowStaticData('global');\n  dados.avisado = dados.avisado || {};\n  for (const m of $('Decidir').first().json.motivos) dados.avisado[m] = Date.now();\n}\nreturn [{ json: { avisado: !$input.first().json.error } }];"
+      }
+    },
+    {
+      "id": "c4000000-0000-4000-8000-000000000016",
+      "name": "Resultado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2880,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Why Code: resposta do \"Rodar agora\": a decisao e a contagem do dia, sem texto nem telefone de ninguem.\nreturn [{ json: { ...$('Decidir').first().json, enviado: $('Marcar avisado').isExecuted ? $('Marcar avisado').first().json.avisado : false } }];"
+      }
+    }
+  ],
+  "connections": {
+    "A cada 10 minutos": {
+      "main": [
+        [
+          {
+            "node": "Sessão do WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rodar agora": {
+      "main": [
+        [
+          {
+            "node": "Sessão do WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sessão do WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Eventos recentes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eventos recentes": {
+      "main": [
+        [
+          {
+            "node": "Situação dos avisos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Situação dos avisos": {
+      "main": [
+        [
+          {
+            "node": "Agenda do site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agenda do site": {
+      "main": [
+        [
+          {
+            "node": "Decidir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decidir": {
+      "main": [
+        [
+          {
+            "node": "Reiniciar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reiniciar?": {
+      "main": [
+        [
+          {
+            "node": "Reiniciar sessão",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reiniciar sessão": {
+      "main": [
+        [
+          {
+            "node": "Avisar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar?": {
+      "main": [
+        [
+          {
+            "node": "Número do responsável",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Número do responsável": {
+      "main": [
+        [
+          {
+            "node": "Avisar o responsável",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Avisar o responsável": {
+      "main": [
+        [
+          {
+            "node": "Marcar avisado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar avisado": {
+      "main": [
+        [
+          {
+            "node": "Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "tags": []
+}

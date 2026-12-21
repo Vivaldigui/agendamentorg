@@ -49,7 +49,7 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const HASH_SEGREDO = \"7ee64e43f403e0f523a65fcffe619a7bb9c3cd402574f694e9093be55e383af5\";\nconst SESSAO = \"cin\";\nconst NUMERO_PROPRIO = \"553584215361\";\n// Why Code: confere o segredo e separa, num passo so, mensagem de alguem, mensagem\n// digitada no celular do proprio numero (pausa o robo) e evento da sessao do WhatsApp;\n// normaliza o comando (SAIR/VOLTAR).\n// Constantes (montar-entrada.mjs): HASH_SEGREDO, SESSAO, NUMERO_PROPRIO\nconst entrada = $('Hash do segredo').first().json;\nconst corpo = entrada.body || {};\nconst p = corpo.payload || {};\nconst autorizado = entrada.segredoHash === HASH_SEGREDO;\nconst evento = String(corpo.event || '');\nconst daSessao = corpo.session === SESSAO;\n\nif (evento === 'session.status') {\n  return [{ json: { valido: autorizado && daSessao, autorizado, tipoEvento: 'sessao', status: String(p.status || ''), chatId: '', ehLid: false, comando: 'sessao' } }];\n}\n\nconst deMim = p.fromMe === true;\nconst origem = String(p.source || '');\n// O WAHA poe o chat em \"from\" tambem nas mensagens do proprio numero. Se vier o\n// proprio numero ali, o chat esta em \"to\".\nlet chat = String(p.from || '');\nconst proprio = String((corpo.me && corpo.me.id) || NUMERO_PROPRIO).split('@')[0].split(':')[0];\nif (deMim && p.to && (!chat || chat.split('@')[0].split(':')[0] === proprio)) chat = String(p.to);\nconst ehChat = /@(c\\.us|lid|s\\.whatsapp\\.net)$/.test(chat);\nconst ehMensagem = evento === 'message' || evento === 'message.any';\n// Do proprio numero, so a mensagem digitada no celular (source \"app\") conta: ela\n// pausa o robo naquela conversa. A que saiu pela API (avisos e respostas) e ignorada.\nconst valido = autorizado && ehMensagem && daSessao && ehChat && (!deMim || origem === 'app');\nconst normal = String(p.body || '').normalize('NFD').replace(/[̀-ͯ]/g, '')\n  .toUpperCase().replace(/[^A-Z]+/g, ' ').trim();\nlet comando = 'outro';\nif (deMim) comando = 'pausar';\nelse if (['SAIR', 'PARAR', 'PARE', 'STOP'].includes(normal)) comando = 'sair';\nelse if (['VOLTAR', 'VOLTA'].includes(normal)) comando = 'voltar';\nreturn [{ json: { valido, autorizado, tipoEvento: 'mensagem', chatId: chat, ehLid: chat.endsWith('@lid'), comando } }];\n"
+        "jsCode": "const HASH_SEGREDO = \"7ee64e43f403e0f523a65fcffe619a7bb9c3cd402574f694e9093be55e383af5\";\nconst SESSAO = \"cin\";\nconst NUMERO_PROPRIO = \"553584215361\";\n// Comum a \"Ler mensagem\" e \"Preparar Cidinho\" (montar-entrada.mjs junta este trecho aos dois).\n// Conta de empresa na API oficial do WhatsApp (operadora, loja, entrega): o emissor do nome\n// verificado e \"ent:wa\". O WhatsApp Business de quem e daqui e \"smb:wa\" e continua atendido.\n// Do outro lado nao ha ninguem lendo: responder faria dois robos conversarem sem fim.\nconst deEmpresa = (m) => {\n  const bruto = (m && m._data) || {};\n  const emissor = String((((bruto.Info || {}).VerifiedName || {}).Details || {}).issuer || '');\n  return emissor === 'ent:wa' || Boolean((bruto.Message || {}).templateMessage);\n};\n// Aviso da operadora de que a linha deste numero vai ser cancelada ou bloqueada (falta de\n// recarga). Sem a linha, o Cidinho e os lembretes param: e um dos casos que o vigia avisa.\nconst linhaEmRisco = (texto) => {\n  const t = String(texto || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();\n  const LINHA = '(linha|chip|numero de (celular|telefone)|(este|seu) numero(?! d[eo] (pedido|protocolo|cartao)))';\n  return new RegExp('\\\\b' + LINHA + '\\\\b[^.!?]{0,80}\\\\b(cancelad|suspens|bloquead|desativad)').test(t)\n    || new RegExp('\\\\b(cancelamento|suspensao|bloqueio|desativacao) d[aeo] (sua |seu |esta |este )?' + LINHA + '\\\\b').test(t);\n};\n// Why Code: confere o segredo e separa, num passo so, mensagem de alguem, mensagem\n// digitada no celular do proprio numero (pausa o robo), mensagem de empresa (sem resposta)\n// e evento da sessao do WhatsApp; normaliza o comando (SAIR/VOLTAR).\n// Constantes (montar-entrada.mjs): HASH_SEGREDO, SESSAO, NUMERO_PROPRIO. Funcoes: empresa.js\nconst entrada = $('Hash do segredo').first().json;\nconst corpo = entrada.body || {};\nconst p = corpo.payload || {};\nconst autorizado = entrada.segredoHash === HASH_SEGREDO;\nconst evento = String(corpo.event || '');\nconst daSessao = corpo.session === SESSAO;\n\nif (evento === 'session.status') {\n  return [{ json: { valido: autorizado && daSessao, autorizado, tipoEvento: 'numero', tipos: ['sessao_' + (String(p.status || '').toLowerCase() || 'desconhecido')], chatId: '', ehLid: false, comando: 'sessao' } }];\n}\n\nconst deMim = p.fromMe === true;\nconst origem = String(p.source || '');\n// O WAHA poe o chat em \"from\" tambem nas mensagens do proprio numero. Se vier o\n// proprio numero ali, o chat esta em \"to\".\nlet chat = String(p.from || '');\nconst proprio = String((corpo.me && corpo.me.id) || NUMERO_PROPRIO).split('@')[0].split(':')[0];\nif (deMim && p.to && (!chat || chat.split('@')[0].split(':')[0] === proprio)) chat = String(p.to);\nconst ehChat = /@(c\\.us|lid|s\\.whatsapp\\.net)$/.test(chat);\nconst ehMensagem = evento === 'message' || evento === 'message.any';\n// Do proprio numero, so a mensagem digitada no celular (source \"app\") conta: ela\n// pausa o robo naquela conversa. A que saiu pela API (avisos e respostas) e ignorada.\nconst valido = autorizado && ehMensagem && daSessao && ehChat && (!deMim || origem === 'app');\n// Empresa: nao responde, so registra o evento (o vigia avisa se a linha estiver em risco).\nif (valido && !deMim && deEmpresa(p)) {\n  const tipos = ['empresa', ...(linhaEmRisco(p.body) ? ['linha_em_risco'] : [])];\n  return [{ json: { valido, autorizado, tipoEvento: 'numero', tipos, chatId: chat, ehLid: chat.endsWith('@lid'), comando: 'empresa' } }];\n}\nconst normal = String(p.body || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n  .toUpperCase().replace(/[^A-Z]+/g, ' ').trim();\nlet comando = 'outro';\nif (deMim) comando = 'pausar';\nelse if (['SAIR', 'PARAR', 'PARE', 'STOP'].includes(normal)) comando = 'sair';\nelse if (['VOLTAR', 'VOLTA'].includes(normal)) comando = 'voltar';\nreturn [{ json: { valido, autorizado, tipoEvento: 'mensagem', chatId: chat, ehLid: chat.endsWith('@lid'), comando } }];\n"
       }
     },
     {
@@ -228,7 +228,7 @@
     },
     {
       "id": "c2000000-0000-4000-8000-000000000011",
-      "name": "Sessão?",
+      "name": "É do número?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
@@ -247,7 +247,7 @@
             {
               "id": "c2000000-0000-4000-8000-000000000010",
               "leftValue": "={{ $('Ler mensagem').first().json.tipoEvento }}",
-              "rightValue": "sessao",
+              "rightValue": "numero",
               "operator": {
                 "type": "string",
                 "operation": "equals"
@@ -261,7 +261,7 @@
     },
     {
       "id": "c2000000-0000-4000-8000-000000000012",
-      "name": "Evento da sessão",
+      "name": "Eventos do número",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
@@ -271,51 +271,16 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// Why Code: registra a mudanca de estado da sessao do WhatsApp (WAHA, evento\n// session.status) e decide se avisa que o numero voltou. Caido, ele nao consegue\n// avisar: a falta do resumo das 21h e o sinal.\nconst s = String($('Ler mensagem').first().json.status || '').toUpperCase();\nconst dados = $getWorkflowStaticData('global');\nconst antes = dados.sessao || { status: 'WORKING', desde: '' };\nconst agoraISO = new Date().toISOString();\nconst voltou = s === 'WORKING' && antes.status && antes.status !== 'WORKING';\nif (s && s !== antes.status) dados.sessao = { status: s, desde: agoraISO };\nconst dia = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });\nconst hora = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '?');\nconst texto = voltou ? '✅ O WhatsApp do RG voltou a funcionar. Estava ' + antes.status + ' desde ' + hora(antes.desde) + '.' : '';\nreturn [{ json: { dia, tipo: 'sessao_' + (s || 'desconhecido').toLowerCase(), pessoa: '', avisar: voltou, texto } }];\n"
+        "jsCode": "// Why Code: uma linha por evento que nao e de uma conversa: mudanca de estado da sessao do\n// WhatsApp (sessao_*) e mensagem de conta de empresa (empresa, linha_em_risco). Nada e\n// enviado daqui: o vigia (montar-vigia.mjs) le esta tabela e avisa so o que for grave.\nconst dia = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });\nconst tipos = $('Ler mensagem').first().json.tipos || [];\nreturn tipos.map((tipo) => ({ json: { dia, tipo, pessoa: '' } }));\n"
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000016",
-      "name": "Campos do evento da sessão",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "position": [
-        2200,
-        40
-      ],
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "c2000000-0000-4000-8000-000000000013",
-              "name": "dia",
-              "value": "={{ $json.dia }}",
-              "type": "string"
-            },
-            {
-              "id": "c2000000-0000-4000-8000-000000000014",
-              "name": "tipo",
-              "value": "={{ $json.tipo }}",
-              "type": "string"
-            },
-            {
-              "id": "c2000000-0000-4000-8000-000000000015",
-              "name": "pessoa",
-              "value": "={{ $json.pessoa }}",
-              "type": "string"
-            }
-          ]
-        },
-        "options": {}
-      }
-    },
-    {
-      "id": "c2000000-0000-4000-8000-000000000017",
-      "name": "Registrar evento da sessão",
+      "id": "c2000000-0000-4000-8000-000000000013",
+      "name": "Registrar eventos do número",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        2420,
+        2200,
         40
       ],
       "parameters": {
@@ -336,113 +301,10 @@
         },
         "options": {}
       },
-      "onError": "continueRegularOutput",
-      "alwaysOutputData": true
-    },
-    {
-      "id": "c2000000-0000-4000-8000-000000000019",
-      "name": "Avisar a volta?",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [
-        2640,
-        40
-      ],
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "loose",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "c2000000-0000-4000-8000-000000000018",
-              "leftValue": "={{ $('Evento da sessão').first().json.avisar === true }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      }
-    },
-    {
-      "id": "c2000000-0000-4000-8000-000000000020",
-      "name": "Número do responsável (sessão)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        2860,
-        40
-      ],
-      "parameters": {
-        "method": "GET",
-        "url": "http://camara-itanhandu_waha-cin:3000/api/contacts/check-exists",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "phone",
-              "value": "5535999901497"
-            },
-            {
-              "name": "session",
-              "value": "cin"
-            }
-          ]
-        },
-        "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "CinWahaKey000001",
-          "name": "WAHA da CIN"
-        }
-      },
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000021",
-      "name": "Avisar a volta do WhatsApp",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        3080,
-        40
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "http://camara-itanhandu_waha-cin:3000/api/sendText",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ session: 'cin', chatId: $json.chatId || '5535999901497@c.us', text: $('Evento da sessão').first().json.texto, linkPreview: false }) }}",
-        "options": {
-          "timeout": 30000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "CinWahaKey000001",
-          "name": "WAHA da CIN"
-        }
-      },
-      "onError": "continueRegularOutput"
-    },
-    {
-      "id": "c2000000-0000-4000-8000-000000000023",
+      "id": "c2000000-0000-4000-8000-000000000015",
       "name": "É LID?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -460,7 +322,7 @@
           },
           "conditions": [
             {
-              "id": "c2000000-0000-4000-8000-000000000022",
+              "id": "c2000000-0000-4000-8000-000000000014",
               "leftValue": "={{ $('Ler mensagem').first().json.ehLid }}",
               "rightValue": "",
               "operator": {
@@ -476,7 +338,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000024",
+      "id": "c2000000-0000-4000-8000-000000000016",
       "name": "Telefone do LID",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -502,7 +364,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000025",
+      "id": "c2000000-0000-4000-8000-000000000017",
       "name": "Telefone",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -517,7 +379,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000026",
+      "id": "c2000000-0000-4000-8000-000000000018",
       "name": "Hash do telefone",
       "type": "n8n-nodes-base.crypto",
       "typeVersion": 1,
@@ -534,7 +396,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000030",
+      "id": "c2000000-0000-4000-8000-000000000022",
       "name": "Comando",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -555,7 +417,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "c2000000-0000-4000-8000-000000000027",
+                    "id": "c2000000-0000-4000-8000-000000000019",
                     "leftValue": "={{ $('Telefone').first().json.comando }}",
                     "rightValue": "sair",
                     "operator": {
@@ -579,7 +441,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "c2000000-0000-4000-8000-000000000028",
+                    "id": "c2000000-0000-4000-8000-000000000020",
                     "leftValue": "={{ $('Telefone').first().json.comando }}",
                     "rightValue": "voltar",
                     "operator": {
@@ -603,7 +465,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "c2000000-0000-4000-8000-000000000029",
+                    "id": "c2000000-0000-4000-8000-000000000021",
                     "leftValue": "={{ $('Telefone').first().json.comando }}",
                     "rightValue": "pausar",
                     "operator": {
@@ -626,7 +488,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000031",
+      "id": "c2000000-0000-4000-8000-000000000023",
       "name": "Confirmar saída",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -655,7 +517,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000032",
+      "id": "c2000000-0000-4000-8000-000000000024",
       "name": "Ainda não saiu?",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -682,7 +544,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000035",
+      "id": "c2000000-0000-4000-8000-000000000027",
       "name": "Campos de quem saiu",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -694,13 +556,13 @@
         "assignments": {
           "assignments": [
             {
-              "id": "c2000000-0000-4000-8000-000000000033",
+              "id": "c2000000-0000-4000-8000-000000000025",
               "name": "telefone",
               "value": "={{ $('Telefone').first().json.telefone }}",
               "type": "string"
             },
             {
-              "id": "c2000000-0000-4000-8000-000000000034",
+              "id": "c2000000-0000-4000-8000-000000000026",
               "name": "em",
               "value": "={{ $('Telefone').first().json.em }}",
               "type": "string"
@@ -711,7 +573,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000036",
+      "id": "c2000000-0000-4000-8000-000000000028",
       "name": "Registrar saída",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -739,7 +601,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000037",
+      "id": "c2000000-0000-4000-8000-000000000029",
       "name": "Apagar saída",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -767,7 +629,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000038",
+      "id": "c2000000-0000-4000-8000-000000000030",
       "name": "Confirmar volta",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -796,7 +658,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000041",
+      "id": "c2000000-0000-4000-8000-000000000033",
       "name": "Campos da pausa",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -808,13 +670,13 @@
         "assignments": {
           "assignments": [
             {
-              "id": "c2000000-0000-4000-8000-000000000039",
+              "id": "c2000000-0000-4000-8000-000000000031",
               "name": "chave",
               "value": "={{ $('Telefone').first().json.conversa }}",
               "type": "string"
             },
             {
-              "id": "c2000000-0000-4000-8000-000000000040",
+              "id": "c2000000-0000-4000-8000-000000000032",
               "name": "ate",
               "value": "={{ new Date(Date.now() + 24 * 3600 * 1000).toISOString() }}",
               "type": "string"
@@ -825,7 +687,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000042",
+      "id": "c2000000-0000-4000-8000-000000000034",
       "name": "Registrar pausa",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -854,7 +716,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000043",
+      "id": "c2000000-0000-4000-8000-000000000035",
       "name": "Evento da pausa",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -865,11 +727,11 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// Why Code: evento do resumo diario quando o responsavel responde pelo celular do numero.\nreturn [{ json: { dia: new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }), tipo: 'pausa_humano', pessoa: String($('Hash do telefone').first().json.telefoneHash || '').slice(0, 10) } }];"
+        "jsCode": "// Why Code: evento de quando o responsavel responde pelo celular do numero.\nreturn [{ json: { dia: new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' }), tipo: 'pausa_humano', pessoa: String($('Hash do telefone').first().json.telefoneHash || '').slice(0, 10) } }];"
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000044",
+      "id": "c2000000-0000-4000-8000-000000000036",
       "name": "Registrar evento da pausa",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -898,7 +760,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000045",
+      "id": "c2000000-0000-4000-8000-000000000037",
       "name": "Pausa da conversa",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -935,7 +797,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000047",
+      "id": "c2000000-0000-4000-8000-000000000039",
       "name": "Sem pausa?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -953,7 +815,7 @@
           },
           "conditions": [
             {
-              "id": "c2000000-0000-4000-8000-000000000046",
+              "id": "c2000000-0000-4000-8000-000000000038",
               "leftValue": "={{ !($('Pausa da conversa').all().some((i) => { const a = String((i.json || {}).ate || ''); if (!a) return false; const t = new Date(/[zZ]$|[+-]\\d\\d:?\\d\\d$/.test(a) ? a : a.replace(' ', 'T') + 'Z').getTime(); return t > Date.now(); })) }}",
               "rightValue": "",
               "operator": {
@@ -969,7 +831,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000049",
+      "id": "c2000000-0000-4000-8000-000000000041",
       "name": "Cidinho atende?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -987,7 +849,7 @@
           },
           "conditions": [
             {
-              "id": "c2000000-0000-4000-8000-000000000048",
+              "id": "c2000000-0000-4000-8000-000000000040",
               "leftValue": "={{ [\"todos\"].includes('todos') || [\"todos\"].includes($('Hash do telefone').first().json.telefoneHash) }}",
               "rightValue": "",
               "operator": {
@@ -1003,7 +865,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000050",
+      "id": "c2000000-0000-4000-8000-000000000042",
       "name": "Apagar conversa antiga",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -1036,7 +898,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000051",
+      "id": "c2000000-0000-4000-8000-000000000043",
       "name": "Tipo da mensagem",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1051,7 +913,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000054",
+      "id": "c2000000-0000-4000-8000-000000000046",
       "name": "Que tipo?",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -1072,7 +934,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "c2000000-0000-4000-8000-000000000052",
+                    "id": "c2000000-0000-4000-8000-000000000044",
                     "leftValue": "={{ $json.tipo }}",
                     "rightValue": "texto",
                     "operator": {
@@ -1096,7 +958,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "c2000000-0000-4000-8000-000000000053",
+                    "id": "c2000000-0000-4000-8000-000000000045",
                     "leftValue": "={{ $json.tipo }}",
                     "rightValue": "audio",
                     "operator": {
@@ -1116,7 +978,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000055",
+      "id": "c2000000-0000-4000-8000-000000000047",
       "name": "Baixar áudio",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1147,7 +1009,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000056",
+      "id": "c2000000-0000-4000-8000-000000000048",
       "name": "Transcrever áudio",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1202,7 +1064,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000057",
+      "id": "c2000000-0000-4000-8000-000000000049",
       "name": "Ler transcrição",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1217,7 +1079,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000058",
+      "id": "c2000000-0000-4000-8000-000000000050",
       "name": "Fala da pessoa",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1232,7 +1094,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000059",
+      "id": "c2000000-0000-4000-8000-000000000051",
       "name": "Mensagem nova?",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -1259,7 +1121,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000065",
+      "id": "c2000000-0000-4000-8000-000000000057",
       "name": "Campos da fala",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -1271,31 +1133,31 @@
         "assignments": {
           "assignments": [
             {
-              "id": "c2000000-0000-4000-8000-000000000060",
+              "id": "c2000000-0000-4000-8000-000000000052",
               "name": "telefone",
               "value": "={{ $('Fala da pessoa').first().json.telefone }}",
               "type": "string"
             },
             {
-              "id": "c2000000-0000-4000-8000-000000000061",
+              "id": "c2000000-0000-4000-8000-000000000053",
               "name": "papel",
               "value": "={{ $('Fala da pessoa').first().json.papel }}",
               "type": "string"
             },
             {
-              "id": "c2000000-0000-4000-8000-000000000062",
+              "id": "c2000000-0000-4000-8000-000000000054",
               "name": "texto",
               "value": "={{ $('Fala da pessoa').first().json.texto }}",
               "type": "string"
             },
             {
-              "id": "c2000000-0000-4000-8000-000000000063",
+              "id": "c2000000-0000-4000-8000-000000000055",
               "name": "quando",
               "value": "={{ $('Fala da pessoa').first().json.quando }}",
               "type": "string"
             },
             {
-              "id": "c2000000-0000-4000-8000-000000000064",
+              "id": "c2000000-0000-4000-8000-000000000056",
               "name": "msgid",
               "value": "={{ $('Fala da pessoa').first().json.msgid }}",
               "type": "string"
@@ -1306,7 +1168,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000066",
+      "id": "c2000000-0000-4000-8000-000000000058",
       "name": "Guardar fala da pessoa",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -1334,7 +1196,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000067",
+      "id": "c2000000-0000-4000-8000-000000000059",
       "name": "Esperar a pessoa terminar",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -1350,7 +1212,7 @@
       "webhookId": "c2b17d40-8e2a-4f6b-9c1d-5a3e7f9b2c03"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000068",
+      "id": "c2000000-0000-4000-8000-000000000060",
       "name": "Conversa recente",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -1377,7 +1239,7 @@
           ]
         },
         "returnAll": false,
-        "limit": 40,
+        "limit": 200,
         "orderBy": true,
         "orderByColumn": "createdAt",
         "orderByDirection": "DESC"
@@ -1386,7 +1248,7 @@
       "alwaysOutputData": true
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000069",
+      "id": "c2000000-0000-4000-8000-000000000061",
       "name": "Últimas do WhatsApp",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1404,7 +1266,7 @@
           "parameters": [
             {
               "name": "limit",
-              "value": "20"
+              "value": "40"
             },
             {
               "name": "downloadMedia",
@@ -1427,7 +1289,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000070",
+      "id": "c2000000-0000-4000-8000-000000000062",
       "name": "Preparar Cidinho",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1438,11 +1300,11 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const TETO = 20;\nconst TEXTO_TETO = \"Por hoje eu já respondi bastante por aqui. 🙏 Para continuar, fale com a recepção da Câmara pelo WhatsApp *(35) 3504-0397*.\\n\\nAgendar, consultar ou cancelar: https://cin.itanhandu.cam.mg.gov.br\";\nconst MENU_APRESENTACAO = \"Oi! Sou o *Cidinho*, do RG da Câmara de Itanhandu. 👋\\nResponda com o número:\\n\\n1️⃣ Agendar / tem vaga?\\n2️⃣ O que levar\\n3️⃣ Consultar ou cancelar\\n4️⃣ RG de criança\\n5️⃣ Prazo e entrega\\n6️⃣ Falar com uma pessoa\\n\\nOu escreva sua dúvida.\";\nconst MENU_OPCOES = \"Responda com o número:\\n\\n1️⃣ Agendar / tem vaga?\\n2️⃣ O que levar\\n3️⃣ Consultar ou cancelar\\n4️⃣ RG de criança\\n5️⃣ Prazo e entrega\\n6️⃣ Falar com uma pessoa\\n\\nOu escreva sua dúvida.\";\nconst OPCAO_1_PERGUNTA = \"Quero agendar o RG. Tem vaga?\";\nconst OPCOES_FIXAS = {\"2\":\"📄 *O que levar:*\\n• *Certidão* original, digital ou autenticada em cartório:\\n   – solteiro: nascimento\\n   – casado: casamento\\n   – viúvo ou divorciado: casamento com averbação\\n• Número do CPF\\n• Comprovante de endereço\\nXerox e foto da certidão de papel não valem.\",\"3\":\"Para consultar ou cancelar por aqui, mande o *código do agendamento* (começa com CIN-). Ele está na mensagem de confirmação que enviamos neste WhatsApp.\\nOu pelo site, com CPF, data de nascimento e código: https://cin.itanhandu.cam.mg.gov.br/cin/consultar-ou-cancelar/\\nNão dá para trocar o dia: cancele e agende de novo na segunda, às 8h.\",\"4\":\"A criança *precisa ir*, com pai, mãe ou responsável (com RG ou CNH).\\nLeve a *certidão de nascimento* dela. Menor de 3 anos: 1 foto 3x4 de fundo branco.\\nAvó, tio e outros: levem também o termo de guarda.\",\"5\":\"A carteira chega *pelos Correios* em até 15 dias úteis.\\nAcompanhe no *MG App*. Zona rural: busque na Câmara 15 dias depois.\",\"6\":\"Pronto! ✅ Avisei a equipe da Câmara. O atendimento é de *terça a sexta, das 14h às 17h*: uma pessoa vai falar com você nesse horário.\\nSe preferir, chame a recepção: *(35) 3504-0397*.\"};\nconst TEXTOS_OPCAO_6 = [\"Pronto! ✅ Avisei a equipe da Câmara. O atendimento é de *terça a sexta, das 14h às 17h*: uma pessoa vai falar com você nesse horário.\\nSe preferir, chame a recepção: *(35) 3504-0397*.\",\"Pronto! ✅ Avisei a equipe da Câmara. Uma pessoa vai falar com você assim que possível.\\nSe preferir, chame a recepção: *(35) 3504-0397*.\"];\nconst TEXTO_MIDIA = \"Não consigo ver foto, vídeo nem documento. 🙏 Escreva sua dúvida em texto ou mande um áudio, por favor.\\nSe preferir falar com uma pessoa, responda *6*.\";\nconst TEXTO_AUDIO = \"Não consegui entender o seu áudio. 🙏 Pode mandar de novo ou escrever a sua dúvida?\";\nconst TEXTO_QUAL_CODIGO = \"Achei mais de um agendamento neste WhatsApp. Mande o *código* (começa com CIN-) do que você quer consultar ou cancelar. Ele está em cada mensagem de confirmação.\";\nconst BOTAO = \"ola tenho uma duvida sobre o rg\";\nconst CUMPRIMENTO = [\"oi\",\"oii\",\"oiii\",\"ola\",\"opa\",\"e\",\"ai\",\"eai\",\"bom\",\"boa\",\"dia\",\"tarde\",\"noite\",\"cidinho\",\"menu\",\"opcoes\",\"opcao\",\"inicio\",\"ajuda\",\"tudo\",\"bem\"];\n// Why Code: decide se esta execucao responde (e a ultima mensagem da rajada?), aplica\n// o teto e escolhe o caminho: silencio (so emoji), resposta fixa (menu, opcoes, midia),\n// agendamento (codigo CIN-: consulta e cancelamento) ou IA, com a conversa e o contexto\n// (ultimo aviso do WhatsApp e mensagem citada). Tambem decide os avisos ao responsavel.\n// Constantes (montar-entrada.mjs): TETO, TEXTO_TETO, MENU_APRESENTACAO, MENU_OPCOES,\n// OPCAO_1_PERGUNTA, OPCOES_FIXAS, TEXTOS_OPCAO_6, TEXTO_MIDIA, TEXTO_AUDIO,\n// TEXTO_QUAL_CODIGO, BOTAO, CUMPRIMENTO\nconst minha = $('Fala da pessoa').first().json.msgid;\nconst agora = Date.now();\nconst limite = agora - 24 * 3600 * 1000;\nconst linhas = $('Conversa recente').all().map((i) => i.json)\n  .filter((r) => r && r.telefone && r.papel && new Date(r.quando).getTime() >= limite);\nconst ordem = (a, b) => (new Date(a.quando) - new Date(b.quando)) || ((a.id || 0) - (b.id || 0));\nconst falas = linhas.filter((r) => r.papel === 'user' || r.papel === 'assistant').sort(ordem);\nconst alertasJa = new Set(linhas.filter((r) => r.papel === 'alerta').map((r) => String(r.texto || '')));\nconst daPessoa = falas.filter((r) => r.papel === 'user');\nconst ultima = daPessoa[daPessoa.length - 1];\n// Chegou outra mensagem depois desta: quem responde e a execucao da mais nova.\nif (!ultima || ultima.msgid !== minha) return [{ json: { minhaVez: false } }];\n\nconst respostas = falas.filter((r) => r.papel === 'assistant');\nconst ultimas = daPessoa.slice(-4, -1).map((f) => String(f.texto || '').slice(0, 200));\nlet fim = -1;\nfalas.forEach((f, i) => { if (f.papel === 'assistant') fim = i; });\nconst anteriores = falas.slice(0, fim + 1).slice(-12);\nconst rajada = falas.slice(fim + 1);\nconst primeira = respostas.length === 0;\nconst ultimaResposta = respostas[respostas.length - 1] || null;\nconst textos = rajada.map((f) => String(f.texto || '').trim());\nconst juntas = textos.join(' ');\nconst atual = juntas.slice(0, 300);\nconst normal = juntas.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();\nconst palavras = normal.split(/[^a-z0-9]+/).filter(Boolean);\nconst frase = palavras.join(' ');\n\nconst eventos = [];\nconst avisar = [];\nconst saida = (caminho, extra) => [{ json: { minhaVez: true, caminho, eventos, avisar, ultimas, atual, ...extra } }];\nconst fixa = (resposta, evento) => { if (evento) eventos.push(evento); return saida('fixa', { resposta }); };\nconst agendamento = (acao, protocolo) => {\n  eventos.push(acao === 'cancelar' ? 'protocolo_cancelar' : 'protocolo_consulta');\n  return saida('agendamento', { acao, protocolo });\n};\n\nif (respostas.length >= TETO) return fixa(TEXTO_TETO, 'teto');\n\n// O que o WhatsApp guarda desta conversa: os avisos (a confirmacao traz o codigo CIN-).\nconst doWhats = $('Últimas do WhatsApp').isExecuted\n  ? $('Últimas do WhatsApp').all().map((i) => i.json).filter((m) => m && m.timestamp)\n  : [];\nconst AVISO = /(RG (está |foi )?agendado|Agendamento do RG confirmado|Agendamento confirmado|seu RG é hoje|Hoje é o seu RG|atendimento do RG é hoje|foi \\*cancelado\\*|\\*cancelou\\*|RG chegou|RG está pronto|identidade chegou|Como foi o seu atendimento)/i;\nconst avisos = doWhats\n  .filter((m) => m.fromMe === true && m.source !== 'app' && AVISO.test(String(m.body || ''))\n    && agora / 1000 - Number(m.timestamp) < 8 * 86400)\n  .sort((a, b) => b.timestamp - a.timestamp);\nconst RE_COD = /\\bcin[\\s-]*([a-z0-9]{8})\\b/i;\nconst codigoEm = (t) => { const m = RE_COD.exec(String(t || '')); return m ? 'CIN-' + m[1].toUpperCase() : ''; };\nconst codigosDosAvisos = [...new Set(avisos.map((a) => codigoEm(a.body)).filter(Boolean))];\nconst citado = String($('Tipo da mensagem').first().json.citado || '');\n\n// Abertura das vagas (segunda, 8h-10h59): foto ou \"nao consigo agendar\" pode ser falha do site.\nconst sp = new Date(new Date(agora).toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));\nconst abertura = sp.getDay() === 1 && sp.getHours() >= 8 && sp.getHours() < 11;\nconst temFoto = /\\[foto\\]/i.test(juntas);\nconst problemaSite = /\\b(nao|n)\\s+(consigo|consegui|to conseguindo|estou conseguindo|da pra|deu pra)\\s+(finalizar|concluir|terminar|confirmar|agendar|marcar|entrar)|\\berro\\b|\\btravou\\b|\\btravando\\b|nao carrega|site (caiu|fora do ar)/.test(normal);\nif (abertura && (temFoto || problemaSite) && !alertasJa.has('site')) avisar.push('site');\n\n// 1) So emoji ou pontuacao (❤️, 👍): nao responde.\nif (textos.length && textos.every((t) => t && !/[\\p{L}\\p{N}]/u.test(t))) {\n  eventos.push('silencio');\n  return saida('silencio', {});\n}\n\n// 2) Confirmacao do cancelamento: a ultima resposta mostrou o codigo e pediu CANCELAR ha menos de 30 min.\nconst pediuCancelar = ultimaResposta && /responda \\*CANCELAR\\*/i.test(String(ultimaResposta.texto || ''))\n  && agora - new Date(ultimaResposta.quando).getTime() < 30 * 60 * 1000;\nconst codPendente = pediuCancelar ? codigoEm(ultimaResposta.texto) : '';\nif (codPendente && /^(sim|s|pode|pode sim|pode cancelar|sim pode cancelar|cancela|cancelar|cancelar sim|sim cancelar|quero cancelar|confirmo|confirmar|isso)$/.test(frase)) {\n  return agendamento('cancelar', codPendente);\n}\n\n// 3) Codigo CIN- escrito: consulta (e a resposta pede CANCELAR para cancelar).\nconst codTexto = codigoEm(juntas);\nif (codTexto) return agendamento('consultar', codTexto);\n\n// 4) Quer cancelar ou saber do agendamento sem mandar o codigo: o da mensagem citada,\n//    ou o da confirmacao recente (so se houver um). Sem codigo, a IA pede o codigo.\nconst querCancelar = /\\b(cancel\\w*|desmarc\\w*|desagend\\w*)\\b|nao vou (poder )?(ir|comparecer)|nao (posso|consigo|vou conseguir) (ir|comparecer)/.test(normal);\nconst querConsultar = /\\b(meu|minha) (agendamento|horario|hora|rg|vaga)\\b|\\bque (dia|hora|horas) (e|fica|ficou) (o )?meu\\b|\\bconsult\\w*\\b|\\b(estou|to|fui|ta|esta) agendad/.test(normal);\nconst opcaoTres = /^\\s*3\\s*(️)?\\s*(⃣)?\\s*[.)]?\\s*$/.test(juntas);\nif (querCancelar || querConsultar || opcaoTres) {\n  const codCitado = codigoEm(citado);\n  if (codCitado) return agendamento('consultar', codCitado);\n  if (codigosDosAvisos.length === 1) return agendamento('consultar', codigosDosAvisos[0]);\n  if (codigosDosAvisos.length > 1) return fixa(TEXTO_QUAL_CODIGO, 'protocolo_varios');\n  if (opcaoTres) return fixa(OPCOES_FIXAS[3], 'opcao_3');\n}\n\n// 5) So midia, ou audio que nao deu para entender.\nconst MARCA = /^\\[(foto|vídeo|video|documento|mídia|midia|áudio não entendido|audio nao entendido)\\]$/i;\nif (textos.length && textos.every((t) => MARCA.test(t))) {\n  return fixa(textos.some((t) => /udio/i.test(t)) ? TEXTO_AUDIO : TEXTO_MIDIA, 'midia');\n}\n\n// 6) Menu: so cumprimento (ou MENU) ou o texto pronto do botao do site; um numero de 1 a 6 escolhe.\nconst CUMPRIMENTOS = new Set(CUMPRIMENTO);\nconst doBotao = (' ' + frase + ' ').includes(' ' + BOTAO + ' ');\nconst resto = doBotao ? (' ' + frase + ' ').split(' ' + BOTAO + ' ').join(' ').split(' ').filter(Boolean) : palavras;\nconst soNumero = /^\\s*([1-6])\\s*(️)?\\s*(⃣)?\\s*[.)]?\\s*$/.exec(juntas);\nlet opcao = soNumero ? Number(soNumero[1]) : 0;\nconst PEDE_PESSOA = /^(quero |queria |preciso |gostaria de )?(falar com |conversar com )?(um |uma |o |a )?(atendente|atendimento|atendimento humano|humano|pessoa|pessoa de verdade|alguem|funcionario)( por favor| pfv| pf)?$/;\nif (!opcao && PEDE_PESSOA.test(frase)) opcao = 6;\nconst ehMenu = !opcao && !juntas.includes('?') && palavras.length > 0 && (doBotao || juntas.length <= 40)\n  && resto.every((w) => CUMPRIMENTOS.has(w));\nif (ehMenu) return fixa(primeira ? MENU_APRESENTACAO : MENU_OPCOES, 'menu');\nif (opcao >= 2) {\n  // Opcao 6 avisa o responsavel uma vez por conversa de 24 h.\n  if (opcao === 6 && !alertasJa.has('atendimento') && !respostas.some((f) => TEXTOS_OPCAO_6.includes(f.texto))) {\n    avisar.push('atendimento');\n  }\n  return fixa(OPCOES_FIXAS[opcao], 'opcao_' + opcao);\n}\n\n// 7) IA, com o contexto do WhatsApp (sem codigo nem nome).\nconst mensagens = [];\nfor (const f of [...anteriores, ...rajada]) {\n  const ult = mensagens[mensagens.length - 1];\n  if (ult && ult.role === f.papel) ult.content += '\\n' + f.texto;\n  else mensagens.push({ role: f.papel, content: String(f.texto || '') });\n}\nwhile (mensagens.length && mensagens[0].role !== 'user') mensagens.shift();\nif (opcao === 1 && mensagens.length) mensagens[mensagens.length - 1].content = OPCAO_1_PERGUNTA;\nconst limpar = (t) => String(t || '').replace(/\\*/g, '').replace(/\\bcin[\\s-]*[a-z0-9]{8}\\b/gi, 'CIN-…')\n  .replace(/^([^\\p{L}]*)\\p{Lu}\\p{Ll}+, /u, '$1').replace(/\\s+/g, ' ').trim();\nconst hora = (ts) => new Date(Number(ts) * 1000).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });\nconst contexto = [];\nif (avisos[0]) contexto.push('Último aviso que este número mandou à pessoa (' + hora(avisos[0].timestamp) + '): «' + limpar(String(avisos[0].body || '').split('\\n')[0]).slice(0, 160) + '».');\nif (citado) contexto.push('A pessoa está respondendo a esta mensagem: «' + limpar(citado).slice(0, 200) + '».');\neventos.push(opcao === 1 ? 'opcao_1' : 'ia');\nreturn saida('ia', { mensagens, primeira, contexto: contexto.join('\\n') });\n"
+        "jsCode": "const TETO = 30;\nconst TEXTO_TETO = \"Por hoje já trocamos muitas mensagens. 🙏 Volto a responder aqui amanhã.\\n\\nAgendar, consultar ou cancelar: https://cin.itanhandu.cam.mg.gov.br\";\nconst MENU_APRESENTACAO = \"Oi! Sou o *Cidinho*, do RG da Câmara de Itanhandu. 👋\\nResponda com o número:\\n\\n1️⃣ Agendar / tem vaga?\\n2️⃣ O que levar\\n3️⃣ Consultar ou cancelar\\n4️⃣ RG de criança\\n5️⃣ Prazo e entrega\\n6️⃣ Não consegui agendar\\n\\nOu escreva sua dúvida.\";\nconst MENU_OPCOES = \"Responda com o número:\\n\\n1️⃣ Agendar / tem vaga?\\n2️⃣ O que levar\\n3️⃣ Consultar ou cancelar\\n4️⃣ RG de criança\\n5️⃣ Prazo e entrega\\n6️⃣ Não consegui agendar\\n\\nOu escreva sua dúvida.\";\nconst OPCAO_1_PERGUNTA = \"Quero agendar o RG. Tem vaga?\";\nconst OPCOES_FIXAS = {\"2\":\"📄 *O que levar:*\\n• *Certidão* original, digital ou autenticada em cartório:\\n   – solteiro: nascimento\\n   – casado: casamento\\n   – viúvo ou divorciado: casamento com averbação\\n• Número do CPF\\n• Comprovante de endereço\\nXerox e foto da certidão de papel não valem.\",\"3\":\"Para consultar ou cancelar por aqui, mande o *código do agendamento* (começa com CIN-). Ele está na mensagem de confirmação que enviamos neste WhatsApp.\\nOu pelo site, com CPF, data de nascimento e código: https://cin.itanhandu.cam.mg.gov.br/cin/consultar-ou-cancelar/\\nNão dá para trocar o dia: cancele e agende de novo na segunda, às 8h.\",\"4\":\"A criança *precisa ir*, com pai, mãe ou responsável (com RG ou CNH).\\nLeve a *certidão de nascimento* dela. Menor de 3 anos: 1 foto 3x4 de fundo branco.\\nAvó, tio e outros: levem também o termo de guarda.\",\"5\":\"A carteira chega *pelos Correios* em até 15 dias úteis.\\nAcompanhe no *MG App*. Zona rural: busque na Câmara 15 dias depois.\",\"6\":\"O que apareceu na tela?\\n• *Sem vagas*: abrem toda segunda, às 8h. Preencha os dados antes e deixe a página aberta.\\n• *CPF já tem agendamento*: responda *3*.\\n• *Agendamento bloqueado*: houve falta; a data de liberação está na tela.\\n• *Limite do celular*: use o número de outra pessoa da família.\\nSe for outra coisa, escreva aqui o que apareceu.\"};\nconst TEXTO_PESSOA = \"Por aqui quem atende sou eu, o *Cidinho*, assistente virtual, a qualquer hora. 😊\\nMe conte o que aconteceu (por exemplo: não consigo agendar, perdi o código, a carteira não chegou, é urgente) e eu ajudo a resolver.\";\nconst CONTEXTO_PESSOA = \"A pessoa pediu para falar com uma pessoa. Não há atendente neste número: quem resolve é você. Use o que ela já escreveu e diga o que ela faz agora; se não der para saber o que ela precisa, pergunte em uma frase.\";\nconst TEXTO_MIDIA = \"Não consigo ver foto, vídeo nem documento. 🙏 Escreva o que aparece na tela ou qual é a sua dúvida. Se preferir, mande um áudio.\";\nconst TEXTO_AUDIO = \"Não consegui entender o seu áudio. 🙏 Pode mandar de novo ou escrever a sua dúvida?\";\nconst TEXTO_QUAL_CODIGO = \"Achei mais de um agendamento neste WhatsApp. Mande o *código* (começa com CIN-) do que você quer consultar ou cancelar. Ele está em cada mensagem de confirmação.\";\nconst BOTAO = \"ola tenho uma duvida sobre o rg\";\nconst CUMPRIMENTO = [\"oi\",\"oii\",\"oiii\",\"ola\",\"opa\",\"e\",\"ai\",\"eai\",\"bom\",\"boa\",\"dia\",\"tarde\",\"noite\",\"cidinho\",\"menu\",\"opcoes\",\"opcao\",\"inicio\",\"ajuda\",\"tudo\",\"bem\"];\n// Comum a \"Ler mensagem\" e \"Preparar Cidinho\" (montar-entrada.mjs junta este trecho aos dois).\n// Conta de empresa na API oficial do WhatsApp (operadora, loja, entrega): o emissor do nome\n// verificado e \"ent:wa\". O WhatsApp Business de quem e daqui e \"smb:wa\" e continua atendido.\n// Do outro lado nao ha ninguem lendo: responder faria dois robos conversarem sem fim.\nconst deEmpresa = (m) => {\n  const bruto = (m && m._data) || {};\n  const emissor = String((((bruto.Info || {}).VerifiedName || {}).Details || {}).issuer || '');\n  return emissor === 'ent:wa' || Boolean((bruto.Message || {}).templateMessage);\n};\n// Aviso da operadora de que a linha deste numero vai ser cancelada ou bloqueada (falta de\n// recarga). Sem a linha, o Cidinho e os lembretes param: e um dos casos que o vigia avisa.\nconst linhaEmRisco = (texto) => {\n  const t = String(texto || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();\n  const LINHA = '(linha|chip|numero de (celular|telefone)|(este|seu) numero(?! d[eo] (pedido|protocolo|cartao)))';\n  return new RegExp('\\\\b' + LINHA + '\\\\b[^.!?]{0,80}\\\\b(cancelad|suspens|bloquead|desativad)').test(t)\n    || new RegExp('\\\\b(cancelamento|suspensao|bloqueio|desativacao) d[aeo] (sua |seu |esta |este )?' + LINHA + '\\\\b').test(t);\n};\n// Why Code: decide se esta execucao responde (e a ultima mensagem da rajada?), para a\n// conversa com outro robo (conta de empresa, texto repetido, teto do dia) e escolhe o\n// caminho: silencio, resposta fixa (menu, opcoes, midia), agendamento (codigo CIN-:\n// consulta e cancelamento) ou IA, com a conversa e o contexto (ultimo aviso do WhatsApp e\n// mensagem citada). Nao ha repasse: quem pede atendente conta o problema e o Cidinho resolve.\n// Constantes (montar-entrada.mjs): TETO, TEXTO_TETO, MENU_APRESENTACAO, MENU_OPCOES,\n// OPCAO_1_PERGUNTA, OPCOES_FIXAS, TEXTO_PESSOA, CONTEXTO_PESSOA, TEXTO_MIDIA, TEXTO_AUDIO,\n// TEXTO_QUAL_CODIGO, BOTAO, CUMPRIMENTO. Funcoes: empresa.js\nconst minha = $('Fala da pessoa').first().json.msgid;\nconst agora = Date.now();\n// A tabela pode devolver a data como ISO ou sem fuso (UTC, com espaco no lugar do T).\nconst ms = (q) => {\n  if (q && typeof q.getTime === 'function') return q.getTime();\n  const t = String(q || '');\n  return new Date(/[zZ]$|[+-]\\d\\d:?\\d\\d$/.test(t) ? t : t.replace(' ', 'T') + 'Z').getTime();\n};\nconst limite = agora - 24 * 3600 * 1000;\nconst falas = $('Conversa recente').all().map((i) => i.json)\n  .filter((r) => r && r.telefone && (r.papel === 'user' || r.papel === 'assistant') && ms(r.quando) >= limite)\n  .sort((a, b) => (ms(a.quando) - ms(b.quando)) || ((a.id || 0) - (b.id || 0)));\nconst daPessoa = falas.filter((r) => r.papel === 'user');\nconst ultima = daPessoa[daPessoa.length - 1];\n// Chegou outra mensagem depois desta: quem responde e a execucao da mais nova.\nif (!ultima || ultima.msgid !== minha) return [{ json: { minhaVez: false } }];\n\nconst respostas = falas.filter((r) => r.papel === 'assistant');\nlet fim = -1;\nfalas.forEach((f, i) => { if (f.papel === 'assistant') fim = i; });\nconst jaRespondidas = falas.slice(0, fim + 1);\nconst anteriores = jaRespondidas.slice(-12);\nconst rajada = falas.slice(fim + 1);\nconst primeira = respostas.length === 0;\nconst ultimaResposta = respostas[respostas.length - 1] || null;\nconst simples = (t) => String(t || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();\nconst emPalavras = (t) => simples(t).split(/[^a-z0-9]+/).filter(Boolean);\nconst textos = rajada.map((f) => String(f.texto || '').trim());\nconst juntas = textos.join(' ');\nconst normal = simples(juntas);\nconst palavras = emPalavras(juntas);\nconst frase = palavras.join(' ');\n\nconst eventos = [];\nconst saida = (caminho, extra) => [{ json: { minhaVez: true, caminho, eventos, ...extra } }];\nconst calar = (...motivos) => { eventos.push(...motivos); return saida('silencio', {}); };\nconst fixa = (resposta, evento, extra) => { if (evento) eventos.push(evento); return saida('fixa', { resposta, ...extra }); };\nconst agendamento = (acao, protocolo) => {\n  eventos.push(acao === 'cancelar' ? 'protocolo_cancelar' : 'protocolo_consulta');\n  return saida('agendamento', { acao, protocolo });\n};\n\n// O que o WhatsApp guarda desta conversa: quem escreve e os avisos (a confirmacao traz o codigo CIN-).\nconst doWhats = $('Últimas do WhatsApp').isExecuted\n  ? $('Últimas do WhatsApp').all().map((i) => i.json).filter((m) => m && m.timestamp)\n  : [];\n\n// 1) Trava contra outro robo do outro lado da conversa.\n// 1a) Conta de empresa que o webhook nao marcou: nada sai.\nif (doWhats.some((m) => m.fromMe !== true && deEmpresa(m))) {\n  return linhaEmRisco(juntas) ? calar('empresa', 'linha_em_risco') : calar('empresa');\n}\n// 1b) O mesmo texto, ja respondido 3 vezes na ultima hora: do outro lado ha um robo.\nconst vezes = (t) => jaRespondidas.filter((f) => f.papel === 'user' && agora - ms(f.quando) < 3600 * 1000\n  && String(f.texto || '').trim() === t).length;\nif (textos.length && textos.every((t) => t && vezes(t) >= 3)) return calar('silencio_repetido');\n// 1c) Teto do dia: avisa uma vez e a conversa entra em pausa por 24 h (tabela da pausa).\nif (respostas.length >= TETO) return fixa(TEXTO_TETO, 'teto', { pausar: true });\n\nconst AVISO = /(RG (está |foi )?agendado|Agendamento do RG confirmado|Agendamento confirmado|seu RG é hoje|Hoje é o seu RG|atendimento do RG é hoje|foi \\*cancelado\\*|\\*cancelou\\*|RG chegou|RG está pronto|identidade chegou|Como foi o seu atendimento)/i;\n// Resposta do Cidinho que fala do agendamento (\"seu RG esta agendado...\") nao e aviso.\nconst doCidinho = new Set(respostas.map((r) => String(r.texto || '').trim()));\nconst avisos = doWhats\n  .filter((m) => m.fromMe === true && m.source !== 'app' && AVISO.test(String(m.body || ''))\n    && !doCidinho.has(String(m.body || '').trim())\n    && agora / 1000 - Number(m.timestamp) < 8 * 86400)\n  .sort((a, b) => b.timestamp - a.timestamp);\n// O codigo CIN- e mais 8 letras ou numeros. Sem o hifen, so com numero no meio: \"cin primeira\n// via\" e \"cin gratuita\" tambem tem 8 letras depois do \"cin\".\nconst RE_COD = /\\bcin(\\s*[-\\u2013\\u2014]\\s*|\\s*)([a-z0-9]{8})\\b/i;\nconst codigoEm = (t) => {\n  const m = RE_COD.exec(String(t || ''));\n  return m && (/\\S/.test(m[1]) || /\\d/.test(m[2])) ? 'CIN-' + m[2].toUpperCase() : '';\n};\n// Digitado em duas partes (\"CIN-AB12 CD34\") ou so os 8 caracteres, sem o \"CIN-\" (\"ab12cd34\").\nconst codigoDigitado = (t) => {\n  const s = String(t || '').trim();\n  const m = /\\bcin\\s*[-\\u2013\\u2014]\\s*([a-z0-9]{2,6})[\\s-]+([a-z0-9]{2,6})\\b/i.exec(s);\n  const c = m ? m[1] + m[2] : s;\n  return /^[a-z0-9]{8}$/i.test(c) && /\\d/.test(c) && /[a-z]/i.test(c) ? 'CIN-' + c.toUpperCase() : '';\n};\nconst codigosDosAvisos = [...new Set(avisos.map((a) => codigoEm(a.body)).filter(Boolean))];\nconst citado = String($('Tipo da mensagem').first().json.citado || '');\n\n// Abertura das vagas (segunda, 8h-10h59): foto ou queixa de erro pode ser falha do site.\n// So vira evento; o vigia (montar-vigia.mjs) avisa se varias pessoas relatarem na mesma manha.\nconst sp = new Date(new Date(agora).toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));\nconst abertura = sp.getDay() === 1 && sp.getHours() >= 8 && sp.getHours() < 11;\nconst temFoto = /\\[foto\\]/i.test(juntas);\nconst problemaSite = /\\b(nao|n)\\s+(consigo|consegui|to conseguindo|estou conseguindo|da pra|deu pra)\\s+(finalizar|concluir|terminar|confirmar|entrar)|\\berro\\b|\\btravou\\b|\\btravando\\b|nao carrega|site (caiu|fora do ar)/.test(normal);\nif (abertura && (temFoto || problemaSite)) eventos.push('problema_site');\n\n// 2) So emoji ou pontuacao: nao responde.\nif (textos.length && textos.every((t) => t && !/[\\p{L}\\p{N}]/u.test(t))) return calar('silencio');\n\n// 3) Confirmacao do cancelamento: a ultima resposta mostrou o codigo e pediu CANCELAR ha\n//    menos de 30 min. Vale a frase feita so destas palavras, com pelo menos uma que confirma.\nconst CONFIRMA = new Set(['sim', 's', 'pode', 'cancela', 'cancelar', 'cancele', 'cancelo', 'cancelado', 'confirmo', 'confirmar', 'isso']);\nconst ACOMPANHA = new Set(['quero', 'queria', 'por', 'favor', 'pfv', 'pf', 'ser', 'e', 'eu', 'o', 'a', 'meu', 'minha', 'agendamento', 'horario', 'vaga', 'mesmo', 'ja', 'agora', 'ok', 'ta', 'bom', 'obrigado', 'obrigada']);\nconst pediuCancelar = ultimaResposta && /responda \\*CANCELAR\\*/i.test(String(ultimaResposta.texto || ''))\n  && agora - ms(ultimaResposta.quando) < 30 * 60 * 1000;\nconst codPendente = pediuCancelar ? codigoEm(ultimaResposta.texto) : '';\nif (codPendente && palavras.some((w) => CONFIRMA.has(w)) && palavras.every((w) => CONFIRMA.has(w) || ACOMPANHA.has(w))) {\n  return agendamento('cancelar', codPendente);\n}\n\n// 4) Codigo CIN- escrito: consulta (e a resposta pede CANCELAR para cancelar).\nconst codTexto = codigoEm(juntas) || textos.map(codigoDigitado).find(Boolean) || '';\nif (codTexto) return agendamento('consultar', codTexto);\n\n// 5) Quer cancelar ou saber do agendamento sem mandar o codigo: o da mensagem citada,\n//    ou o da confirmacao recente (so se houver um). Sem codigo, a IA pede o codigo.\nconst querCancelar = /\\b(cancel\\w*|desmarc\\w*|desagend\\w*)\\b|nao vou (poder )?(ir|comparecer)|nao (posso|consigo|vou conseguir) (ir|comparecer)/.test(normal);\nconst querConsultar = /\\b(meu|minha) (agendamento|horario|hora|rg|vaga)\\b|\\bque (dia|hora|horas) (e|fica|ficou) (o )?meu\\b|\\bconsult\\w*\\b|\\b(estou|to|fui|ta|esta) agendad/.test(normal);\nconst opcaoTres = /^\\s*3\\s*(️)?\\s*(⃣)?\\s*[.)]?\\s*$/.test(juntas);\nif (querCancelar || querConsultar || opcaoTres) {\n  const codCitado = codigoEm(citado);\n  if (codCitado) return agendamento('consultar', codCitado);\n  if (codigosDosAvisos.length === 1) return agendamento('consultar', codigosDosAvisos[0]);\n  if (codigosDosAvisos.length > 1) return fixa(TEXTO_QUAL_CODIGO, 'protocolo_varios');\n  if (opcaoTres) return fixa(OPCOES_FIXAS[3], 'opcao_3');\n}\n\n// 6) So midia, ou audio que nao deu para entender.\nconst MARCA = /^\\[(foto|vídeo|video|documento|mídia|midia|áudio não entendido|audio nao entendido)\\]$/i;\nif (textos.length && textos.every((t) => MARCA.test(t))) {\n  return fixa(textos.some((t) => /udio/i.test(t)) ? TEXTO_AUDIO : TEXTO_MIDIA, 'midia');\n}\n\n// 7) Menu: so cumprimento (ou MENU) ou o texto pronto do botao do site; um numero de 1 a 6 escolhe.\nconst CUMPRIMENTOS = new Set(CUMPRIMENTO);\nconst soCumprimento = (lista) => {\n  const f = ' ' + lista.join(' ') + ' ';\n  const resto = f.includes(' ' + BOTAO + ' ') ? f.split(' ' + BOTAO + ' ').join(' ').split(' ').filter(Boolean) : lista;\n  return resto.every((w) => CUMPRIMENTOS.has(w));\n};\nconst soNumero = /^\\s*([1-6])\\s*(️)?\\s*(⃣)?\\s*[.)]?\\s*$/.exec(juntas);\nconst opcao = soNumero ? Number(soNumero[1]) : 0;\nconst doBotao = (' ' + frase + ' ').includes(' ' + BOTAO + ' ');\nif (!opcao && !juntas.includes('?') && palavras.length > 0 && (doBotao || juntas.length <= 40) && soCumprimento(palavras)) {\n  return fixa(primeira ? MENU_APRESENTACAO : MENU_OPCOES, 'menu');\n}\nif (opcao >= 2) return fixa(OPCOES_FIXAS[opcao], 'opcao_' + opcao);\n\n// 8) Pediu uma pessoa: sem nada contado ainda, convida a contar o problema; com o problema\n//    na conversa (ou pedindo de novo), a IA resolve com o que ja foi dito.\nconst PEDE_PESSOA = /^((eu )?(quero|queria|preciso|gostaria de|posso|tem como|da pra) )?(falar |conversar |ser atendid[oa] )?(com |por )?(um |uma |o |a |algum |alguma )?(atendente|atendimento|atendimento humano|atendente humano|humano|pessoa|pessoa de verdade|pessoa real|alguem|alguem de verdade|funcionari[oa])( por favor| pfv| pf)?$/;\nconst pedePessoa = PEDE_PESSOA.test(frase);\nif (pedePessoa) {\n  eventos.push('pediu_pessoa');\n  const contou = daPessoa.some((f) => {\n    const p = emPalavras(f.texto);\n    return !rajada.includes(f) && p.length > 1 && !soCumprimento(p) && !PEDE_PESSOA.test(p.join(' '));\n  });\n  if (!contou && !respostas.some((f) => String(f.texto || '') === TEXTO_PESSOA)) return fixa(TEXTO_PESSOA);\n}\n\n// 9) IA, com o contexto do WhatsApp (sem codigo nem nome).\nconst mensagens = [];\nfor (const f of [...anteriores, ...rajada]) {\n  const ult = mensagens[mensagens.length - 1];\n  if (ult && ult.role === f.papel) ult.content += '\\n' + f.texto;\n  else mensagens.push({ role: f.papel, content: String(f.texto || '') });\n}\nwhile (mensagens.length && mensagens[0].role !== 'user') mensagens.shift();\nif (opcao === 1 && mensagens.length) mensagens[mensagens.length - 1].content = OPCAO_1_PERGUNTA;\nconst limpar = (t) => String(t || '').replace(/\\*/g, '').replace(/\\bcin[\\s\\u2013\\u2014-]*[a-z0-9]{8}\\b/gi, (x) => (codigoEm(x) ? 'CIN-…' : x))\n  .replace(/^([^\\p{L}]*)\\p{Lu}\\p{Ll}+, /u, '$1').replace(/\\s+/g, ' ').trim();\nconst hora = (ts) => new Date(Number(ts) * 1000).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });\nconst contexto = [];\nif (pedePessoa) contexto.push(CONTEXTO_PESSOA);\nif (avisos[0]) contexto.push('Último aviso que este número mandou à pessoa (' + hora(avisos[0].timestamp) + '): «' + limpar(String(avisos[0].body || '').split('\\n')[0]).slice(0, 160) + '».');\nif (citado) contexto.push('A pessoa está respondendo a esta mensagem: «' + limpar(citado).slice(0, 200) + '».');\neventos.push(opcao === 1 ? 'opcao_1' : 'ia');\nreturn saida('ia', { mensagens, primeira, contexto: contexto.join('\\n') });\n"
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000072",
+      "id": "c2000000-0000-4000-8000-000000000064",
       "name": "Minha vez?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1460,7 +1322,7 @@
           },
           "conditions": [
             {
-              "id": "c2000000-0000-4000-8000-000000000071",
+              "id": "c2000000-0000-4000-8000-000000000063",
               "leftValue": "={{ $json.minhaVez }}",
               "rightValue": "",
               "operator": {
@@ -1476,7 +1338,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000073",
+      "id": "c2000000-0000-4000-8000-000000000065",
       "name": "Marcar como lida",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1506,7 +1368,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000077",
+      "id": "c2000000-0000-4000-8000-000000000070",
       "name": "Caminho",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.2,
@@ -1527,7 +1389,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "c2000000-0000-4000-8000-000000000074",
+                    "id": "c2000000-0000-4000-8000-000000000066",
                     "leftValue": "={{ $('Preparar Cidinho').first().json.caminho }}",
                     "rightValue": "ia",
                     "operator": {
@@ -1551,7 +1413,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "c2000000-0000-4000-8000-000000000075",
+                    "id": "c2000000-0000-4000-8000-000000000067",
                     "leftValue": "={{ $('Preparar Cidinho').first().json.caminho }}",
                     "rightValue": "fixa",
                     "operator": {
@@ -1575,7 +1437,7 @@
                 },
                 "conditions": [
                   {
-                    "id": "c2000000-0000-4000-8000-000000000076",
+                    "id": "c2000000-0000-4000-8000-000000000068",
                     "leftValue": "={{ $('Preparar Cidinho').first().json.caminho }}",
                     "rightValue": "agendamento",
                     "operator": {
@@ -1588,6 +1450,30 @@
               },
               "renameOutput": true,
               "outputKey": "agendamento"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c2000000-0000-4000-8000-000000000069",
+                    "leftValue": "={{ $('Preparar Cidinho').first().json.caminho }}",
+                    "rightValue": "silencio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "silencio"
             }
           ]
         },
@@ -1595,7 +1481,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000078",
+      "id": "c2000000-0000-4000-8000-000000000071",
       "name": "Digitando",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1624,7 +1510,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000079",
+      "id": "c2000000-0000-4000-8000-000000000072",
       "name": "Perguntar ao Cidinho",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1645,7 +1531,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000081",
+      "id": "c2000000-0000-4000-8000-000000000074",
       "name": "Resposta da IA",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -1657,9 +1543,9 @@
         "assignments": {
           "assignments": [
             {
-              "id": "c2000000-0000-4000-8000-000000000080",
+              "id": "c2000000-0000-4000-8000-000000000073",
               "name": "resposta",
-              "value": "={{ $json.texto || \"Desculpe, não consegui responder agora. 🙏 Para falar com a recepção da Câmara, chame no WhatsApp *(35) 3504-0397*. O agendamento é só pelo site: https://cin.itanhandu.cam.mg.gov.br\" }}",
+              "value": "={{ $json.texto || \"Desculpe, não consegui responder agora. 🙏 Mande de novo daqui a alguns minutos ou responda *MENU* para ver as opções.\" }}",
               "type": "string"
             }
           ]
@@ -1668,7 +1554,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000082",
+      "id": "c2000000-0000-4000-8000-000000000075",
       "name": "Conferir de novo",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -1710,7 +1596,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000084",
+      "id": "c2000000-0000-4000-8000-000000000077",
       "name": "Ainda é a última?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -1728,7 +1614,7 @@
           },
           "conditions": [
             {
-              "id": "c2000000-0000-4000-8000-000000000083",
+              "id": "c2000000-0000-4000-8000-000000000076",
               "leftValue": "={{ !$json.msgid || $json.msgid === $('Fala da pessoa').first().json.msgid }}",
               "rightValue": "",
               "operator": {
@@ -1744,7 +1630,41 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000086",
+      "id": "c2000000-0000-4000-8000-000000000079",
+      "name": "Tem o que dizer?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        8250,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c2000000-0000-4000-8000-000000000078",
+              "leftValue": "={{ !/\\[SIL[EÊ]NCIO\\]/i.test($('Resposta da IA').first().json.resposta) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c2000000-0000-4000-8000-000000000081",
       "name": "Resposta fixa",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -1756,7 +1676,7 @@
         "assignments": {
           "assignments": [
             {
-              "id": "c2000000-0000-4000-8000-000000000085",
+              "id": "c2000000-0000-4000-8000-000000000080",
               "name": "resposta",
               "value": "={{ $('Preparar Cidinho').first().json.resposta }}",
               "type": "string"
@@ -1767,7 +1687,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000087",
+      "id": "c2000000-0000-4000-8000-000000000082",
       "name": "Agendamento pelo protocolo",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1796,7 +1716,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000088",
+      "id": "c2000000-0000-4000-8000-000000000083",
       "name": "Resposta do agendamento",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1807,11 +1727,11 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "const SITE = \"https://cin.itanhandu.cam.mg.gov.br\";\nconst LINK_CONSULTAR = \"https://cin.itanhandu.cam.mg.gov.br/cin/consultar-ou-cancelar/\";\nconst TELEFONE_RECEPCAO = \"(35) 3504-0397\";\n// Why Code: transforma a resposta da function cinRoboAgendamento (consulta ou\n// cancelamento pelo codigo CIN-) no texto curto do WhatsApp. O codigo vai na resposta\n// da consulta: e dele que sai o CANCELAR seguinte (preparar-cidinho.js, passo 2).\n// Constantes (montar-entrada.mjs): SITE, LINK_CONSULTAR, TELEFONE_RECEPCAO\nconst p = $('Preparar Cidinho').first().json;\nconst r = $input.first().json || {};\nconst cod = p.protocolo;\nconst quando = r.quando ? '*' + r.quando + '*' : 'desse agendamento';\nconst semResposta = r.error || typeof r.ok !== 'boolean' || (r.ok === false && r.motivo === 'erro');\nlet resposta;\nlet evento;\nif (semResposta) {\n  evento = 'falha_agendamento';\n  resposta = 'Não consegui consultar agora. 🙏 Tente de novo daqui a pouco ou use o site (CPF, data de nascimento e código): ' + LINK_CONSULTAR + '\\nSe preferir, responda *6* para falar com uma pessoa.';\n} else if (r.ok === false && r.motivo === 'nao_encontrado') {\n  evento = 'protocolo_nao_encontrado';\n  resposta = 'Não achei o agendamento ' + cod + ' ligado a este WhatsApp. Confira o código na mensagem de confirmação, ou consulte pelo site (CPF, data de nascimento e código): ' + LINK_CONSULTAR + '\\nSe precisar, responda *6*.';\n} else if (p.acao === 'cancelar' && r.ok === true && r.cancelado === true) {\n  evento = 'cancelamento';\n  resposta = 'Pronto! ✅ Seu RG de ' + quando + ' foi *cancelado* e a vaga foi liberada.\\nNovas vagas toda segunda, às 8h: ' + SITE;\n} else {\n  evento = p.acao === 'cancelar' ? 'cancelamento_recusado' : 'consulta';\n  switch (r.situacao) {\n    case 'agendado':\n      resposta = 'Seu RG (' + cod + ') está marcado para ' + quando + ', na Câmara.\\nLeve a certidão (original, digital ou autenticada), o CPF e o comprovante de endereço.\\nPara cancelar e liberar a vaga, responda *CANCELAR*.';\n      break;\n    case 'passou':\n      resposta = 'O horário desse agendamento (' + (r.quando || cod) + ') já passou. Se precisar de ajuda, responda *6*.';\n      break;\n    case 'atendido':\n      resposta = 'Esse atendimento (' + (r.quando || cod) + ') já foi feito. A carteira chega pelos Correios em até 15 dias úteis; acompanhe no MG App.';\n      break;\n    case 'faltou':\n      resposta = 'Consta falta nesse agendamento (' + (r.quando || cod) + '). Para orientação, fale com a recepção: ' + TELEFONE_RECEPCAO + ', ou responda *6*.';\n      break;\n    case 'cancelado':\n      resposta = 'Esse agendamento (' + (r.quando || cod) + ') está *cancelado*. Novas vagas toda segunda, às 8h: ' + SITE;\n      break;\n    default:\n      resposta = 'Não consegui ver a situação desse agendamento. Consulte pelo site: ' + LINK_CONSULTAR + ', ou responda *6*.';\n  }\n}\nreturn [{ json: { resposta, evento } }];\n"
+        "jsCode": "const SITE = \"https://cin.itanhandu.cam.mg.gov.br\";\nconst LINK_CONSULTAR = \"https://cin.itanhandu.cam.mg.gov.br/cin/consultar-ou-cancelar/\";\n// Why Code: transforma a resposta da function cinRoboAgendamento (consulta ou\n// cancelamento pelo codigo CIN-) no texto curto do WhatsApp. O codigo vai na resposta\n// da consulta: e dele que sai o CANCELAR seguinte (preparar-cidinho.js, passo 3).\n// Toda resposta termina com algo que a pessoa consegue fazer sozinha.\n// Constantes (montar-entrada.mjs): SITE, LINK_CONSULTAR\nconst p = $('Preparar Cidinho').first().json;\nconst r = $input.first().json || {};\nconst cod = p.protocolo;\nconst quando = r.quando ? '*' + r.quando + '*' : 'desse agendamento';\nconst semResposta = r.error || typeof r.ok !== 'boolean' || (r.ok === false && r.motivo === 'erro');\nlet resposta;\nlet evento;\nif (semResposta) {\n  evento = 'falha_agendamento';\n  resposta = 'Não consegui consultar agora. 🙏 Mande o código de novo daqui a alguns minutos ou use o site (CPF, data de nascimento e código): ' + LINK_CONSULTAR;\n} else if (r.ok === false && r.motivo === 'nao_encontrado') {\n  evento = 'protocolo_nao_encontrado';\n  resposta = 'Não achei o agendamento ' + cod + ' ligado a este WhatsApp. Confira o código na mensagem de confirmação.\\nSe agendou com outro celular, mande o código por ele ou use o site (CPF, data de nascimento e código): ' + LINK_CONSULTAR;\n} else if (p.acao === 'cancelar' && r.ok === true && r.cancelado === true) {\n  evento = 'cancelamento';\n  resposta = 'Pronto! ✅ Seu RG de ' + quando + ' foi *cancelado*.\\nNovas vagas toda segunda, às 8h: ' + SITE;\n} else {\n  evento = p.acao === 'cancelar' ? 'cancelamento_recusado' : 'consulta';\n  switch (r.situacao) {\n    case 'agendado':\n      resposta = 'Seu RG (' + cod + ') está marcado para ' + quando + ', na Câmara.\\nLeve a certidão (original, digital ou autenticada), o CPF e o comprovante de endereço.\\nPara cancelar, responda *CANCELAR*.';\n      break;\n    case 'passou':\n      resposta = 'O horário desse agendamento (' + (r.quando || cod) + ') já passou.\\nSe você foi atendido, a carteira chega pelos Correios em até 15 dias úteis. Se faltou sem cancelar, novo agendamento na Câmara só depois de 6 meses.';\n      break;\n    case 'atendido':\n      resposta = 'Esse atendimento (' + (r.quando || cod) + ') já foi feito. A carteira chega pelos Correios em até 15 dias úteis; acompanhe no MG App.';\n      break;\n    case 'faltou':\n      resposta = 'Consta falta nesse agendamento (' + (r.quando || cod) + '). Por isso, novo agendamento na Câmara só depois de 6 meses: a data aparece na tela ao tentar agendar.\\nSe precisar antes, as *UAIs* do Estado também fazem o RG: veja vagas no *MG App*, de segunda a sexta, às 7h.';\n      break;\n    case 'cancelado':\n      resposta = 'Esse agendamento (' + (r.quando || cod) + ') está *cancelado*. Novas vagas toda segunda, às 8h: ' + SITE;\n      break;\n    default:\n      resposta = 'Não consegui ver a situação desse agendamento. Consulte pelo site (CPF, data de nascimento e código): ' + LINK_CONSULTAR;\n  }\n}\nreturn [{ json: { resposta, evento } }];\n"
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000090",
+      "id": "c2000000-0000-4000-8000-000000000085",
       "name": "Resposta final",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -1823,7 +1743,7 @@
         "assignments": {
           "assignments": [
             {
-              "id": "c2000000-0000-4000-8000-000000000089",
+              "id": "c2000000-0000-4000-8000-000000000084",
               "name": "resposta",
               "value": "={{ $('Resposta do agendamento').isExecuted ? $('Resposta do agendamento').first().json.resposta : ($('Resposta da IA').isExecuted ? $('Resposta da IA').first().json.resposta : $('Resposta fixa').first().json.resposta) }}",
               "type": "string"
@@ -1834,7 +1754,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000091",
+      "id": "c2000000-0000-4000-8000-000000000086",
       "name": "Enviar resposta do Cidinho",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -1863,7 +1783,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000092",
+      "id": "c2000000-0000-4000-8000-000000000087",
       "name": "Resposta para guardar",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1878,7 +1798,7 @@
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000093",
+      "id": "c2000000-0000-4000-8000-000000000088",
       "name": "Guardar resposta",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -1907,7 +1827,7 @@
       "onError": "continueRegularOutput"
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000094",
+      "id": "c2000000-0000-4000-8000-000000000089",
       "name": "Eventos",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1918,11 +1838,11 @@
       "parameters": {
         "mode": "runOnceForAllItems",
         "language": "javaScript",
-        "jsCode": "// Why Code: uma linha por evento para o resumo diario, sem texto nem telefone\n// (so o dia de Sao Paulo, o tipo e 10 caracteres do hash do telefone, para contar pessoas).\nconst p = $('Preparar Cidinho').first().json;\nconst dia = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });\nconst pessoa = String($('Hash do telefone').first().json.telefoneHash || '').slice(0, 10);\nconst tipos = ['resposta', ...(p.eventos || [])];\nconst deu = (nome) => {\n  try { return $(nome).isExecuted ? ($(nome).first().json || {}) : null; } catch (e) { return null; }\n};\nconst envio = deu('Enviar resposta do Cidinho');\nif (envio && envio.error) tipos.push('falha_envio');\nconst ia = deu('Perguntar ao Cidinho');\nif (ia && (ia.error || ia.falhou === true)) tipos.push('falha_ia');\nconst agendamento = deu('Resposta do agendamento');\nif (agendamento && agendamento.evento) tipos.push(agendamento.evento);\nconst baixar = deu('Baixar áudio');\nconst transcrever = deu('Transcrever áudio');\nif ((baixar && baixar.error) || (transcrever && transcrever.error)) tipos.push('falha_audio');\nfor (const m of (p.avisar || [])) tipos.push('alerta_' + m);\nreturn tipos.filter(Boolean).map((tipo) => ({ json: { dia, tipo, pessoa } }));\n"
+        "jsCode": "// Why Code: uma linha por evento da conversa, sem texto nem telefone (so o dia de Sao\n// Paulo, o tipo e 10 caracteres do hash do telefone, para contar pessoas). Roda tambem\n// quando nada foi enviado: \"resposta\" so entra se uma mensagem saiu.\nconst p = $('Preparar Cidinho').first().json;\nconst dia = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });\nconst pessoa = String($('Hash do telefone').first().json.telefoneHash || '').slice(0, 10);\nconst deu = (nome) => {\n  try { return $(nome).isExecuted ? ($(nome).first().json || {}) : null; } catch (e) { return null; }\n};\nconst envio = deu('Enviar resposta do Cidinho');\nconst tipos = [...(envio ? ['resposta'] : []), ...(p.eventos || [])];\nif (envio && envio.error) tipos.push('falha_envio');\nconst ia = deu('Perguntar ao Cidinho');\nif (ia && (ia.error || ia.falhou === true)) tipos.push('falha_ia');\nelse if (ia && !envio) tipos.push('silencio_ia');\nconst agendamento = deu('Resposta do agendamento');\nif (agendamento && agendamento.evento) tipos.push(agendamento.evento);\nconst baixar = deu('Baixar áudio');\nconst transcrever = deu('Transcrever áudio');\nif ((baixar && baixar.error) || (transcrever && transcrever.error)) tipos.push('falha_audio');\nreturn tipos.filter(Boolean).map((tipo) => ({ json: { dia, tipo, pessoa } }));\n"
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000095",
+      "id": "c2000000-0000-4000-8000-000000000090",
       "name": "Registrar eventos",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
@@ -1952,110 +1872,76 @@
       "alwaysOutputData": true
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000096",
-      "name": "Alertas",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
+      "id": "c2000000-0000-4000-8000-000000000092",
+      "name": "Passou do teto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
       "position": [
         9680,
         520
       ],
       "parameters": {
-        "mode": "runOnceForAllItems",
-        "language": "javaScript",
-        "jsCode": "// Why Code: um item por aviso ao responsavel decidido em Preparar Cidinho: pedido de\n// atendimento (opcao 6) e, na abertura das vagas, sinal de problema no site.\nconst p = $('Preparar Cidinho').isExecuted ? $('Preparar Cidinho').first().json : {};\nconst motivos = Array.isArray(p.avisar) ? p.avisar : [];\nif (!motivos.length) return [];\nconst t = String($('Telefone').first().json.telefone || '');\nconst tel = t.length === 13 ? '(' + t.slice(2, 4) + ') ' + t.slice(4, 9) + '-' + t.slice(9) : (t || $('Telefone').first().json.chatId);\nconst ultimas = (p.ultimas || []).filter(Boolean);\nconst TITULO = {\n  atendimento: '🔔 *Pedido de atendimento no WhatsApp do RG*',\n  site: '⚠️ *Abertura das vagas: alguém não consegue agendar*',\n};\nconst MOTIVO = {\n  atendimento: 'Uma pessoa pediu para falar com uma pessoa (opção 6).',\n  site: 'A pessoa mandou foto ou disse que não consegue agendar. Pode ser problema no site.',\n};\nreturn motivos.map((motivo) => {\n  const linhas = [TITULO[motivo] || '🔔 *Aviso do WhatsApp do RG*', '', MOTIVO[motivo] || motivo, 'Telefone: ' + tel];\n  if (t) linhas.push('https://wa.me/' + t);\n  if (motivo === 'site' && p.atual) linhas.push('', 'Ela escreveu: ' + p.atual);\n  else if (ultimas.length) linhas.push('', 'Antes ela escreveu:', ...ultimas.map((u) => '• ' + u));\n  return { json: { motivo, texto: linhas.join('\\n') } };\n});\n"
-      }
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c2000000-0000-4000-8000-000000000091",
+              "leftValue": "={{ $('Preparar Cidinho').first().json.pausar === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "executeOnce": true
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000097",
-      "name": "Número do responsável",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
+      "id": "c2000000-0000-4000-8000-000000000095",
+      "name": "Campos da pausa do teto",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
       "position": [
         9900,
         520
       ],
       "parameters": {
-        "method": "GET",
-        "url": "http://camara-itanhandu_waha-cin:3000/api/contacts/check-exists",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
+        "assignments": {
+          "assignments": [
             {
-              "name": "phone",
-              "value": "5535999901497"
+              "id": "c2000000-0000-4000-8000-000000000093",
+              "name": "chave",
+              "value": "={{ $('Telefone').first().json.conversa }}",
+              "type": "string"
             },
             {
-              "name": "session",
-              "value": "cin"
+              "id": "c2000000-0000-4000-8000-000000000094",
+              "name": "ate",
+              "value": "={{ new Date(Date.now() + 24 * 3600 * 1000).toISOString() }}",
+              "type": "string"
             }
           ]
         },
-        "options": {
-          "timeout": 15000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "CinWahaKey000001",
-          "name": "WAHA da CIN"
-        }
-      },
-      "onError": "continueRegularOutput"
-    },
-    {
-      "id": "c2000000-0000-4000-8000-000000000098",
-      "name": "Avisar o responsável",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        10120,
-        520
-      ],
-      "parameters": {
-        "method": "POST",
-        "url": "http://camara-itanhandu_waha-cin:3000/api/sendText",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ session: 'cin', chatId: $json.chatId || '5535999901497@c.us', text: $('Alertas').item.json.texto, linkPreview: false }) }}",
-        "options": {
-          "timeout": 30000
-        }
-      },
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "CinWahaKey000001",
-          "name": "WAHA da CIN"
-        }
-      },
-      "onError": "continueRegularOutput"
-    },
-    {
-      "id": "c2000000-0000-4000-8000-000000000099",
-      "name": "Campos do alerta",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        10340,
-        520
-      ],
-      "parameters": {
-        "mode": "runOnceForAllItems",
-        "language": "javaScript",
-        "jsCode": "// Why Code: marca na conversa que o aviso saiu (o mesmo motivo nao repete em 24 h).\nconst conversa = $('Telefone').first().json.conversa;\nreturn $('Alertas').all().map((a, i) => ({ json: {\n  telefone: conversa,\n  papel: 'alerta',\n  texto: a.json.motivo,\n  quando: new Date().toISOString(),\n  msgid: 'alerta-' + a.json.motivo + '-' + Date.now() + '-' + i,\n} }));"
+        "options": {}
       }
     },
     {
-      "id": "c2000000-0000-4000-8000-000000000100",
-      "name": "Registrar alerta",
+      "id": "c2000000-0000-4000-8000-000000000096",
+      "name": "Registrar pausa do teto",
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        10560,
+        10120,
         520
       ],
       "parameters": {
@@ -2064,7 +1950,7 @@
         "dataTableId": {
           "__rl": true,
           "mode": "name",
-          "value": "cin_cidinho_falas"
+          "value": "cin_cidinho_pausa"
         },
         "columns": {
           "mappingMode": "autoMapInputData",
@@ -2161,18 +2047,18 @@
       "main": [
         [
           {
-            "node": "Sessão?",
+            "node": "É do número?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Sessão?": {
+    "É do número?": {
       "main": [
         [
           {
-            "node": "Evento da sessão",
+            "node": "Eventos do número",
             "type": "main",
             "index": 0
           }
@@ -2186,55 +2072,11 @@
         ]
       ]
     },
-    "Evento da sessão": {
+    "Eventos do número": {
       "main": [
         [
           {
-            "node": "Campos do evento da sessão",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Campos do evento da sessão": {
-      "main": [
-        [
-          {
-            "node": "Registrar evento da sessão",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Registrar evento da sessão": {
-      "main": [
-        [
-          {
-            "node": "Avisar a volta?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Avisar a volta?": {
-      "main": [
-        [
-          {
-            "node": "Número do responsável (sessão)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Número do responsável (sessão)": {
-      "main": [
-        [
-          {
-            "node": "Avisar a volta do WhatsApp",
+            "node": "Registrar eventos do número",
             "type": "main",
             "index": 0
           }
@@ -2639,6 +2481,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Eventos",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -2690,7 +2539,25 @@
       "main": [
         [
           {
+            "node": "Tem o que dizer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem o que dizer?": {
+      "main": [
+        [
+          {
             "node": "Resposta final",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Eventos",
             "type": "main",
             "index": 0
           }
@@ -2789,51 +2656,29 @@
       "main": [
         [
           {
-            "node": "Alertas",
+            "node": "Passou do teto?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Alertas": {
+    "Passou do teto?": {
       "main": [
         [
           {
-            "node": "Número do responsável",
+            "node": "Campos da pausa do teto",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Número do responsável": {
+    "Campos da pausa do teto": {
       "main": [
         [
           {
-            "node": "Avisar o responsável",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Avisar o responsável": {
-      "main": [
-        [
-          {
-            "node": "Campos do alerta",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Campos do alerta": {
-      "main": [
-        [
-          {
-            "node": "Registrar alerta",
+            "node": "Registrar pausa do teto",
             "type": "main",
             "index": 0
           }

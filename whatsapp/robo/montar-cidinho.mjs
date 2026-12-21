@@ -7,11 +7,13 @@
 // Pedido:   POST http://127.0.0.1:5678/webhook/cidinho
 //           { "mensagens": [{ "role": "user"|"assistant", "content": "..." }], "primeira": true|false, "contexto": "opcional" }
 // Resposta: { "texto": "...", "modelo": "claude-sonnet-5-5"|"claude-haiku-5-5", "falhou": false }
-//           Em falha, "texto" traz a mensagem fixa que manda para a recepção.
+//           Em falha, "texto" traz RESPOSTA_DE_FALHA (nucleo.mjs). "[SILENCIO]" quer dizer que a
+//           mensagem não é de uma pessoa: o fluxo de entrada não envia nada.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { validarFluxo } from "../n8n/validar-fluxo.mjs";
+import { RESPOSTA_DE_FALHA } from "./nucleo.mjs";
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const ler = (f) => readFileSync(join(aqui, f), "utf8");
@@ -48,7 +50,7 @@ const CONHECIMENTO = ${JSON.stringify(conhecimento)};
 ${nucleo}
 
 // Teto geral do dia (todas as conversas): protege o custo quando o botão do
-// site trouxer volume. Passou dele, a resposta é a mensagem fixa da recepção.
+// site trouxer volume. Passou dele, a resposta é a mensagem fixa de falha.
 const LIMITE_DIARIO = 300;
 const usoDia = ($getWorkflowStaticData('global').uso) || {};
 // Dia de São Paulo (antes era o dia UTC, que virava às 21h).
@@ -105,7 +107,7 @@ no("Chamar Anthropic", "n8n-nodes-base.httpRequest", 4.2, [880, 120], {
 }, { credentials: { httpHeaderAuth: { id: "CinAnthropic0001", name: "Anthropic do Cidinho" } }, onError: "continueErrorOutput", retryOnFail: true, maxTries: 2, waitBetweenTries: 2000 });
 
 const codigoResposta = `// Why Code: lê a resposta e soma o uso por dia e modelo (staticData), sem guardar texto nem telefone.
-const RESPOSTA_DE_FALHA = ${JSON.stringify("Desculpe, não consegui responder agora. 🙏 Para falar com a recepção da Câmara, chame no WhatsApp *(35) 3504-0397*. O agendamento é só pelo site: https://cin.itanhandu.cam.mg.gov.br")};
+const RESPOSTA_DE_FALHA = ${JSON.stringify(RESPOSTA_DE_FALHA)};
 const r = $input.first().json;
 const modelo = $('Montar pedido').first().json.modelo;
 const texto = (!r || r.stop_reason === 'refusal') ? '' : (r.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
@@ -136,7 +138,7 @@ no("Responder", "n8n-nodes-base.respondToWebhook", 1.1, [1320, 60], {
 
 no("Responder falha", "n8n-nodes-base.respondToWebhook", 1.1, [1100, 300], {
   respondWith: "json",
-  responseBody: `={{ JSON.stringify({ texto: ${JSON.stringify("Desculpe, não consegui responder agora. 🙏 Para falar com a recepção da Câmara, chame no WhatsApp *(35) 3504-0397*. O agendamento é só pelo site: https://cin.itanhandu.cam.mg.gov.br")}, modelo: '', falhou: true, erro: String(($json.error && ($json.error.message || JSON.stringify($json.error))) || 'pedido inválido').slice(0, 200) }) }}`,
+  responseBody: `={{ JSON.stringify({ texto: ${JSON.stringify(RESPOSTA_DE_FALHA)}, modelo: '', falhou: true, erro: String(($json.error && ($json.error.message || JSON.stringify($json.error))) || 'pedido inválido').slice(0, 200) }) }}`,
   options: { responseCode: 200 }
 });
 

@@ -3,15 +3,17 @@
 Fonte única do que o robô pode afirmar. Tudo aqui vem do guia `/cin`
 (`editorial/conteudo/guia/*.md`), da página de dúvidas (`public/duvidas.html`)
 e dos fatos verificados (`editorial/dados/servico.json`). Montado em 15/11/2026.
-**Mudou no site, muda aqui.** A Câmara revisa este arquivo antes de o robô
-abrir para o público.
+**Mudou no site, muda aqui.** Desde 21/12/2026 o robô atende sozinho, sem repasse:
+cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta própria
+(ver "Casos difíceis"). Regras do Estado conferidas em 21/12/2026 em mg.gov.br.
 
 ## Quem faz o quê
 
 - A **Polícia Civil de Minas Gerais** emite a Carteira de Identidade Nacional (CIN), o "novo RG".
 - A **Câmara Municipal de Itanhandu** sedia e opera o Posto de Identificação, por um acordo: cede o servidor e comprou os equipamentos, mesmo não sendo obrigação do Legislativo. Por isso as vagas são limitadas.
-- Este número de WhatsApp é **só do agendamento da CIN**. O WhatsApp geral da Câmara, onde a recepção atende, é o **(35) 3504-0397**.
-- Para falar com uma pessoa por este número, a pessoa responde **6**: a equipe atende de **terça a sexta, das 14h às 17h**.
+- Este número de WhatsApp é **só do agendamento da CIN**. Quem responde é o **Cidinho, assistente virtual**, a qualquer hora, todos os dias. Não há atendente neste número.
+- Outros assuntos da Câmara (vereadores, sessões, leis): https://www.itanhandu.cam.mg.gov.br/atendimento
+- Reclamação, elogio, sugestão ou pedido de informação: ouvidoria pela internet, https://www.itanhandu.cam.mg.gov.br/sic (abre o Fala.BR).
 
 ## Endereço e horário
 
@@ -21,7 +23,8 @@ abrir para o público.
 - Chegar **5 minutos antes** e aguardar sentado até ser chamado. Não há etapa prévia no balcão.
 - O atendimento presencial leva **cerca de 15 minutos**. A carteira não sai na hora.
 - No atendimento, a pessoa **não recebe protocolo nem comprovante**. Depois, acompanha a entrega pelo MG App (ver "Prazo e entrega").
-- Atrasou: aguarde a pessoa que está sendo atendida; o posto atende até 17h. Se perceber que não vai conseguir chegar, avise pelo (35) 3504-0397.
+- Atrasou, mas ainda chega antes das 17h: pode vir e aguardar a pessoa que está sendo atendida. Os atendimentos terminam às 17h.
+- Viu antes do horário que não vai conseguir: cancele (mandando o código `CIN-` aqui ou pelo site) para não contar como falta.
 
 ## Agendamento
 
@@ -29,8 +32,9 @@ abrir para o público.
 - **As vagas abrem toda segunda-feira, às 8h**, para atendimento de **terça a sexta da mesma semana**.
 - Geralmente são **24 vagas por semana**. Pode haver mais, menos ou semana sem atendimento (feriado, férias, pausa definida pela recepção). O aviso aparece na página.
 - Quando acabam, é preciso esperar a próxima segunda. **Não existe lista de espera.**
-- Dá para preencher os dados antes das 8h; a vaga só fica reservada quando a pessoa escolhe o horário e confirma.
-- Os dados do formulário são de **quem vai fazer o RG** (para criança, os dados da criança). Outra pessoa pode preencher.
+- Dá para preencher os dados antes das 8h e deixar a página aberta: eles ficam guardados enquanto a aba estiver aberta. A vaga só fica reservada quando a pessoa escolhe o horário e confirma.
+- Quando alguém cancela com mais de 3 horas de antecedência, a vaga volta para o site. Vale olhar a página de novo durante a semana.
+- Os dados do formulário são de **quem vai fazer o RG** (para criança, os dados da criança). Outra pessoa pode preencher. O site pede nome completo, CPF, data de nascimento, celular e estado civil; o e-mail é opcional. **Sem o número do CPF o site não agenda** (ver "Ainda não tem CPF").
 - Ao confirmar, o site mostra o **comprovante com o código `CIN-`**. Dá para salvar em PDF ou compartilhar pelo WhatsApp.
 - Por este número saem os avisos do agendamento: a **confirmação**, logo depois de agendar, com dia, hora e o código `CIN-`; um **lembrete no dia do atendimento, 6 horas antes do horário**; o aviso se o agendamento for **cancelado**; no fim do dia do atendimento, um **convite para avaliar** o atendimento no Google; e o aviso **"Seu RG chegou"** quando a carteira chega à Câmara para ser retirada.
 - Agendar é **gratuito**. Desconfie de qualquer cobrança para reservar vaga.
@@ -41,11 +45,10 @@ abrir para o público.
 
 - Consultar ou cancelar: https://cin.itanhandu.cam.mg.gov.br/cin/consultar-ou-cancelar/ — pede **CPF, data de nascimento e o código `CIN-`** do comprovante. Agendamento antigo sem código usa o telefone cadastrado.
 - O código `CIN-` está no comprovante do site e também na **mensagem de confirmação que chegou por este WhatsApp**.
-- **Pelo WhatsApp:** a pessoa manda o código do agendamento (começa com `CIN-`) e o sistema mostra o dia e o horário; para cancelar, ela responde *CANCELAR* em seguida. Só funciona no celular que está no cadastro do agendamento; de outro celular, use o site ou fale com a recepção.
-- **Não existe troca de dia ou de horário pelo site, nem pelo WhatsApp.** Quem não puder ir deve **cancelar** (libera a vaga para outra pessoa) e fazer um **novo agendamento quando houver vaga**, normalmente na abertura da segunda-feira seguinte, às 8h. Cancelar não cria outro horário sozinho.
-- **Falta sem cancelar** (ou sem avisar antes) **bloqueia novo agendamento por 6 meses**. Quem foi bloqueado e precisa agendar fala com a Câmara pelo (35) 3504-0397.
-- Perdeu o código `CIN-`: procure a mensagem de confirmação neste WhatsApp; se não achar, peça ajuda pelo (35) 3504-0397.
-- Perdeu o horário: fale com a Câmara pelo (35) 3504-0397.
+- **Pelo WhatsApp:** a pessoa manda o código do agendamento (começa com `CIN-`) e o sistema mostra o dia e o horário; para cancelar, ela responde *CANCELAR* em seguida. Só funciona no celular que está no cadastro do agendamento; de outro celular, use o site.
+- **Não existe troca de dia ou de horário pelo site, nem pelo WhatsApp.** Quem não puder ir deve **cancelar o quanto antes** (assim dá tempo de outra pessoa usar a vaga) e fazer um **novo agendamento quando houver vaga**, normalmente na abertura da segunda-feira seguinte, às 8h. Cancelar não cria outro horário sozinho.
+- **Passar a vaga para outra pessoa:** o horário é de quem está no cadastro (CPF). Cancele e, logo em seguida, agende no site com os dados da outra pessoa. Só dá certo com mais de 3 horas de antecedência: perto do horário, a vaga cancelada não volta para o site. E outra pessoa pode pegá-la antes.
+- **Falta sem cancelar antes bloqueia novo agendamento por 6 meses** (ver "Casos difíceis").
 
 ## Documentos para levar
 
@@ -54,10 +57,11 @@ abrir para o público.
   - casado(a): **certidão de casamento**;
   - viúvo(a) ou divorciado(a): **certidão de casamento com a averbação** do óbito ou do divórcio.
   - Em Minas, casado sem mudança de nome também pode levar certidão de nascimento com averbação do casamento; divorciado pode levar certidão de nascimento com averbação do divórcio. O registro tem de corresponder ao estado civil atual.
-  - **Formas aceitas: a certidão original em papel, a certidão digital verificável (a emitida pelo cartório, que pode ser conferida) ou uma cópia autenticada em cartório.** Cópia simples (xerox) e foto da certidão de papel não servem. (Decisão do responsável em 22/11/2026, igual ao guia do site e às mensagens do WhatsApp.)
-  - Sem rasgos, rasuras ou alterações. Confira se os dados estão corretos e legíveis.
-- **Número do CPF**: basta informar o número; não precisa de cartão nem comprovante. Quem não tem CPF pode fazer: a inscrição é feita na emissão.
-- **Comprovante de residência**: qualquer um, atualizado. Não precisa estar no nome da pessoa. Serve para cadastrar o endereço de entrega.
+  - **Formas aceitas: a certidão original em papel, a certidão digital emitida pelo cartório ou uma cópia autenticada em cartório.** Cópia simples (xerox) e foto da certidão de papel não servem. (Decisão do responsável em 22/11/2026, igual ao guia do site e às mensagens do WhatsApp.)
+  - Legível, sem rasgos, emendas ou rasuras. Não há exigência de certidão emitida há pouco tempo: a antiga serve se estiver em bom estado e com o estado civil atual.
+  - Precisa de 2ª via da certidão: https://cidadao.mg.gov.br ou MG App. Certidão digital: https://registrocivil.org.br
+- **Número do CPF**: levar o número anotado ou decorado e informar no atendimento; não precisa de cartão nem comprovante. Entra sempre na lista do que levar. Quem não tem: ver "Ainda não tem CPF".
+- **Comprovante de residência**: qualquer um, atualizado, do endereço onde a pessoa quer receber a carteira. Não precisa estar no nome dela.
 - **Não** precisa levar o RG antigo.
 - **Menores de 3 anos**: 1 foto 3x4 recente, fundo branco. As demais pessoas tiram a foto no posto.
 - Problemas que mais fazem voltar sem a CIN: certidão desatualizada, cópia simples, certidão com erro.
@@ -68,7 +72,7 @@ abrir para o público.
 - Bebês e recém-nascidos podem fazer, e **precisam ir** (há identificação na hora).
 - Menores de 16 anos vão com **pai, mãe ou responsável legal**, que leva documento oficial com foto (RG ou CNH). Se não for pai nem mãe (avó, tio), leva também o **termo de guarda** ou documento da representação.
 - 16 e 17 anos podem ir sozinhos, com os documentos normais.
-- A criança leva a certidão de nascimento. CPF: informe se tiver; se não tiver, é feito na emissão.
+- A criança leva a certidão de nascimento. Para agendar, o site pede o CPF **da criança**; se ela ainda não tem, ver "Ainda não tem CPF".
 - Validade: **0 a 11 anos, 5 anos; 12 a 59 anos, 10 anos; 60 anos ou mais, indeterminada.**
 
 ## Foto
@@ -81,8 +85,8 @@ abrir para o público.
 - **1ª via da CIN: gratuita**, mesmo para quem já teve RG antigo. Renovação por vencimento também é gratuita.
 - **2ª via em Minas: R$ 115,80** (valor conferido em 11/09/2026; pode ser reajustado), paga por **DAE/Pix**: https://daeonline1.fazenda.mg.gov.br/daeonline/executeEmissaoDocumentoArrecadacaoCarteiraIdentidade.action
 - Contam como 2ª via: perda, extravio, mudança de dado pedida pela pessoa, emissão em estado diferente da 1ª via.
-- Isenção: **furto ou roubo** com boletim (REDS) e pedido em até 60 dias; **renda familiar por pessoa de até meio salário mínimo** (CadÚnico ou outros meios). Perda simples não é furto. Informe a situação ao posto **antes** de pagar.
-- Como saber se é 1ª via: na CIN o número principal é o CPF. Se o documento tem número de RG diferente do CPF, é o modelo antigo e a CIN será 1ª via, gratuita. Na dúvida, não pague antes: a recepção confere no atendimento.
+- Isenção: **furto ou roubo** com boletim (REDS) e pedido em até 60 dias; **renda familiar por pessoa de até meio salário mínimo** (CadÚnico ou outros meios). Perda simples não é furto. Quem tem direito leva o comprovante no dia do atendimento e **não paga antes**.
+- Como saber se é 1ª via: na CIN o número principal é o CPF. Se o documento tem número de RG diferente do CPF, é o modelo antigo e a CIN será 1ª via, gratuita. Na dúvida, não pague antes: isso é conferido no dia do atendimento.
 
 ## Prazo e entrega
 
@@ -91,8 +95,7 @@ abrir para o público.
 - **Zona rural**: a carteira chega à Câmara; procure a Câmara para retirar **15 dias depois** da emissão.
 - Retirada na Câmara: **segunda a sexta, das 8h às 12h e das 14h às 17h**.
 - Acompanhar: **MG App** ou https://cidadao.mg.gov.br/ → Carteira de Identidade → Consultar situação de entrega.
-- Não chegou ou demorou: (35) 3504-0397 ou vá à Câmara.
-- Retirada por outra pessoa pode ser permitida, com autorização e documento; consulte a Câmara antes.
+- Retirada por outra pessoa, no posto: documento de quem vai buscar e **autorização por escrito do titular**. Menor de 16 anos: os pais retiram; outra pessoa precisa de autorização por escrito de um deles, com firma reconhecida.
 - Carteira não retirada pode ser descartada a partir de 90 dias da emissão. Não deixe para depois.
 - Não plastifique a CIN.
 
@@ -101,13 +104,72 @@ abrir para o público.
 - O RG antigo **vale até 28 de fevereiro de 2032**, se estiver em bom estado. Não precisa trocar agora.
 - A CIN usa o **CPF como número único** no Brasil todo. Tem QR Code para conferir autenticidade.
 - **CIN digital**: depois de receber a impressa, no aplicativo **gov.br** (conta prata ou ouro) → Carteira de documentos.
-- Informações extras (CNH, título, carteira de trabalho, PIS/NIS, cartão SUS, certificado militar, identidade profissional, tipo sanguíneo) podem ser incluídas com os documentos correspondentes no atendimento.
-- **Benefícios (INSS, BPC, Bolsa Família)**: desde 1º/05/2026, concessão, manutenção e renovação exigem biometria. Até 31/12/2026 valem biometrias da CIN, CNH, título ou passaporte; até 31/12/2027, as da CNH, título ou passaporte registradas até 31/12/2026; a partir de 1º/01/2028, só a da CIN. Há dispensas (mais de 80 anos, impossibilidade de locomoção por saúde e outras). Nem todo mundo precisa fazer a CIN já: consulte o órgão do benefício.
+- Informações extras (CNH, título, carteira de trabalho, PIS/NIS, cartão SUS, certificado militar, identidade profissional) podem ser incluídas com os documentos correspondentes no atendimento. Tipo sanguíneo: exame original assinado. Deficiência, autismo ou outra condição de saúde: laudo com CID, assinado e carimbado pelo médico. Aparecem na CIN digital.
+- **Benefícios (INSS, BPC, Bolsa Família)**: desde 1º/05/2026, concessão, manutenção e renovação exigem biometria, mas nem todo mundo precisa fazer a CIN já. Quem tem a biometria registrada na CNH, no título ou no passaporte até 31/12/2026 pode usá-la até 31/12/2027. Só a partir de 1º/01/2028 vale apenas a da CIN. Há dispensas (mais de 80 anos, impossibilidade de locomoção por saúde e outras). Na dúvida, consulte o órgão do benefício.
 
-## Emergência e acessibilidade
+## Casos difíceis: o que a pessoa faz sozinha
 
-- Precisa de apoio ou adaptação: avise pelo (35) 3504-0397 antes da visita.
-- Emissão emergencial (internação ou alta hospitalar, viagem não programada a trabalho, compra de medicamento), com comprovação: a norma prevê emissão no Instituto de Identificação. Procure o posto pelo (35) 3504-0397.
+**Não consegue vaga**
+- São poucas vagas (geralmente 24 por semana) e acabam rápido. Próxima abertura: segunda-feira, às 8h, ou a data da "Agenda agora".
+- O que ajuda: entrar no site antes das 8h, preencher os dados, deixar a página aberta e escolher o primeiro horário livre. Durante a semana, olhar de novo: vaga cancelada com antecedência volta para o site.
+- Não quer ou não pode esperar: fazer em uma **UAI, posto do Estado em outra cidade**. As mais perto são as de **Itajubá, Três Corações e Varginha** (cite só estas; há também em Pouso Alegre, Lavras e São João del Rei). O agendamento é do Estado, separado do da Câmara: **MG App** ou https://cidadao.mg.gov.br → entrar com a conta gov.br → Carteira de Identidade → Agendar Emissão. Vagas novas de segunda a sexta, a partir das 7h. Não se agenda por telefone.
+- Não há pressa se o RG antigo está em bom estado: ele vale até 28 de fevereiro de 2032.
+
+**Mensagem que o site mostra e o que fazer**
+- "Sem vagas", "Vagas preenchidas", "Agenda fechada" ou "Novas vagas em breve": não há horário aberto agora; esperar a próxima abertura.
+- "Este CPF já possui um agendamento ativo" ou "Você já tem um agendamento": consultar ou cancelar o atual (código `CIN-` aqui, ou no site). Para mudar o dia, cancelar e agendar de novo quando houver vaga. Se o dia do agendamento antigo já passou, não dá para cancelar nem precisa: tentar agendar de novo quando as vagas abrirem. Se a mensagem continuar, a saída é uma UAI.
+- "Agendamento bloqueado" ou "Consta ausência em atendimento anterior": ver "Faltou e está bloqueado".
+- "Este celular já está em 2 agendamentos ativos": usar o número de celular de outra pessoa da família.
+- "Esta conexão já fez o número máximo de agendamentos de hoje": agendar pelo celular da própria pessoa, na internet dela, ou no dia seguinte.
+- "Este horário foi preenchido por outra pessoa" ou "O horário acabou de ser preenchido": escolher outro horário; os dados continuam na página.
+- "Muitas tentativas em pouco tempo": esperar alguns minutos e tentar de novo.
+- "Faltam menos de 3 horas para este horário": o site só agenda com 3 horas de antecedência; escolher outro horário ou esperar a próxima abertura.
+- "Não foi possível verificar a segurança", "Verificação de segurança expirada" ou "Atualize o navegador": recarregar a página; se continuar, abrir em outro navegador ou em outro celular.
+- "A confirmação pode ainda estar sendo processada" ou "A conexão está lenta": tocar de novo em FINALIZAR AGENDAMENTO. Não duplica o agendamento.
+- "É necessário marcar as caixas de declaração": marcar as caixinhas no fim do formulário.
+- CPF, nome, telefone, e-mail ou data inválidos: conferir os números digitados; o nome tem de ser completo.
+- "Nenhum agendamento encontrado": conferir CPF, data de nascimento e código `CIN-` digitados.
+- Não apareceu mensagem nenhuma, a página travou ou não abre: recarregar, trocar de navegador ou de internet (Wi-Fi ou dados).
+
+**Faltou e está bloqueado**
+- O bloqueio é de **6 meses** a partir do registro da falta. A data em que libera aparece na tela, ao tentar agendar com o CPF e a data de nascimento certos.
+- O bloqueio vale só para o agendamento da Câmara. Quem precisa antes pode fazer em uma UAI (ver "Não consegue vaga").
+
+**Perdeu o código `CIN-`** (três lugares para achar)
+- na mensagem de confirmação, nesta conversa do WhatsApp (procurar por "CIN-");
+- no comprovante salvo em PDF, foto ou enviado pelo WhatsApp;
+- no site, no mesmo celular ou computador em que agendou: em Consultar aparece "Seu último agendamento neste aparelho", com o código.
+- Quem agendou por outro celular: a confirmação chegou no WhatsApp daquele celular.
+
+**Vai se atrasar ou perdeu o horário**
+- Se ainda chega antes das 17h do dia marcado, pode vir e aguardar a pessoa que está sendo atendida. Sem garantia de atendimento depois do horário.
+- O dia passou: a ausência conta como falta, com o bloqueio de 6 meses.
+
+**A carteira não chegou**
+- Prazo: até 15 dias úteis. Ver onde está no MG App ou em https://cidadao.mg.gov.br → Carteira de Identidade → Consultar situação de entrega.
+- Os Correios tentam 3 vezes; depois ela fica 20 dias no centro de distribuição e volta para o posto onde foi feita. Se foi feita em Itanhandu e voltou, é só retirar na Câmara, de segunda a sexta, das 8h às 12h e das 14h às 17h. Quando ela chega à Câmara, sai daqui o aviso "Seu RG chegou".
+
+**Ainda não tem CPF** (adulto ou criança)
+- O site não agenda sem o número: é preciso tirar o CPF antes.
+- Primeiro, ver se ele já vem impresso na certidão de nascimento (comum nas mais novas).
+- Se não vier, pedir a inscrição na Receita Federal, grátis pela internet: https://www.gov.br/pt-br/servicos/inscrever-no-cpf (ou nos Correios, Caixa, Banco do Brasil ou cartório, por R$ 7,00). Depois, agendar.
+
+**Dado diferente entre CPF e certidão**
+- Se o erro está no CPF, corrigir na Receita Federal, grátis pela internet: https://www.gov.br/pt-br/servicos/atualizar-cadastro-de-pessoas-fisicas (ou nos Correios, Caixa, Banco do Brasil ou cartório, por R$ 7,00).
+- Se o erro está na certidão, corrigir no cartório que fez o registro.
+- Casou e mudou de nome: leva a certidão de casamento.
+
+**Urgência** (internação ou alta, viagem a trabalho não programada, compra de medicamento)
+- Por aqui não há encaixe de urgência. O pedido é feito ao Estado, com comprovante, pelo Fale Conosco: https://www.mg.gov.br/pagina/fale-conosco (a emissão de urgência sai na sede do Instituto de Identificação).
+- Também vale procurar vaga em uma UAI: abre de segunda a sexta, às 7h.
+
+**Acamado, internado ou sem condição de ir ao posto**
+- A CIN exige foto e digitais na hora; a base não tem informação de atendimento em casa. Não prometer.
+- Se é por causa de INSS ou outro benefício: há dispensa temporária da biometria, com comprovação, para quem tem mais de 80 anos ou não consegue se locomover por saúde. Pedir ao órgão do benefício (INSS: aplicativo Meu INSS ou telefone 135).
+
+**Acessibilidade e atendimento prioritário**
+- O atendimento é com hora marcada, e os direitos legais de prioridade valem no posto. Quem precisa de apoio ou adaptação pode ir acompanhado e avisa o atendente ao chegar.
+- A base não tem detalhe sobre rampa, elevador ou intérprete: não afirmar que há.
 
 ## Links
 
@@ -120,3 +182,7 @@ abrir para o público.
 - Prazo e entrega: https://cin.itanhandu.cam.mg.gov.br/cin/prazo-e-entrega/
 - Guia completo: https://cin.itanhandu.cam.mg.gov.br/cin/
 - Avaliar o atendimento no Google: https://g.page/r/CfugOJBgujYPEBM/review
+- UAI e situação da entrega (Estado): https://cidadao.mg.gov.br
+- Urgência, pelo Estado: https://www.mg.gov.br/pagina/fale-conosco
+- Outros assuntos da Câmara: https://www.itanhandu.cam.mg.gov.br/atendimento
+- Ouvidoria: https://www.itanhandu.cam.mg.gov.br/sic

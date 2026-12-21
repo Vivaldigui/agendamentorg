@@ -1,54 +1,13 @@
 // Testa, sem n8n, o codigo dos nos do fluxo de entrada (cin-whatsapp-entrada.json):
-// leitura do evento do WAHA, tipo da mensagem, decisao do Cidinho (menu, opcoes,
-// codigo CIN-, cancelamento, midia, emoji, pausa, contexto), resposta do agendamento,
-// alertas e eventos. Roda o codigo gerado, com $ e $input falsos.
+// leitura do evento do WAHA, tipo da mensagem, decisao do Cidinho (trava contra outro
+// robo, menu, opcoes, codigo CIN-, cancelamento, midia, emoji, pausa, contexto),
+// resposta do agendamento e eventos. Roda o codigo gerado, com $ e $input falsos.
 //
 // Uso: node whatsapp/n8n/testar-entrada.mjs
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
+import { abrirFluxo, caso, fim, relogio } from './rodar-no.mjs';
 
-const aqui = dirname(fileURLToPath(import.meta.url));
-const fluxo = JSON.parse(readFileSync(join(aqui, 'cin-whatsapp-entrada.json'), 'utf8'));
-const codigoDe = (nome) => {
-  const n = fluxo.nodes.find((x) => x.name === nome);
-  if (!n) throw new Error('nó não existe: ' + nome);
-  return n.parameters.jsCode;
-};
-
-// Relogio fixo para os testes que dependem da hora (abertura de segunda, 8h).
-const DateReal = Date;
-function relogio(iso) {
-  const fixo = new DateReal(iso).getTime();
-  globalThis.Date = class extends DateReal {
-    constructor(...a) { super(...(a.length ? a : [fixo])); }
-    static now() { return fixo; }
-  };
-}
-function relogioReal() { globalThis.Date = DateReal; }
-
-async function rodar(nome, { nos = {}, input = [], estatico = {} } = {}) {
-  const $ = (n) => {
-    const itens = nos[n];
-    return {
-      isExecuted: Array.isArray(itens),
-      first: () => ({ json: (itens || [])[0] }),
-      all: () => (itens || []).map((json) => ({ json })),
-      item: { json: (itens || [])[0] },
-    };
-  };
-  const $input = { first: () => ({ json: input[0] }), all: () => input.map((json) => ({ json })) };
-  const fn = new Function('$', '$input', '$getWorkflowStaticData', `return (async () => {\n${codigoDe(nome)}\n})();`);
-  const r = await fn($, $input, () => estatico);
-  return (r || []).map((i) => i.json);
-}
-
-let ok = 0;
-let falhas = 0;
-async function caso(nome, f) {
-  try { await f(); ok++; console.log('ok    ' + nome); } catch (e) { falhas++; console.log('FALHA ' + nome + '\n      ' + String(e.message).split('\n').slice(0, 6).join('\n      ')); } finally { relogioReal(); }
-}
+const { fluxo, codigoDe, rodar, condicao, destinos } = abrirFluxo('cin-whatsapp-entrada.json');
 
 // ---------- Ler mensagem
 const segredo = /HASH_SEGREDO = "([0-9a-f]{64})"/.exec(codigoDe('Ler mensagem'))[1];
@@ -76,7 +35,7 @@ await caso('Ler mensagem: sem source (origem desconhecida) não pausa', async ()
 });
 await caso('Ler mensagem: evento da sessão e segredo errado', async () => {
   const [s] = await evento({ event: 'session.status', session: 'cin', payload: { status: 'FAILED' } });
-  assert.equal(s.tipoEvento, 'sessao'); assert.equal(s.status, 'FAILED'); assert.equal(s.valido, true);
+  assert.equal(s.tipoEvento, 'numero'); assert.deepEqual(s.tipos, ['sessao_failed']); assert.equal(s.valido, true);
   const [e] = await evento({ event: 'message', session: 'cin', payload: { from: '553599990000@c.us', body: 'oi' } }, 'f'.repeat(64));
   assert.equal(e.valido, false);
 });
@@ -84,6 +43,29 @@ await caso('Ler mensagem: grupo e status ficam de fora', async () => {
   const [g] = await evento({ event: 'message', session: 'cin', payload: { from: '1203630@g.us', body: 'oi' } });
   const [st] = await evento({ event: 'message', session: 'cin', payload: { from: 'status@broadcast', body: 'oi' } });
   assert.equal(g.valido, false); assert.equal(st.valido, false);
+});
+
+// Marca que a API do WAHA traz em conta de empresa (ent:wa) e em WhatsApp Business comum (smb:wa).
+const conta = (issuer) => ({ Info: { VerifiedName: { Details: { issuer } } } });
+await caso('Ler mensagem: empresa (ent:wa ou modelo) só vira evento; WhatsApp Business daqui é atendido', async () => {
+  const de = (body, _data) => evento({ event: 'message', session: 'cin', payload: { from: '5511900000000@c.us', body, _data } });
+  const [loja] = await de('Seu pedido saiu para entrega', conta('ent:wa'));
+  assert.equal(loja.valido, true); assert.equal(loja.tipoEvento, 'numero'); assert.deepEqual(loja.tipos, ['empresa']);
+  const [modelo] = await de('Oferta', { Message: { templateMessage: { x: 1 } } });
+  assert.deepEqual(modelo.tipos, ['empresa']);
+  const [local] = await de('Quero agendar o RG', conta('smb:wa'));
+  assert.equal(local.tipoEvento, 'mensagem');
+  const [pessoa] = await de('Quero agendar o RG', { Info: {} });
+  assert.equal(pessoa.tipoEvento, 'mensagem');
+});
+await caso('Ler mensagem: aviso da operadora sobre a linha vira linha_em_risco; o resto, não', async () => {
+  const de = async (body) => (await evento({ event: 'message', session: 'cin', payload: { from: '5511900000000@c.us', body, _data: conta('ent:wa') } }))[0].tipos;
+  for (const t of ['*IMPORTANTE:* Esta linha poderá ser cancelada em até 7 dias.', 'Seu número será bloqueado por falta de recarga', 'Evite o cancelamento da sua linha: recarregue', 'O chip está suspenso']) {
+    assert.deepEqual(await de(t), ['empresa', 'linha_em_risco'], t);
+  }
+  for (const t of ['Seu pedido foi cancelado', 'Seu cartão foi bloqueado', 'O número do pedido 123 foi cancelado', 'Nova linha de produtos. Seu cupom foi cancelado.']) {
+    assert.deepEqual(await de(t), ['empresa'], t);
+  }
 });
 
 // ---------- Pausa (IF "Sem pausa?": le as pausas da conversa e compara a data)
@@ -149,15 +131,28 @@ await caso('Preparar: botão do site abre o menu com apresentação, sem IA', as
   const r = await preparar([BOTAO]);
   assert.equal(r.caminho, 'fixa'); assert.match(r.resposta, /^Oi! Sou o \*Cidinho\*/); assert.deepEqual(r.eventos, ['menu']);
 });
-await caso('Preparar: "6" avisa o responsável uma vez e diz o horário', async () => {
-  const r = await preparar(['6']);
-  assert.equal(r.caminho, 'fixa'); assert.match(r.resposta, /terça a sexta, das 14h às 17h/); assert.deepEqual(r.avisar, ['atendimento']);
-  const de = await preparar(['6'], { historico: [fala('alerta', 'atendimento', 30)] });
-  assert.deepEqual(de.avisar, [], 'mesmo motivo nao repete em 24 h');
+await caso('Nada sai para o responsável nem para a recepção a partir das conversas', async () => {
+  const tudo = JSON.stringify(fluxo);
+  for (const proibido of ['5535999901497', '3504-0397', '35040397', 'recepção', 'Avisei a equipe', 'responda *6*']) {
+    assert.ok(!tudo.includes(proibido), proibido);
+  }
 });
-await caso('Preparar: "atendimento" e "quero falar com uma pessoa" viram opção 6', async () => {
-  assert.match((await preparar(['Atendimento'])).resposta, /Avisei a equipe/);
-  assert.match((await preparar(['Quero falar com uma pessoa'])).resposta, /Avisei a equipe/);
+await caso('Preparar: "6" responde o que fazer quando não consegue agendar, sem IA', async () => {
+  const r = await preparar(['6']);
+  assert.equal(r.caminho, 'fixa'); assert.match(r.resposta, /Sem vagas[\s\S]*responda \*3\*[\s\S]*data de liberação/); assert.deepEqual(r.eventos, ['opcao_6']);
+});
+await caso('Preparar: pede atendente sem contar o problema: convite fixo; com problema ou de novo, IA', async () => {
+  for (const t of ['Atendimento', 'Quero falar com uma pessoa', 'atendente por favor', 'Falar com atendente']) {
+    const r = await preparar([t]);
+    assert.equal(r.caminho, 'fixa', t); assert.match(r.resposta, /quem atende sou eu, o \*Cidinho\*, assistente virtual/); assert.deepEqual(r.eventos, ['pediu_pessoa']);
+  }
+  const oi = await preparar(['atendente'], { historico: [fala('user', 'Bom dia', 5), fala('assistant', 'menu', 4)] });
+  assert.equal(oi.caminho, 'fixa', 'cumprimento nao e problema');
+  const com = await preparar(['atendente'], { historico: [fala('user', 'nao consigo agendar, diz cpf bloqueado', 5), fala('assistant', 'x', 4)] });
+  assert.equal(com.caminho, 'ia'); assert.match(com.contexto, /quem resolve é você/); assert.deepEqual(com.eventos, ['pediu_pessoa', 'ia']);
+  const convite = (await preparar(['atendente'])).resposta;
+  const denovo = await preparar(['quero falar com atendente'], { historico: [fala('user', 'atendente', 5), fala('assistant', convite, 4)] });
+  assert.equal(denovo.caminho, 'ia', 'o convite nao se repete');
 });
 await caso('Preparar: código escrito consulta (mesmo junto de "cancelar")', async () => {
   const a = await preparar(['CIN-ab12cd34']);
@@ -165,12 +160,33 @@ await caso('Preparar: código escrito consulta (mesmo junto de "cancelar")', asy
   const b = await preparar(['quero cancelar cin ab12cd34']);
   assert.equal(b.acao, 'consultar'); assert.equal(b.protocolo, 'CIN-AB12CD34');
 });
+await caso('Preparar: código em duas partes ou sem o CIN- também consulta', async () => {
+  for (const t of ['CIN-AB12 CD34', 'cin-ab12-cd34', 'CIN \u2013 AB12CD34', 'ab12cd34', 'cin ab12cd34', 'meu código é CIN-AB12 CD34']) {
+    const r = await preparar([t]);
+    assert.equal(r.caminho, 'agendamento', t); assert.equal(r.acao, 'consultar', t); assert.equal(r.protocolo, 'CIN-AB12CD34', t);
+  }
+  assert.equal((await preparar(['oi', 'AB12CD34'])).protocolo, 'CIN-AB12CD34', 'codigo sozinho em uma das mensagens');
+  assert.equal((await preparar(['CIN-ABCDEFGH'])).protocolo, 'CIN-ABCDEFGH', 'codigo so com letras, com o hifen');
+});
+await caso('Preparar: palavra de 8 letras depois de "cin" não é código', async () => {
+  for (const t of ['cin primeira via é de graça?', 'a cin gratuita demora?', 'cin infantil precisa de quê', 'a cin custa 100?', 'dia 13 14h', 'obrigada', '35988887', 'CIN-AB12 quero cancelar', 'cin - como faço?']) {
+    assert.equal((await preparar([t])).caminho, 'ia', t);
+  }
+});
 await caso('Preparar: CANCELAR depois da consulta cancela; passada meia hora, não', async () => {
-  const consulta = 'Seu RG (CIN-AB12CD34) está marcado para *quinta, 27/11, às 14h30*, na Câmara.\nPara cancelar e liberar a vaga, responda *CANCELAR*.';
+  const consulta = 'Seu RG (CIN-AB12CD34) está marcado para *quinta, 27/11, às 14h30*, na Câmara.\nPara cancelar, responda *CANCELAR*.';
   const r = await preparar(['cancelar'], { historico: [fala('user', 'CIN-AB12CD34', 6), fala('assistant', consulta, 5)] });
   assert.equal(r.caminho, 'agendamento'); assert.equal(r.acao, 'cancelar'); assert.equal(r.protocolo, 'CIN-AB12CD34');
   const sim = await preparar(['Sim, pode cancelar'], { historico: [fala('user', 'CIN-AB12CD34', 6), fala('assistant', consulta, 5)] });
   assert.equal(sim.acao, 'cancelar');
+  for (const t of [['Cancele', 'Cancelar'], ['sim por favor'], ['Quero cancelar o meu agendamento'], ['pode cancelar sim, obrigada'], ['CANCELAR.']]) {
+    const c = await preparar(t, { historico: [fala('user', 'CIN-AB12CD34', 6), fala('assistant', consulta, 5)] });
+    assert.equal(c.acao, 'cancelar', t.join(' + '));
+  }
+  for (const t of ['não quero cancelar', 'ok obrigada', 'se eu cancelar perco a vaga?', 'cancelar o do meu filho']) {
+    const c = await preparar([t], { historico: [fala('user', 'CIN-AB12CD34', 6), fala('assistant', consulta, 5)] });
+    assert.notEqual(c.acao, 'cancelar', t);
+  }
   const velho = await preparar(['cancelar'], { historico: [fala('user', 'CIN-AB12CD34', 41), fala('assistant', consulta, 40)] });
   assert.equal(velho.caminho, 'ia', 'sem pedido pendente e sem confirmacao no WhatsApp: a IA pede o codigo');
 });
@@ -197,18 +213,18 @@ await caso('Preparar: confirmação de mais de 8 dias não conta', async () => {
   assert.equal(r.caminho, 'ia');
 });
 await caso('Preparar: só foto, áudio ruim e emoji', async () => {
-  assert.match((await preparar(['[foto]'])).resposta, /Não consigo ver foto/);
+  assert.match((await preparar(['[foto]'])).resposta, /Escreva o que aparece na tela/);
   assert.match((await preparar(['[áudio não entendido]'])).resposta, /entender o seu áudio/);
   const e = await preparar(['❤️']);
-  assert.equal(e.caminho, 'silencio');
+  assert.equal(e.caminho, 'silencio'); assert.deepEqual(e.eventos, ['silencio']);
 });
-await caso('Preparar: na abertura de segunda, foto ou "não consigo finalizar" avisa o responsável', async () => {
+await caso('Preparar: na abertura de segunda, foto ou erro no site só registra o evento', async () => {
   relogio('2026-11-23T11:30:00Z'); // segunda, 8h30 em Sao Paulo
   const r = await preparar(['[foto] não consigo finalizar o agendamento']);
-  assert.deepEqual(r.avisar, ['site']); assert.equal(r.caminho, 'ia');
+  assert.deepEqual(r.eventos, ['problema_site', 'ia']); assert.equal(r.caminho, 'ia');
+  assert.deepEqual((await preparar(['não consigo agendar'])).eventos, ['ia'], 'pode ser so falta de vaga');
   relogio('2026-11-24T11:30:00Z'); // terca
-  const t = await preparar(['[foto] não consigo finalizar o agendamento']);
-  assert.deepEqual(t.avisar, []);
+  assert.deepEqual((await preparar(['[foto] não consigo finalizar o agendamento'])).eventos, ['ia']);
 });
 await caso('Preparar: IA recebe o último aviso sem nome nem código, e a mensagem citada', async () => {
   const lembrete = '⏰ *Francisca, seu atendimento do RG é hoje, às 16h10*\n📍 Câmara de Itanhandu.';
@@ -218,13 +234,45 @@ await caso('Preparar: IA recebe o último aviso sem nome nem código, e a mensag
   assert.doesNotMatch(r.contexto, /Francisca/); assert.doesNotMatch(r.contexto, /ZX98YU76/);
   assert.match(r.contexto, /respondendo a esta mensagem: «como foi o seu atendimento/);
 });
-await caso('Preparar: teto e rajada', async () => {
-  const historico = [];
-  for (let i = 0; i < 20; i++) { historico.push(fala('user', 'p' + i, 300 - i * 2)); historico.push(fala('assistant', 'r' + i, 299 - i * 2)); }
-  assert.match((await preparar(['mais uma'], { historico })).resposta, /já respondi bastante/);
+await caso('Preparar: só a última mensagem da rajada responde', async () => {
   const falas = [fala('user', 'oi', 1), fala('user', 'tudo bem?', 0.1)];
   const [r] = await rodar('Preparar Cidinho', { nos: { 'Fala da pessoa': [{ msgid: falas[0].msgid }], 'Conversa recente': falas, 'Últimas do WhatsApp': [{}], 'Tipo da mensagem': [{}] } });
   assert.equal(r.minhaVez, false);
+});
+
+// ---------- Trava contra outro robo
+await caso('Trava: conta de empresa que só a API do WhatsApp mostrou fica em silêncio', async () => {
+  const daOperadora = { fromMe: false, body: 'Escolha uma opção', timestamp: Math.floor(Date.now() / 1000), _data: conta('ent:wa') };
+  const r = await preparar(['Não entendi. Escolha uma opção'], { whats: [daOperadora] });
+  assert.equal(r.caminho, 'silencio'); assert.deepEqual(r.eventos, ['empresa']);
+  const linha = await preparar(['Esta linha poderá ser cancelada em até 7 dias.'], { whats: [daOperadora] });
+  assert.deepEqual(linha.eventos, ['empresa', 'linha_em_risco']);
+  const local = await preparar(['Quero agendar o RG'], { whats: [{ ...daOperadora, _data: conta('smb:wa') }] });
+  assert.equal(local.caminho, 'ia');
+});
+await caso('Trava: o mesmo texto já respondido 3 vezes na última hora não recebe a 4ª resposta', async () => {
+  const vezes = (n, min) => Array.from({ length: n }, (_, i) => [fala('user', 'Escolha uma opção', min - i * 2), fala('assistant', 'r', min - i * 2 - 1)]).flat();
+  assert.equal((await preparar(['Escolha uma opção'], { historico: vezes(3, 20) })).caminho, 'silencio');
+  assert.equal((await preparar(['Escolha uma opção'], { historico: vezes(2, 20) })).caminho, 'ia');
+  assert.equal((await preparar(['Outra coisa'], { historico: vezes(3, 20) })).caminho, 'ia', 'texto novo volta a responder');
+  assert.equal((await preparar(['Escolha uma opção'], { historico: vezes(3, 200) })).caminho, 'ia', 'so conta a ultima hora');
+  assert.equal((await preparar(['oi', 'oi', 'oi', 'oi'])).caminho, 'fixa', 'rajada de gente ansiosa e respondida');
+});
+await caso('Trava: teto avisa uma vez e põe a conversa em pausa', async () => {
+  const historico = [];
+  for (let i = 0; i < 30; i++) { historico.push(fala('user', 'p' + i, 300 - i * 2)); historico.push(fala('assistant', 'r' + i, 299 - i * 2)); }
+  const r = await preparar(['mais uma'], { historico });
+  assert.match(r.resposta, /Volto a responder aqui amanhã/); assert.equal(r.pausar, true); assert.deepEqual(r.eventos, ['teto']);
+  assert.equal((await preparar(['mais uma'], { historico: historico.slice(2) })).pausar, undefined, '29 respostas: ainda responde');
+  assert.equal(condicao('Passou do teto?', { nos: { 'Preparar Cidinho': [r] } }), true);
+  assert.deepEqual(destinos('Passou do teto?'), ['Campos da pausa do teto']);
+  assert.ok(fluxo.nodes.find((x) => x.name === 'Conversa recente').parameters.limit >= 2 * 30 + 40, 'a leitura cabe o teto inteiro');
+});
+await caso('Trava: [SILENCIO] da IA não é enviado; resposta normal é', async () => {
+  const diz = (resposta) => condicao('Tem o que dizer?', { nos: { 'Resposta da IA': [{ resposta }] } });
+  assert.equal(diz('[SILENCIO]'), false); assert.equal(diz('[SILÊNCIO]'), false); assert.equal(diz('Sim, só pelo site.'), true);
+  assert.deepEqual(destinos('Tem o que dizer?', 0), ['Resposta final']); assert.deepEqual(destinos('Tem o que dizer?', 1), ['Eventos']);
+  assert.deepEqual(destinos('Caminho', 3), ['Eventos'], 'silencio so registra');
 });
 
 // ---------- Resposta do agendamento
@@ -233,45 +281,41 @@ await caso('Resposta do agendamento: consulta, cancelamento, não achado e falha
   const [c] = await respostaAg('consultar', 'CIN-AB12CD34', { ok: true, situacao: 'agendado', quando: 'quinta, 27/11, às 14h30', podeCancelar: true });
   assert.match(c.resposta, /\(CIN-AB12CD34\).*\*quinta, 27\/11, às 14h30\*/); assert.match(c.resposta, /responda \*CANCELAR\*/); assert.equal(c.evento, 'consulta');
   const [x] = await respostaAg('cancelar', 'CIN-AB12CD34', { ok: true, cancelado: true, situacao: 'cancelado', quando: 'quinta, 27/11, às 14h30' });
-  assert.match(x.resposta, /foi \*cancelado\* e a vaga foi liberada/); assert.equal(x.evento, 'cancelamento');
+  assert.match(x.resposta, /foi \*cancelado\*\.\nNovas vagas/); assert.equal(x.evento, 'cancelamento');
   const [n] = await respostaAg('consultar', 'CIN-AB12CD34', { ok: false, motivo: 'nao_encontrado' });
   assert.match(n.resposta, /Não achei o agendamento CIN-AB12CD34/); assert.equal(n.evento, 'protocolo_nao_encontrado');
   const [f] = await respostaAg('consultar', 'CIN-AB12CD34', { error: { message: 'timeout' } });
   assert.equal(f.evento, 'falha_agendamento');
   const [p] = await respostaAg('cancelar', 'CIN-AB12CD34', { ok: false, motivo: 'nao_pode_cancelar', situacao: 'passou', quando: 'ontem' });
   assert.match(p.resposta, /já passou/); assert.equal(p.evento, 'cancelamento_recusado');
+  const [t] = await respostaAg('consultar', 'CIN-AB12CD34', { ok: true, situacao: 'faltou', quando: 'terça, 01/12, às 15h' });
+  assert.match(t.resposta, /6 meses[\s\S]*UAIs[\s\S]*MG App/);
 });
 
-// ---------- Alertas e eventos
-await caso('Alertas: um item por motivo, com telefone e o que a pessoa escreveu', async () => {
-  const r = await rodar('Alertas', { nos: {
-    'Preparar Cidinho': [{ avisar: ['atendimento', 'site'], ultimas: ['Olá! Tenho uma dúvida sobre o RG.'], atual: '[foto] não consigo finalizar' }],
-    'Telefone': [{ telefone: '5535999990000', chatId: '553599990000@c.us' }],
-  } });
-  assert.equal(r.length, 2);
-  assert.match(r[0].texto, /Pedido de atendimento[\s\S]*\(35\) 99999-0000[\s\S]*wa\.me\/5535999990000[\s\S]*• Olá!/);
-  assert.match(r[1].texto, /Abertura das vagas[\s\S]*Ela escreveu: \[foto\] não consigo finalizar/);
-  assert.deepEqual(await rodar('Alertas', { nos: { 'Preparar Cidinho': [{ avisar: [] }], 'Telefone': [{}] } }), []);
-});
-await caso('Eventos: resposta, caminho, falhas e alertas, sem texto nem telefone', async () => {
+// ---------- Eventos
+await caso('Eventos: resposta, caminho e falhas, sem texto nem telefone', async () => {
   const r = await rodar('Eventos', { nos: {
-    'Preparar Cidinho': [{ eventos: ['protocolo_consulta'], avisar: ['atendimento'] }],
+    'Preparar Cidinho': [{ eventos: ['protocolo_consulta'] }],
     'Hash do telefone': [{ telefoneHash: 'abcdef0123456789' }],
     'Enviar resposta do Cidinho': [{ error: { message: 'x' } }],
     'Resposta do agendamento': [{ evento: 'consulta' }],
   } });
-  assert.deepEqual(r.map((x) => x.tipo), ['resposta', 'protocolo_consulta', 'falha_envio', 'consulta', 'alerta_atendimento']);
+  assert.deepEqual(r.map((x) => x.tipo), ['resposta', 'protocolo_consulta', 'falha_envio', 'consulta']);
   assert.ok(r.every((x) => x.pessoa === 'abcdef0123' && /^\d{4}-\d{2}-\d{2}$/.test(x.dia)));
 });
-await caso('Evento da sessão: avisa só quando o número volta', async () => {
-  const estatico = {};
-  const [caiu] = await rodar('Evento da sessão', { nos: { 'Ler mensagem': [{ status: 'FAILED' }] }, estatico });
-  assert.equal(caiu.avisar, false); assert.equal(caiu.tipo, 'sessao_failed');
-  const [voltou] = await rodar('Evento da sessão', { nos: { 'Ler mensagem': [{ status: 'WORKING' }] }, estatico });
-  assert.equal(voltou.avisar, true); assert.match(voltou.texto, /voltou a funcionar\. Estava FAILED desde/);
-  const [denovo] = await rodar('Evento da sessão', { nos: { 'Ler mensagem': [{ status: 'WORKING' }] }, estatico });
-  assert.equal(denovo.avisar, false);
+await caso('Eventos: silêncio não conta como resposta', async () => {
+  const base = { 'Hash do telefone': [{ telefoneHash: 'abcdef0123456789' }] };
+  const calado = await rodar('Eventos', { nos: { ...base, 'Preparar Cidinho': [{ eventos: ['silencio_repetido'] }] } });
+  assert.deepEqual(calado.map((x) => x.tipo), ['silencio_repetido']);
+  const pelaIA = await rodar('Eventos', { nos: { ...base, 'Preparar Cidinho': [{ eventos: ['ia'] }], 'Perguntar ao Cidinho': [{ texto: '[SILENCIO]' }] } });
+  assert.deepEqual(pelaIA.map((x) => x.tipo), ['ia', 'silencio_ia']);
+  const falhou = await rodar('Eventos', { nos: { ...base, 'Preparar Cidinho': [{ eventos: ['ia'] }], 'Perguntar ao Cidinho': [{ falhou: true }], 'Enviar resposta do Cidinho': [{ id: 1 }] } });
+  assert.deepEqual(falhou.map((x) => x.tipo), ['resposta', 'ia', 'falha_ia']);
+});
+await caso('Eventos do número: um por tipo, sem pessoa', async () => {
+  const r = await rodar('Eventos do número', { nos: { 'Ler mensagem': [{ tipos: ['empresa', 'linha_em_risco'] }] } });
+  assert.deepEqual(r.map((x) => [x.tipo, x.pessoa]), [['empresa', ''], ['linha_em_risco', '']]);
+  assert.equal(condicao('É do número?', { nos: { 'Ler mensagem': [{ tipoEvento: 'numero' }] } }), 'numero');
 });
 
-console.log(`\n${ok} ok, ${falhas} falha(s)`);
-process.exit(falhas ? 1 : 0);
+fim();

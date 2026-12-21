@@ -11,6 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { montarPedido, lerResposta, contextoDaConversa } from "./nucleo.mjs";
+import { conferir, vagasDoCaso } from "./conferir.mjs";
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const ler = (f) => fs.readFileSync(path.join(aqui, f), "utf8");
@@ -19,7 +20,7 @@ const filtro = process.argv[2] || "";
 
 const prompt = ler("prompt.md");
 const conhecimento = ler("conhecimento.md");
-const { casos } = JSON.parse(ler("perguntas.json"));
+const { casos, nunca, max_caracteres } = JSON.parse(ler("perguntas.json"));
 
 const client = new Anthropic({
   defaultHeaders: process.env.ANTHROPIC_WORKSPACE_ID
@@ -27,27 +28,9 @@ const client = new Anthropic({
     : undefined
 });
 
-// "PROXIMA_SEGUNDA" nos casos vira a data real da próxima segunda-feira.
-function proximaSegunda() {
-  const d = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
-  d.setDate(d.getDate() + (((8 - d.getDay()) % 7) || 7));
-  return d.toLocaleDateString("pt-BR");
-}
-
-function conferir(caso, texto) {
-  const falhas = [];
-  for (const p of caso.deve || []) if (!new RegExp(p, "iu").test(texto)) falhas.push(`faltou /${p}/`);
-  for (const p of caso.nao_deve || []) if (new RegExp(p, "iu").test(texto)) falhas.push(`não podia ter /${p}/`);
-  const palavras = texto.trim().split(/\s+/).length;
-  if (caso.max_palavras && palavras > caso.max_palavras) falhas.push(`${palavras} palavras (máx. ${caso.max_palavras})`);
-  return { ok: falhas.length === 0, falhas, palavras };
-}
-
 async function responder(caso) {
   const mensagens = caso.historico ? [...caso.historico] : [{ role: "user", content: caso.mensagem }];
-  const vagas = caso.vagas && caso.vagas.dataNovasVagas === "PROXIMA_SEGUNDA"
-    ? { ...caso.vagas, dataNovasVagas: proximaSegunda() }
-    : caso.vagas;
+  const vagas = vagasDoCaso(caso.vagas);
   const { corpo, cabecalhos, modelo } = montarPedido({
     // Como na entrada: sem histórico, é a primeira mensagem das últimas 24 h.
     prompt, conhecimento, mensagens, contexto: [contextoDaConversa(!caso.historico), caso.contexto].filter(Boolean).join("\n"), vagas,
@@ -63,7 +46,7 @@ const fila = [...selecionados];
 async function processar(caso) {
   try {
     const resposta = await responder(caso);
-    resultados.push({ id: caso.id, categoria: caso.categoria, mensagem: caso.mensagem || caso.historico.at(-1).content, ...resposta, conferencia: conferir(caso, resposta.texto) });
+    resultados.push({ id: caso.id, categoria: caso.categoria, mensagem: caso.mensagem || caso.historico.at(-1).content, ...resposta, conferencia: conferir(caso, resposta.texto, { nunca, max_caracteres }) });
   } catch (e) {
     resultados.push({ id: caso.id, categoria: caso.categoria, erro: `${e.status || ""} ${e.message}`.slice(0, 300) });
   }

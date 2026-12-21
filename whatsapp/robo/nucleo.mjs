@@ -63,7 +63,7 @@ export function escolherModelo(mensagens) {
 // O fluxo de entrada sabe se há fala anterior; a bateria também.
 export function contextoDaConversa(primeiraMensagem) {
   return primeiraMensagem
-    ? "Esta é a primeira mensagem da pessoa nas últimas 24 horas: comece se apresentando como o Cidinho."
+    ? "Esta é a primeira mensagem da pessoa nas últimas 24 horas: comece se apresentando como o Cidinho, a não ser que ela só agradeça ou confirme."
     : "A conversa já começou: NÃO se apresente de novo e não cumprimente outra vez; responda direto.";
 }
 
@@ -108,4 +108,5 @@ export function lerResposta(resposta) {
   return (resposta.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
 }
 
-export const RESPOSTA_DE_FALHA = "Desculpe, não consegui responder agora. 🙏 Para falar com a recepção da Câmara, chame no WhatsApp *(35) 3504-0397*. O agendamento é só pelo site: https://cin.itanhandu.cam.mg.gov.br";
+// O MENU e as opções 2 a 6 funcionam sem IA (fluxo de entrada).
+export const RESPOSTA_DE_FALHA = "Desculpe, não consegui responder agora. 🙏 Mande de novo daqui a alguns minutos ou responda *MENU* para ver as opções.";
