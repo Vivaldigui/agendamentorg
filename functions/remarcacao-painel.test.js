@@ -111,6 +111,11 @@ function montarRemarcar(docs) {
     `${extrairFuncao(backend, "lerVagasDoHorario")}; return lerVagasDoHorario;`
   )(db, slotIdsDoHorario, slotRepresentaOcupacaoAtual);
 
+  const agendamentoSeguraCpf = new Function(
+    "agendamentoEstaAtivo", "hojeSaoPauloISO",
+    `${extrairFuncao(backend, "agendamentoSeguraCpf")}; return agendamentoSeguraCpf;`
+  )(agendamentoEstaAtivo, () => "2026-09-28");
+
   let handler = null;
   const dependencias = {
     exports: {},
@@ -123,6 +128,7 @@ function montarRemarcar(docs) {
     hojeSaoPauloISO: () => "2026-09-28",
     db,
     agendamentoEstaAtivo,
+    agendamentoSeguraCpf,
     cpfDocId: (cpf) => `cpf_hash_${cpf}`,
     AGENDA_REF: () => db.collection("configuracoes").doc("agenda"),
     lerVagasDoHorario,
@@ -342,6 +348,91 @@ test("reativar agendamento cancelado e recusado se o CPF ja tem outro ativo", as
     (e) => e.code === "failed-precondition" && /CPF/.test(e.message)
   );
   assert.equal(JSON.stringify(docs), antes);
+});
+
+test("reativar funciona quando o outro agendamento do CPF ja passou", async () => {
+  const docs = cenarioBase({
+    "dados_cidadaos/A": agendamentoA({ status: "cancelado", ativo: false }),
+    "dados_cidadaos/JULHO": agendamentoA({ dataISO: "2026-07-15", hora: "15:00", slotId: "2026-07-15_15:00" }),
+    [`cpfs_agendados/cpf_hash_${CPF_A}`]: { agendamentoId: "JULHO", slotId: "2026-07-15_15:00" }
+  });
+  delete docs["vagas_ocupadas/2026-09-29_14:00"];
+  const { remarcar } = montarRemarcar(docs);
+  await remarcar({ agendamentoId: "A", data: "2026-09-30", hora: "14:00", contabilizaVaga: true });
+  assert.equal(docs[`cpfs_agendados/cpf_hash_${CPF_A}`].agendamentoId, "A");
+});
+
+// ---- Encaixe -----------------------------------------------------------------
+//
+// O encaixe olhava so se o indice de CPF existia. Quem ja tinha vindo ou faltado
+// era recusado, e a recepcao acabava encaixando sem CPF.
+
+function montarEncaixe(docs) {
+  const { db, controle } = montarFirestore(docs);
+  const agendamentoEstaAtivo = new Function(`${extrairFuncao(backend, "agendamentoEstaAtivo")}; return agendamentoEstaAtivo;`)();
+  const agendamentoSeguraCpf = new Function(
+    "agendamentoEstaAtivo", "hojeSaoPauloISO",
+    `${extrairFuncao(backend, "agendamentoSeguraCpf")}; return agendamentoSeguraCpf;`
+  )(agendamentoEstaAtivo, () => "2026-09-28");
+  let handler = null;
+  const dependencias = {
+    exports: {},
+    onCall: (_opcoes, fn) => { handler = fn; },
+    callableOptions: {},
+    assertAdmin: async () => "recepcao@camara",
+    HttpsError: ErroFalso,
+    normalizarTexto: (v) => String(v),
+    normalizarCpf: (v) => String(v),
+    normalizarTelefoneOpcional: (v) => String(v || ""),
+    normalizarDataOpcional: (v) => String(v || ""),
+    normalizarData: (v) => String(v),
+    normalizarHora: (v) => String(v),
+    formatarCpf: (v) => v,
+    cpfDocId: (cpf) => `cpf_hash_${cpf}`,
+    hojeSaoPauloISO: () => "2026-09-28",
+    db,
+    gerarProtocolo: () => "CIN-ENCAIXE1",
+    agendamentoSeguraCpf,
+    dataBr: (v) => v,
+    FieldValue
+  };
+  new Function(...Object.keys(dependencias), extrairExport(backend, "criarEncaixeManual"))(...Object.values(dependencias));
+  assert.ok(handler, "Handler nao capturado.");
+  return { encaixar: (extra = {}) => handler({ data: { nome: "Fulano A", cpf: CPF_A, data: "2026-09-29", hora: "15:00", ...extra } }), controle };
+}
+
+test("encaixe aceita CPF de quem ja foi atendido, faltou ou cancelou", async () => {
+  const casos = [
+    agendamentoA({ dataISO: "2026-07-15", status: "compareceu" }),
+    agendamentoA({ dataISO: "2026-07-15", status: "nao_compareceu" }),
+    agendamentoA({ dataISO: "2026-07-15" }),
+    agendamentoA({ status: "cancelado", ativo: false })
+  ];
+  for (const antigo of casos) {
+    const docs = {
+      "dados_cidadaos/VELHO": antigo,
+      [`cpfs_agendados/cpf_hash_${CPF_A}`]: { agendamentoId: "VELHO" },
+      [`cpfs_agendados/${CPF_A}`]: { agendamentoId: "VELHO" }
+    };
+    const { encaixar, controle } = montarEncaixe(docs);
+    const { agendamento } = await encaixar();
+    assert.equal(docs[`cpfs_agendados/cpf_hash_${CPF_A}`].agendamentoId, agendamento.id, antigo.status);
+    assert.equal(docs[`cpfs_agendados/${CPF_A}`], undefined, "O indice antigo, com o CPF em texto, sai.");
+    assert.equal(controle.leituraDepoisDeEscrita, false);
+  }
+});
+
+test("encaixe continua recusado a quem tem agendamento valendo", async () => {
+  const docs = cenarioBase();
+  const antes = JSON.stringify(docs);
+  await assert.rejects(() => montarEncaixe(docs).encaixar(), (e) => e.code === "already-exists");
+  assert.equal(JSON.stringify(docs), antes);
+});
+
+test("encaixe sem CPF segue funcionando", async () => {
+  const docs = {};
+  await montarEncaixe(docs).encaixar({ cpf: "" });
+  assert.equal(Object.keys(docs).some((p) => p.startsWith("cpfs_agendados/")), false);
 });
 
 test("agendamento substituido pelo cidadao nao pode ser remarcado", async () => {

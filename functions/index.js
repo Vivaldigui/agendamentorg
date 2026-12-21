@@ -451,6 +451,23 @@ function horarioAgendamentoFuturo(dataISO, hora, agora = agoraSaoPauloInput()) {
   return Boolean(dataHora && dataHora > agora);
 }
 
+// Antecedencia minima para AGENDAR pelo site (pedido do responsavel em
+// 21/12/2026). A vaga desmarcada em cima da hora voltava para a grade e outra
+// pessoa podia leva-la minutos antes do atendimento. Com menos de 3 horas o
+// horario sai da grade publica e a reserva e recusada. O lembrete do WhatsApp
+// sai 6 horas antes: quem desmarca ao recebe-lo ainda devolve a vaga a tempo.
+// Consultar e cancelar continuam valendo ate a hora do atendimento, e o painel
+// remarca e encaixa sem este limite.
+const ANTECEDENCIA_MINIMA_AGENDAMENTO_MIN = 180;
+
+function horarioAceitaAgendamento(dataISO, hora, agora = agoraSaoPauloInput()) {
+  // O relogio de Sao Paulo e lido como UTC so para somar os minutos.
+  const limite = new Date(Date.parse(`${agora}:00Z`) + ANTECEDENCIA_MINIMA_AGENDAMENTO_MIN * 60 * 1000)
+    .toISOString()
+    .slice(0, 16);
+  return horarioAgendamentoFuturo(dataISO, hora, limite);
+}
+
 function validarAgendamentoPublicoFuturo(dados, mensagem) {
   if (!horarioAgendamentoFuturo(dados && dados.dataISO, dados && dados.hora)) {
     throw new HttpsError("failed-precondition", mensagem || "Este horario ja passou e nao esta mais disponivel pelo site.");
@@ -577,6 +594,16 @@ function agendamentoEstaAtivo(dados) {
     return !dados.remarcadoParaAgendamentoId && dados.canceladoPor !== "cidadao_substituicao";
   }
   return !["cancelado", "cancelado_cidadao", "cancelado_camara"].includes(status);
+}
+
+// Um agendamento segura o CPF ate o dia do atendimento, inclusive. Depois dele o
+// registro continua "ativo" por seis meses, ate a limpeza da LGPD (compareceu,
+// vai voltar, faltou ou esquecido em "agendado"). Nesse tempo a pessoa ouvia que
+// o CPF ja tinha agendamento e nao conseguia cancelar, porque o horario passou.
+// O bloqueio de seis meses por falta nao depende disto: fica em
+// bloqueios_agendamento e continua sendo conferido na criacao.
+function agendamentoSeguraCpf(dados, hoje = hojeSaoPauloISO()) {
+  return agendamentoEstaAtivo(dados) && String(dados && dados.dataISO || "") >= hoje;
 }
 
 function slotRepresentaOcupacaoAtual(slotExiste, dadosSlot, agendamentoExiste, dadosAgendamento) {
@@ -1031,6 +1058,12 @@ function checarDisponibilidade(agenda, dataISO, hora) {
   if (!horarioAgendamentoFuturo(dataISO, hora)) {
     throw new HttpsError("failed-precondition", "Este horario ja passou. Escolha outro horario disponivel.");
   }
+  if (!horarioAceitaAgendamento(dataISO, hora)) {
+    throw new HttpsError(
+      "failed-precondition",
+      `Faltam menos de ${ANTECEDENCIA_MINIMA_AGENDAMENTO_MIN / 60} horas para este horario e ele nao pode mais ser agendado pelo site. Escolha outro horario disponivel.`
+    );
+  }
 }
 
 async function validarSlotDisponivel(dataISO, hora) {
@@ -1137,8 +1170,7 @@ async function carregarDisponibilidadePublica() {
   const dias = agenda.dias.map((dataISO) => {
     const gradeDia = gradeDetalhadaParaData(agenda, dataISO);
     const horarios = gradeDia.map(({ hora, vagas: capacidade }) => {
-      const horarioFuturo = horarioAgendamentoFuturo(dataISO, hora, agora);
-      const restantes = horarioFuturo
+      const restantes = horarioAceitaAgendamento(dataISO, hora, agora)
         ? Math.max(0, capacidade - (ocupados.get(`${dataISO}_${hora}`) || 0))
         : 0;
       return {
@@ -1638,7 +1670,7 @@ exports.criarAgendamentoCidadao = onCall(agendamentoPicoOptions, comMetricaAbert
       }
       const agRef = db.collection("dados_cidadaos").doc(agendamentoId);
       const agCpfDoc = await t.get(agRef);
-      if (agCpfDoc.exists && agendamentoEstaAtivo(agCpfDoc.data())) {
+      if (agCpfDoc.exists && agendamentoSeguraCpf(agCpfDoc.data(), hojeLimites)) {
         if (!agendamentoAtivoExistente) {
           agendamentoAtivoExistente = agCpfDoc.data();
           agendamentoAtivoExistenteRef = agRef;
@@ -1904,8 +1936,19 @@ exports.criarEncaixeManual = onCall(callableOptions, async (request) => {
     const cpfDoc = cpfRef ? await t.get(cpfRef) : null;
     const cpfLegadoDoc = cpfLegadoRef ? await t.get(cpfLegadoRef) : null;
 
-    if ((cpfDoc && cpfDoc.exists) || (cpfLegadoDoc && cpfLegadoDoc.exists)) {
+    // O indice sozinho nao prova agendamento ativo: ele sobrevive ao dia do
+    // atendimento, e o encaixe era recusado a quem ja tinha vindo ou faltado.
+    const idsNoIndice = [...new Set([cpfDoc, cpfLegadoDoc]
+      .filter((doc) => doc && doc.exists && doc.data().agendamentoId)
+      .map((doc) => doc.data().agendamentoId))];
+    const agendamentosDoCpf = await Promise.all(
+      idsNoIndice.map((id) => t.get(db.collection("dados_cidadaos").doc(id)))
+    );
+    if (agendamentosDoCpf.some((doc) => doc.exists && agendamentoSeguraCpf(doc.data()))) {
       throw new HttpsError("already-exists", "Este CPF ja possui um agendamento ativo.");
+    }
+    if (cpfLegadoDoc && cpfLegadoDoc.exists) {
+      t.delete(cpfLegadoRef);
     }
 
     t.set(slotRef, { dataISO, hora, contabilizaVaga: false, origem: "manual", agendamentoId: agendamentoRef.id });
@@ -2053,7 +2096,7 @@ exports.remarcarAgendamentoAdmin = onCall(callableOptions, async (request) => {
     const outrosAgendamentos = await Promise.all(
       outrosIdsNoIndice.map((id) => t.get(db.collection("dados_cidadaos").doc(id)))
     );
-    const cpfTemOutroAtivo = outrosAgendamentos.some((doc) => doc.exists && agendamentoEstaAtivo(doc.data()));
+    const cpfTemOutroAtivo = outrosAgendamentos.some((doc) => doc.exists && agendamentoSeguraCpf(doc.data()));
     if (!estavaAtivo && cpfTemOutroAtivo) {
       throw new HttpsError(
         "failed-precondition",

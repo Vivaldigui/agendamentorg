@@ -95,6 +95,10 @@ function montarCriar(docs, { hoje = "2026-09-28" } = {}) {
     "db", "slotIdsDoHorario", "slotRepresentaOcupacaoAtual",
     `${extrairFuncao(backend, "lerVagasDoHorario")}; return lerVagasDoHorario;`
   )(db, slotIdsDoHorario, slotRepresentaOcupacaoAtual);
+  const agendamentoSeguraCpf = new Function(
+    "agendamentoEstaAtivo", "hojeSaoPauloISO",
+    `${extrairFuncao(backend, "agendamentoSeguraCpf")}; return agendamentoSeguraCpf;`
+  )(ativo, () => hoje);
   const telefoneCanonico = new Function(
     `${extrairFuncao(backend, "digitosTelefone")}; ${extrairFuncao(backend, "telefoneCanonico")}; return telefoneCanonico;`
   )();
@@ -143,6 +147,7 @@ function montarCriar(docs, { hoje = "2026-09-28" } = {}) {
     lerVagasDoHorario,
     agendamentoCorrespondeAoPedido: () => false,
     agendamentoEstaAtivo: ativo,
+    agendamentoSeguraCpf,
     dataBr: (v) => v,
     OPERACAO_AGENDAMENTO_VERSAO: 1,
     FieldValue: { serverTimestamp: () => "TS" },

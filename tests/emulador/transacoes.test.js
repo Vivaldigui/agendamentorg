@@ -183,6 +183,41 @@ test("cancelamento duplo pela recepcao nao apaga a vaga de quem reservou depois"
   assert.equal(vaga.data().agendamentoId, b.agendamento.id);
 });
 
+// ---- CPF preso a agendamento que ja passou (21/12/2026) ------------------------------
+
+async function agendamentoAntigo(cpf, status) {
+  const ref = db.collection("dados_cidadaos").doc();
+  const dataISO = dataFutura(-150);
+  await ref.set({ nome: "Pessoa Antiga", cpf, dataNasc: "1990-01-01", dataISO, hora: "14:30", slotId: `${dataISO}_14:30`, protocolo: "CIN-ANTIGO01", status });
+  // Indice antigo, com o CPF no id: o caso mais velho que ainda existe no banco.
+  await db.collection("cpfs_agendados").doc(cpf).set({ agendamentoId: ref.id });
+  return ref;
+}
+
+test("CPF de atendimento passado agenda pelo site, uma vez so, e o indice antigo sai", async () => {
+  await prepararAgenda([{ hora: "14:30", vagas: 1 }, { hora: "15:00", vagas: 1 }]);
+  const cpf = cpfValido(515151);
+  const antigo = await agendamentoAntigo(cpf, "agendado");
+  const { ok, erros } = await resultados([
+    funcoes.criarAgendamentoCidadao.run(pedidoCriar({ hora: "14:30", cpf })),
+    funcoes.criarAgendamentoCidadao.run(pedidoCriar({ hora: "15:00", cpf }))
+  ]);
+  assert.equal(ok.length, 1, erros.map((e) => e.message).join(" | "));
+  assert.equal((await db.collection("cpfs_agendados").doc(cpf).get()).exists, false);
+  assert.equal((await antigo.get()).data().status, "agendado", "O registro antigo nao muda.");
+  assert.equal(await contar("cpfs_agendados"), 1);
+});
+
+test("encaixe da recepcao aceita quem ja foi atendido e recusa quem tem horario valendo", async () => {
+  await prepararAgenda([{ hora: "14:30", vagas: 1 }]);
+  const cpf = cpfValido(616161);
+  await agendamentoAntigo(cpf, "compareceu");
+  const encaixe = { nome: "Pessoa Antiga", cpf, data: DIA, hora: "15:00" };
+  const { agendamento } = await funcoes.criarEncaixeManual.run(pedidoAdmin(encaixe));
+  assert.match(agendamento.protocolo, /^CIN-/);
+  await assert.rejects(() => funcoes.criarEncaixeManual.run(pedidoAdmin(encaixe)), (e) => e.code === "already-exists");
+});
+
 // ---- Falta e bloqueio (SEG-02) ------------------------------------------------------
 
 test("falta bloqueia o CPF de verdade e a correcao libera", async () => {

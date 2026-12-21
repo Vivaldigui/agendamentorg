@@ -228,6 +228,10 @@ function montarCriar(docs, { leituraPublica = async () => ({ payload: AGENDA_FRE
     "db", "slotIdsDoHorario", "slotRepresentaOcupacaoAtual",
     `${extrairFuncao(backend, "lerVagasDoHorario")}; return lerVagasDoHorario;`
   )(db, slotIdsDoHorario, slotRepresentaOcupacaoAtual);
+  const agendamentoSeguraCpf = new Function(
+    "agendamentoEstaAtivo", "hojeSaoPauloISO",
+    `${extrairFuncao(backend, "agendamentoSeguraCpf")}; return agendamentoSeguraCpf;`
+  )(agendamentoEstaAtivo, () => "2026-09-28");
   const processarAgenda = (bruto) => ({
     dias: bruto.dias || [],
     horariosPorDiaSemana: {},
@@ -267,13 +271,16 @@ function montarCriar(docs, { leituraPublica = async () => ({ payload: AGENDA_FRE
     AGENDA_REF: () => db.collection("configuracoes").doc("agenda"),
     Timestamp: { fromMillis: (ms) => ms },
     OPERACAO_AGENDAMENTO_TTL_MS: 1,
-    bloqueioAtivoDeDoc: () => null,
+    bloqueioAtivoDeDoc: (dados) => (dados.bloqueadoAte ? dados : null),
+    erroCpfBloqueado: () => new ErroFalso("failed-precondition", "CPF bloqueado por falta", { tipo: "cpf-bloqueado" }),
+    nascimentoConfereBloqueio: () => true,
     processarAgenda,
     checarDisponibilidade,
     vagasDoHorario,
     lerVagasDoHorario,
     agendamentoCorrespondeAoPedido: () => false,
     agendamentoEstaAtivo,
+    agendamentoSeguraCpf,
     dataBr: (v) => v,
     OPERACAO_AGENDAMENTO_VERSAO: 1,
     FieldValue: { serverTimestamp: () => "TS" },
@@ -422,6 +429,52 @@ test("CPF remarcado pelo painel nao consegue um segundo agendamento", async () =
   };
   const criar = montarCriar(docs);
   await assert.rejects(() => criar("11111111111"), (e) => e.code === "already-exists" && /CPF/.test(e.message));
+});
+
+// ---- CPF preso a agendamento que ja passou (21/12/2026) --------------------
+//
+// O indice de CPF so saia no cancelamento ou na limpeza da LGPD, seis meses
+// depois. Quem ja tinha vindo, faltado ou ficado esquecido em "agendado" ouvia
+// que o CPF ja tinha agendamento e nao conseguia cancelar: o horario passou.
+
+function comAgendamentoAntigo(status, dataISO, extra = {}) {
+  return {
+    "configuracoes/agenda": agendaCom(2),
+    "dados_cidadaos/VELHO": { nome: "A", cpf: "11111111111", dataISO, hora: "14:00", slotId: `${dataISO}_14:00`, status },
+    "cpfs_agendados/cpf_11111111111": { agendamentoId: "VELHO" },
+    ...extra
+  };
+}
+
+test("agendamento de dia que ja passou nao prende mais o CPF, em qualquer status", async () => {
+  for (const status of ["agendado", "remarcado", "compareceu", "vai_voltar", "nao_compareceu"]) {
+    const docs = comAgendamentoAntigo(status, "2026-07-15");
+    const { agendamento } = await montarCriar(docs)("11111111111");
+    assert.equal(docs["cpfs_agendados/cpf_11111111111"].agendamentoId, agendamento.id, status);
+    assert.equal(docs["dados_cidadaos/VELHO"].status, status, "O registro antigo fica como a recepcao deixou.");
+  }
+});
+
+test("agendamento de hoje ou de depois continua prendendo o CPF", async () => {
+  for (const dataISO of ["2026-09-28", "2026-09-29", "2026-10-15"]) {
+    const docs = comAgendamentoAntigo("agendado", dataISO);
+    await assert.rejects(() => montarCriar(docs)("11111111111"), (e) => e.details && e.details.tipo === "cpf-ja-agendado", dataISO);
+    assert.equal(docs["cpfs_agendados/cpf_11111111111"].agendamentoId, "VELHO");
+  }
+});
+
+test("indice antigo com o CPF em texto sai quando o agendamento ja passou", async () => {
+  const docs = comAgendamentoAntigo("agendado", "2026-07-15", { "cpfs_agendados/11111111111": { agendamentoId: "VELHO" } });
+  await montarCriar(docs)("11111111111");
+  assert.equal(docs["cpfs_agendados/11111111111"], undefined);
+});
+
+test("quem esta bloqueado por falta continua bloqueado, mesmo com o dia no passado", async () => {
+  const docs = comAgendamentoAntigo("nao_compareceu", "2026-07-15", {
+    "bloqueios_agendamento/11111111111": { bloqueadoAte: "2027-01-15" }
+  });
+  await assert.rejects(() => montarCriar(docs)("11111111111"), (e) => e.details && e.details.tipo === "cpf-bloqueado");
+  assert.equal(docs["cpfs_agendados/cpf_11111111111"].agendamentoId, "VELHO");
 });
 
 // ---- Conflito devolve a agenda lida agora (28/09/2026) ---------------------
