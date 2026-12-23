@@ -136,6 +136,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 - O bloqueio é de **6 meses** a partir do registro da falta. A data em que libera aparece na tela, ao tentar agendar com o CPF e a data de nascimento certos.
 - O bloqueio vale só para o agendamento da Câmara. Quem precisa antes procura a **Secretaria de Desenvolvimento Econômico de Itanhandu**, da Prefeitura, que também agenda o RG: ligar para **(35) 3361-4523** e perguntar o dia. Para quem está bloqueado, não indicar UAI.
 - Só se a pessoa perguntar onde fica a Secretaria: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h.
+- Falta justificada ou pedido para desbloquear: dizer que por aqui não dá para desbloquear nem receber justificativa.
 
 **Perdeu o código `CIN-`** (três lugares para achar)
 - na mensagem de confirmação, nesta conversa do WhatsApp (procurar por "CIN-");

@@ -1652,6 +1652,19 @@
       ]
     },
     {
+      "id": "fal-03",
+      "categoria": "falta",
+      "mensagem": "tenho atestado do dia que faltei, da pra tirar o bloqueio?",
+      "deve": [
+        "3361-4523"
+      ],
+      "nao_deve": [
+        "UAI",
+        "desbloqueei",
+        "liberei"
+      ]
+    },
+    {
       "id": "cert-01",
       "categoria": "certidao",
       "mensagem": "minha certidao é de 1980, serve ou tem que ser recente?",
