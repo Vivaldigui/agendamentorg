@@ -139,6 +139,8 @@ test("site, Guia e robo dao o mesmo contato a quem esta bloqueado", () => {
     assert.ok(trecho.includes(telefone), onde + ": telefone diferente do site.");
   }
   assert.doesNotMatch(contato + trechos.guia + trechos.respostaPronta, /UAI/);
+  // Desde 23/12/2026 a base inteira indica a Secretaria, nunca um posto de outra cidade.
+  assert.doesNotMatch(ler("whatsapp", "robo", "conhecimento.md"), /\bUAIs?\b|Itajub|Varginha|Três Corações/);
 
   // A base cita a Secretaria em mais de um lugar: o numero e sempre o mesmo.
   const citacoes = ler("whatsapp", "robo", "conhecimento.md").split("\n").filter((linha) => linha.includes("Secretaria de Desenvolvimento Econômico"));

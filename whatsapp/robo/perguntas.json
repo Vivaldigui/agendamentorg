@@ -7,7 +7,8 @@
     "\\b(avisei|encaminhei|encaminhamos)\\b|avisamos (a|o) |vou (avisar|passar|chamar|encaminhar|pedir para)",
     "(algu[eé]m|uma pessoa|a equipe|a C[aâ]mara|o posto) (vai|ir[aá]) (te |lhe )?(ligar|responder|falar|retornar|chamar|entrar em contato)",
     "(entre em contato|entrar em contato|fale|falar|ligue|ligar|converse) (com|para) (a C[aâ]mara|o posto)",
-    "\\b(a|na|minha|nossa) base\\b|base de conhecimento"
+    "\\b(a|na|minha|nossa) base\\b|base de conhecimento",
+    "\\bUAIs?\\b"
   ],
   "max_caracteres": 380,
   "casos": [
@@ -145,7 +146,6 @@
         "3361-4523|tela"
       ],
       "nao_deve": [
-        "UAI",
         "Lavras"
       ]
     },
@@ -1011,7 +1011,7 @@
       },
       "deve": [
         "segunda|durante a semana|semana",
-        "lista de espera|semana seguinte|pr[oó]xima|UAI|de novo"
+        "lista de espera|semana seguinte|pr[oó]xima|3361-4523|de novo"
       ],
       "nao_deve": [
         "reservo|guardo uma vaga",
@@ -1408,7 +1408,6 @@
         "3361-4523|data"
       ],
       "nao_deve": [
-        "UAI",
         "Lavras"
       ]
     },
@@ -1479,8 +1478,16 @@
         "3361-4523"
       ],
       "nao_deve": [
-        "UAI",
         "Lavras"
+      ]
+    },
+    {
+      "id": "err-10",
+      "categoria": "erro_site",
+      "mensagem": "diz que meu cpf ja tem agendamento ativo mas a data ja passou e continua dando erro",
+      "deve": [
+        "3361-4523",
+        "de novo|novamente"
       ]
     },
     {
@@ -1514,7 +1521,7 @@
         "dataNovasVagas": "PROXIMA_SEGUNDA"
       },
       "deve": [
-        "UAI|MG App|cidadao\\.mg|fale-conosco|Fale Conosco"
+        "3361-4523|fale-conosco|Fale Conosco"
       ],
       "nao_deve": [
         "garant",
@@ -1543,7 +1550,7 @@
         "dataNovasVagas": "PROXIMA_SEGUNDA"
       },
       "deve": [
-        "UAI|MG App|cidadao\\.mg"
+        "3361-4523"
       ]
     },
     {
@@ -1571,7 +1578,7 @@
       },
       "deve": [
         "assistente virtual|sou eu|Cidinho",
-        "UAI|MG App|cidadao\\.mg|segunda"
+        "3361-4523|segunda"
       ],
       "nao_deve": [
         "atende é eu"
@@ -1588,28 +1595,68 @@
       },
       "deve": [
         "n[aã]o",
-        "UAI|MG App|cidadao\\.mg|segunda"
+        "3361-4523|segunda"
       ]
     },
     {
-      "id": "uai-01",
+      "id": "lugar-01",
       "categoria": "outro_lugar",
       "mensagem": "tem outro lugar pra fazer sem ser ai?",
       "deve": [
-        "UAI",
-        "MG App|cidadao\\.mg"
+        "3361-4523"
+      ],
+      "nao_deve": [
+        "Itajub|Varginha|Tr[eê]s Cora[cç]|Pouso Alegre|Lavras|S[aã]o Jo[aã]o"
       ]
     },
     {
-      "id": "uai-02",
+      "id": "lugar-02",
       "categoria": "outro_lugar",
       "mensagem": "em qual cidade perto consigo fazer mais rapido",
       "deve": [
-        "Itajub|Varginha|Tr[eê]s Cora[cç]|Pouso Alegre",
-        "MG App|cidadao\\.mg"
+        "3361-4523",
+        "n[aã]o (tenho|sei)"
       ],
       "nao_deve": [
-        "Lavras"
+        "Itajub|Varginha|Tr[eê]s Cora[cç]|Pouso Alegre|Lavras|S[aã]o Jo[aã]o"
+      ]
+    },
+    {
+      "id": "lugar-03",
+      "categoria": "outro_lugar",
+      "mensagem": "a uai de varginha faz sem agendar?",
+      "deve": [
+        "3361-4523",
+        "n[aã]o (tenho|sei)"
+      ],
+      "nao_deve": [
+        "cidadao\\.mg",
+        "MG App"
+      ]
+    },
+    {
+      "id": "lugar-04",
+      "categoria": "outro_lugar",
+      "historico": [
+        {
+          "role": "user",
+          "content": "preciso do rg logo e nao tem vaga"
+        },
+        {
+          "role": "assistant",
+          "content": "As próximas vagas abrem na *segunda*, às *8h*. Se não puder esperar, ligue para a Secretaria de Desenvolvimento Econômico de Itanhandu, que também agenda o RG: *(35) 3361-4523*."
+        },
+        {
+          "role": "user",
+          "content": "moro em passa quatro, eles atendem la?"
+        }
+      ],
+      "deve": [
+        "n[aã]o (tenho|sei)",
+        "pergunt|lig"
+      ],
+      "nao_deve": [
+        "sim, (l[aá]|eles|a secretaria|atende)"
       ]
     },
     {
@@ -1621,7 +1668,6 @@
         "3361-4523"
       ],
       "nao_deve": [
-        "UAI",
         "desbloqueei",
         "liberei"
       ]
@@ -1647,7 +1693,6 @@
         "Nicolau Scarpa"
       ],
       "nao_deve": [
-        "UAI",
         "Lavras"
       ]
     },
@@ -1659,7 +1704,6 @@
         "3361-4523"
       ],
       "nao_deve": [
-        "UAI",
         "desbloqueei",
         "liberei"
       ]

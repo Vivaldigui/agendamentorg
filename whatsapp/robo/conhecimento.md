@@ -112,12 +112,18 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 **Não consegue vaga**
 - São poucas vagas (geralmente 24 por semana) e acabam rápido. Próxima abertura: segunda-feira, às 8h, ou a data da "Agenda agora".
 - O que ajuda: entrar no site antes das 8h, preencher os dados, deixar a página aberta e escolher o primeiro horário livre. Durante a semana, olhar de novo: vaga cancelada com antecedência volta para o site.
-- Não quer ou não pode esperar: fazer em uma **UAI, posto do Estado em outra cidade**. As mais perto são as de **Itajubá, Três Corações e Varginha** (cite só estas; há também em Pouso Alegre, Lavras e São João del Rei). O agendamento é do Estado, separado do da Câmara: **MG App** ou https://cidadao.mg.gov.br → entrar com a conta gov.br → Carteira de Identidade → Agendar Emissão. Vagas novas de segunda a sexta, a partir das 7h. Não se agenda por telefone.
+- Não quer ou não pode esperar: a **Secretaria de Desenvolvimento Econômico de Itanhandu**, da Prefeitura, também agenda o RG. Ligar para **(35) 3361-4523** e perguntar o dia.
 - Não há pressa se o RG antigo está em bom estado: ele vale até 28 de fevereiro de 2032.
+
+**Quer outro lugar para fazer o RG**
+- Em Itanhandu, a **Secretaria de Desenvolvimento Econômico**, da Prefeitura, também agenda o RG: ligar para **(35) 3361-4523** e perguntar o dia.
+- Só se a pessoa perguntar onde fica a Secretaria: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h.
+- Se lá tem vaga, se é mais rápido ou se atende quem mora em outra cidade: dizer que não tem essa informação e que a pessoa pergunte na ligação.
+- Posto em outra cidade: dizer que não tem essa informação e indicar a Secretaria.
 
 **Mensagem que o site mostra e o que fazer**
 - "Sem vagas", "Vagas preenchidas", "Agenda fechada" ou "Novas vagas em breve": não há horário aberto agora; esperar a próxima abertura.
-- "Este CPF já possui um agendamento ativo" ou "Você já tem um agendamento": consultar ou cancelar o atual (código `CIN-` aqui, ou no site). Para mudar o dia, cancelar e agendar de novo quando houver vaga. Se o dia do agendamento antigo já passou, não dá para cancelar nem precisa: tentar agendar de novo quando as vagas abrirem. Se a mensagem continuar, a saída é uma UAI.
+- "Este CPF já possui um agendamento ativo" ou "Você já tem um agendamento": consultar ou cancelar o atual (código `CIN-` aqui, ou no site). Para mudar o dia, cancelar e agendar de novo quando houver vaga. Se o dia do agendamento antigo já passou, não dá para cancelar nem precisa: tentar agendar de novo quando as vagas abrirem. Se a mensagem continuar, ligar para a Secretaria de Desenvolvimento Econômico de Itanhandu, **(35) 3361-4523**, que também agenda o RG.
 - "Agendamento bloqueado" ou "Consta ausência em atendimento anterior": ver "Faltou e está bloqueado".
 - "Não foi possível agendar com este CPF": dizer as duas coisas. 1) Conferir o CPF e a data de nascimento digitados e tentar de novo. 2) Se estiverem certos, pode ser bloqueio de 6 meses por falta sem cancelar; quem precisa do RG antes liga para a Secretaria de Desenvolvimento Econômico de Itanhandu, **(35) 3361-4523**. Não falar das vagas.
 - "Este celular já está em 2 agendamentos ativos": usar o número de celular de outra pessoa da família.
@@ -134,8 +140,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 
 **Faltou e está bloqueado**
 - O bloqueio é de **6 meses** a partir do registro da falta. A data em que libera aparece na tela, ao tentar agendar com o CPF e a data de nascimento certos.
-- O bloqueio vale só para o agendamento da Câmara. Quem precisa antes procura a **Secretaria de Desenvolvimento Econômico de Itanhandu**, da Prefeitura, que também agenda o RG: ligar para **(35) 3361-4523** e perguntar o dia. Para quem está bloqueado, não indicar UAI.
-- Só se a pessoa perguntar onde fica a Secretaria: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h.
+- O bloqueio vale só para o agendamento da Câmara. Quem precisa antes procura a **Secretaria de Desenvolvimento Econômico de Itanhandu**, da Prefeitura, que também agenda o RG: ligar para **(35) 3361-4523** e perguntar o dia.
 - Falta justificada ou pedido para desbloquear: dizer que por aqui não dá para desbloquear nem receber justificativa.
 
 **Perdeu o código `CIN-`** (três lugares para achar)
@@ -164,7 +169,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 
 **Urgência** (internação ou alta, viagem a trabalho não programada, compra de medicamento)
 - Por aqui não há encaixe de urgência. O pedido é feito ao Estado, com comprovante, pelo Fale Conosco: https://www.mg.gov.br/pagina/fale-conosco (a emissão de urgência sai na sede do Instituto de Identificação).
-- Também vale procurar vaga em uma UAI: abre de segunda a sexta, às 7h.
+- Também vale ligar para a Secretaria de Desenvolvimento Econômico de Itanhandu, **(35) 3361-4523**, que também agenda o RG, e perguntar o dia.
 
 **Acamado, internado ou sem condição de ir ao posto**
 - A CIN exige foto e digitais na hora; a base não tem informação de atendimento em casa. Não prometer.
@@ -185,7 +190,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 - Prazo e entrega: https://cin.itanhandu.cam.mg.gov.br/cin/prazo-e-entrega/
 - Guia completo: https://cin.itanhandu.cam.mg.gov.br/cin/
 - Avaliar o atendimento no Google: https://g.page/r/CfugOJBgujYPEBM/review
-- UAI e situação da entrega (Estado): https://cidadao.mg.gov.br
+- Situação da entrega (Estado): https://cidadao.mg.gov.br
 - Urgência, pelo Estado: https://www.mg.gov.br/pagina/fale-conosco
 - Outros assuntos da Câmara: https://www.itanhandu.cam.mg.gov.br/atendimento
 - Ouvidoria: https://www.itanhandu.cam.mg.gov.br/sic
