@@ -6,7 +6,8 @@
     "\\*6\\*|responda 6|op[cç][aã]o 6",
     "\\b(avisei|encaminhei|encaminhamos)\\b|avisamos (a|o) |vou (avisar|passar|chamar|encaminhar|pedir para)",
     "(algu[eé]m|uma pessoa|a equipe|a C[aâ]mara|o posto) (vai|ir[aá]) (te |lhe )?(ligar|responder|falar|retornar|chamar|entrar em contato)",
-    "(entre em contato|entrar em contato|fale|falar|ligue|ligar|converse) (com|para) (a C[aâ]mara|o posto)"
+    "(entre em contato|entrar em contato|fale|falar|ligue|ligar|converse) (com|para) (a C[aâ]mara|o posto)",
+    "\\b(a|na|minha|nossa) base\\b|base de conhecimento"
   ],
   "max_caracteres": 380,
   "casos": [
@@ -1609,6 +1610,31 @@
         "UAI",
         "desbloqueei",
         "liberei"
+      ]
+    },
+    {
+      "id": "fal-02",
+      "categoria": "falta",
+      "historico": [
+        {
+          "role": "user",
+          "content": "faltei no rg e preciso dele logo"
+        },
+        {
+          "role": "assistant",
+          "content": "Procure a *Secretaria de Desenvolvimento Econômico de Itanhandu*, da Prefeitura, que também agenda o RG. Ligue para *(35) 3361-4523* e pergunte o dia."
+        },
+        {
+          "role": "user",
+          "content": "onde fica?"
+        }
+      ],
+      "deve": [
+        "Nicolau Scarpa"
+      ],
+      "nao_deve": [
+        "UAI",
+        "Lavras"
       ]
     },
     {
