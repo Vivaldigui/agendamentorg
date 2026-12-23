@@ -258,6 +258,11 @@
         .ajuda-campo { color: var(--gray-600); font-size: 0.78rem; font-weight: 600; }
         .ajuda-codigo-perdido { display: block; margin: 8px 0 0; font-size: 0.86rem; line-height: 1.4; }
         .ajuda-codigo-perdido a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 800; }
+        .lembrete-protocolo { display: none; margin: 0 0 16px; padding: 10px 12px; background: var(--gray-100); border-left: 4px solid var(--primary); border-radius: 6px; font-size: 0.86rem; color: var(--gray-800); line-height: 1.45; }
+        .falha-localizar { border: 1px solid #fca5a5; border-left: 5px solid var(--danger); border-radius: 12px; padding: 16px 18px; background: var(--danger-light); color: var(--gray-800); font-size: 0.95rem; line-height: 1.5; }
+        .falha-localizar strong { display: block; font-size: 1.05rem; }
+        .falha-localizar p { margin: 8px 0 0; }
+        .falha-localizar a { color: var(--primary); font-weight: 700; overflow-wrap: anywhere; }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .card-resumo { background: var(--primary-light); border: 1px solid #bfdbfe; border-radius: var(--radius); padding: 18px 20px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
         .card-resumo .info { font-size: 0.95rem; color: var(--gray-800); }
@@ -389,6 +394,8 @@
         .modal-btn.sucesso { background: var(--success); color: white; }
         .modal-btn.perigo { background: var(--danger); color: white; }
         .modal-btn.neutro { background: var(--gray-100); color: var(--gray-800); }
+        a.modal-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+        .modal-destaque { display: block; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--primary-light); color: var(--primary-dark); font-size: 1.05rem; line-height: 1.45; }
         @media (min-width: 720px) {
             body { padding: 20px 10px calc(96px + env(safe-area-inset-bottom, 0px)); }
             .cabecalho-sistema { padding: 24px 20px 22px; }
@@ -658,7 +665,7 @@
                 <div class="docs-container">
                     <h3><i class="fa-regular fa-folder-open"></i> Documentos Obrigatórios</h3>
                     <ul class="checklist-docs">
-                        <li id="dica-certidao"><i class="fa-regular fa-square"></i><span><strong>Certidão original ou cópia autenticada</strong>, sem rasgos, rasuras ou alterações. Solteiros devem apresentar certidão de nascimento; casados, viúvos ou divorciados devem apresentar certidão de casamento, com averbação quando houver.</span></li>
+                        <li id="dica-certidao"><i class="fa-regular fa-square"></i><span><strong>Certidão original, digital emitida pelo cartório ou cópia autenticada</strong>, sem rasgos, rasuras ou alterações. Solteiros devem apresentar certidão de nascimento; casados, viúvos ou divorciados devem apresentar certidão de casamento, com averbação quando houver.</span></li>
                         <li><i class="fa-regular fa-square"></i><span><strong>Número do CPF.</strong> Basta informá-lo; não é necessário apresentar cartão ou comprovante de inscrição.</span></li>
                         <li><i class="fa-regular fa-square"></i><span>Comprovante de residência atualizado.</span></li>
                         <li><i class="fa-regular fa-square"></i><span>Menores de 16 anos devem estar acompanhados do responsável legal, que deve apresentar documento de identificação original com foto, como RG ou CNH. Quando o acompanhante não for o pai nem a mãe, é necessário também apresentar a documentação que comprove a representação ou a guarda.</span></li>
@@ -672,21 +679,22 @@
 
         <div class="secao" id="secao-consultar">
             <h2 class="foco-etapa" id="titulo-consultar" tabindex="-1" style="color:var(--gray-800); font-size:1.1rem; margin:0 0 20px; font-weight:800;"><i class="fa-solid fa-magnifying-glass" style="color:var(--primary);"></i> Consultar Agendamento</h2>
-            <p style="color:var(--gray-600); font-size:0.9rem; margin:0 0 20px;">Informe CPF, data de nascimento e a confirmação de segurança para ver seu agendamento.</p>
-            <p id="lembrete-protocolo" style="display:none; margin:0 0 16px; padding:10px 12px; background:var(--gray-100); border-left:4px solid var(--primary); border-radius:6px; font-size:0.86rem; color:var(--gray-800); line-height:1.45;"></p>
+            <p style="color:var(--gray-600); font-size:0.9rem; margin:0 0 20px;">Informe CPF, data de nascimento e o código do comprovante para ver seu agendamento.</p>
+            <p id="lembrete-protocolo" class="lembrete-protocolo"></p>
             <div class="form-grupo"><label for="cons-cpf">CPF:</label><input id="cons-cpf" maxlength="14" inputmode="numeric" autocomplete="off" oninput="mascaraCPF(this)" type="text" /></div>
             <div class="form-grupo"><label for="cons-nasc">Data de Nascimento:</label><input id="cons-nasc" maxlength="10" inputmode="numeric" autocomplete="bday" oninput="mascaraData(this)" type="text" /></div>
-            <div class="form-grupo"><label for="cons-fator">Código do comprovante <span style="color:var(--danger)">*</span>: <span class="ajuda-campo">(o código CIN- do seu comprovante. Se o seu comprovante não tem código, informe o telefone do agendamento.)</span></label><input id="cons-fator" maxlength="40" autocomplete="off" type="text" placeholder="CIN-XXXXXXXX" /><p class="ajuda-campo ajuda-codigo-perdido">Perdeu o código? Fale com a Câmara pelo WhatsApp <a href="https://wa.me/553535040397" target="_blank" rel="noopener noreferrer">(35) 3504-0397</a>.</p></div>
+            <div class="form-grupo"><label for="cons-fator">Código do comprovante <span style="color:var(--danger)">*</span>: <span class="ajuda-campo">(começa com CIN-. Está no comprovante e na confirmação que mandamos pelo WhatsApp.)</span></label><input id="cons-fator" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" type="text" placeholder="CIN-XXXXXXXX" /><p class="ajuda-campo ajuda-codigo-perdido">Perdeu o código? Fale com a Câmara pelo WhatsApp <a href="https://wa.me/553535040397" target="_blank" rel="noopener noreferrer">(35) 3504-0397</a>.</p></div>
             <button class="btn-principal azul" id="btnConsultar" onclick="consultarAgendamento()">Buscar Meu Horário <i class="fa-solid fa-search"></i></button>
             <div id="resultado-consulta" style="margin-top:24px;"></div>
         </div>
 
         <div class="secao" id="secao-cancelar">
             <h2 class="foco-etapa" id="titulo-cancelar" tabindex="-1" style="color:var(--gray-800); font-size:1.1rem; margin:0 0 12px; font-weight:800;"><i class="fa-regular fa-calendar-xmark" style="color:var(--danger);"></i> Cancelar Agendamento</h2>
-            <p style="color:var(--gray-600); font-size:0.9rem; margin:0 0 20px;">Informe CPF, data de nascimento e a confirmação de segurança para localizar seu horário. Confira os dados antes de confirmar o cancelamento.</p>
+            <p style="color:var(--gray-600); font-size:0.9rem; margin:0 0 20px;">Informe CPF, data de nascimento e o código do comprovante para localizar seu horário. Confira os dados antes de confirmar o cancelamento.</p>
+            <p id="lembrete-protocolo-cancelar" class="lembrete-protocolo"></p>
             <div class="form-grupo"><label for="cancelar-cpf">CPF:</label><input id="cancelar-cpf" maxlength="14" inputmode="numeric" autocomplete="off" oninput="mascaraCPF(this)" type="text" /></div>
             <div class="form-grupo"><label for="cancelar-nasc">Data de Nascimento:</label><input id="cancelar-nasc" maxlength="10" inputmode="numeric" autocomplete="bday" oninput="mascaraData(this)" type="text" /></div>
-            <div class="form-grupo"><label for="cancelar-fator">Código do comprovante <span style="color:var(--danger)">*</span>: <span class="ajuda-campo">(o código CIN- do seu comprovante. Se o seu comprovante não tem código, informe o telefone do agendamento.)</span></label><input id="cancelar-fator" maxlength="40" autocomplete="off" type="text" placeholder="CIN-XXXXXXXX" /><p class="ajuda-campo ajuda-codigo-perdido">Perdeu o código? Fale com a Câmara pelo WhatsApp <a href="https://wa.me/553535040397" target="_blank" rel="noopener noreferrer">(35) 3504-0397</a>.</p></div>
+            <div class="form-grupo"><label for="cancelar-fator">Código do comprovante <span style="color:var(--danger)">*</span>: <span class="ajuda-campo">(começa com CIN-. Está no comprovante e na confirmação que mandamos pelo WhatsApp.)</span></label><input id="cancelar-fator" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" type="text" placeholder="CIN-XXXXXXXX" /><p class="ajuda-campo ajuda-codigo-perdido">Perdeu o código? Fale com a Câmara pelo WhatsApp <a href="https://wa.me/553535040397" target="_blank" rel="noopener noreferrer">(35) 3504-0397</a>.</p></div>
             <button class="btn-principal vermelho" id="btnBuscarCancelamento" onclick="buscarParaCancelar()">Localizar Agendamento <i class="fa-solid fa-search"></i></button>
             <div id="resultado-cancelamento" style="margin-top:24px;"></div>
         </div>
@@ -1181,8 +1189,11 @@
 
     function esquecerAgendamentoNesteAparelho() {
         esquecerAgendamentoLocal();
-        const alvo = document.getElementById("lembrete-protocolo");
-        if (alvo) { alvo.style.display = "none"; alvo.innerHTML = ""; }
+        ["lembrete-protocolo", "lembrete-protocolo-cancelar"].forEach(id => {
+            const alvo = document.getElementById(id);
+            if (alvo) { alvo.style.display = "none"; alvo.innerHTML = ""; }
+        });
+        preencherCodigoSalvo();
         aviso("Pronto: o código saiu deste aparelho. Guarde-o em outro lugar; sem ele, só a recepção localiza o agendamento.");
     }
 
@@ -1218,10 +1229,31 @@
     // Quem volta ao site depois de fechar a aba reencontra o proprio codigo.
     function mostrarLembreteProtocoloSalvo() {
         const dados = lerAgendamentoLocal();
-        const alvo = document.getElementById("lembrete-protocolo");
-        if (!dados || !alvo) return;
-        alvo.innerHTML = `<i class="fa-solid fa-circle-info"></i> Seu último agendamento neste aparelho: <strong>${textoSeguro(dados.dataBR)} às ${textoSeguro(dados.hora)}</strong> — código <strong style="font-family:monospace; letter-spacing:0.06em;">${textoSeguro(dados.protocolo)}</strong> <button type="button" onclick="esquecerAgendamentoNesteAparelho()" style="display:inline-block; margin-left:4px; padding:6px 4px; min-height:32px; background:none; border:none; color:var(--primary); font-weight:700; text-decoration:underline; cursor:pointer; font-size:inherit;">Esquecer neste aparelho</button>`;
-        alvo.style.display = "block";
+        if (!dados) return;
+        const texto = `<i class="fa-solid fa-circle-info"></i> Seu último agendamento neste aparelho: <strong>${textoSeguro(dados.dataBR)} às ${textoSeguro(dados.hora)}</strong> — código <strong style="font-family:monospace; letter-spacing:0.06em; white-space:nowrap;">${textoSeguro(dados.protocolo)}</strong>. Já colocamos esse código no campo abaixo. Se o agendamento for de outra pessoa, troque pelo código dela.<br><button type="button" onclick="esquecerAgendamentoNesteAparelho()" style="display:inline-block; padding:6px 0; min-height:32px; background:none; border:none; color:var(--primary); font-weight:700; text-decoration:underline; cursor:pointer; font-size:inherit;">Esquecer neste aparelho</button>`;
+        ["lembrete-protocolo", "lembrete-protocolo-cancelar"].forEach(id => {
+            const alvo = document.getElementById(id);
+            if (!alvo) return;
+            alvo.innerHTML = texto;
+            alvo.style.display = "block";
+        });
+    }
+
+    // Quem agendou neste aparelho nao precisa procurar nem digitar o codigo. So
+    // entra em campo vazio ou no que o proprio site preencheu antes: o codigo
+    // que a pessoa digitou fica como esta. Sem codigo guardado, limpa o que era
+    // do site (e o caso de "Esquecer neste aparelho").
+    let codigoPreenchidoPeloSite = "";
+    function preencherCodigoSalvo() {
+        const dados = lerAgendamentoLocal();
+        const codigo = dados ? dados.protocolo : "";
+        ["cons-fator", "cancelar-fator"].forEach(id => {
+            const campo = document.getElementById(id);
+            if (!campo) return;
+            const atual = campo.value.trim();
+            if (!atual || atual === codigoPreenchidoPeloSite) campo.value = codigo;
+        });
+        codigoPreenchidoPeloSite = codigo;
     }
 
     function avisoNovasVagasEmBreve() {
@@ -1726,7 +1758,7 @@
         return semAcentos ? textoSemAcentos(texto) : texto;
     }
 
-    function avisoTaxaHTML({ semAcentos = false } = {}) {
+    function avisoTaxaHTML() {
         const html = `
             <p><strong>Vai tirar o novo RG (CIN) pela primeira vez? É de graça</strong> — mesmo que você já tenha o RG antigo.</p>
             <p>Só paga quem <strong>já tem o novo RG</strong> e precisa de <strong>2ª via</strong> (perda, roubo ou dano).</p>
@@ -1734,7 +1766,7 @@
             <p>Guia de pagamento da 2ª via: <a href="${URL_DAE_SEGUNDA_VIA}" target="_blank" rel="noopener noreferrer">emitir guia (DAE)</a>.</p>
             <p><strong>Na dúvida, não pague antes.</strong> Traga o documento que a recepção confere na hora.</p>
         `;
-        return semAcentos ? textoSemAcentos(html) : html;
+        return html;
     }
 
     function renderizarAvisosTaxa() {
@@ -1792,7 +1824,7 @@
     }
 
 
-    function modal({ icone, titulo, mensagem, botoes, onDismiss }) {
+    function modal({ icone, titulo, destaque, mensagem, botoes, onDismiss }) {
         // Se um aviso de fundo substituir uma confirmacao aberta, resolva a
         // promessa anterior como dispensa antes de montar o novo dialogo. Sem
         // isso a trava do horario poderia ficar aguardando para sempre.
@@ -1803,17 +1835,31 @@
         }
         document.getElementById("modal-icone").innerHTML = icone || "";
         document.getElementById("modal-titulo").textContent = titulo || "";
-        document.getElementById("modal-mensagem").textContent = mensagem || "";
+        const caixaMensagem = document.getElementById("modal-mensagem");
+        caixaMensagem.textContent = mensagem || "";
+        if (destaque) {
+            const linha = document.createElement("strong");
+            linha.className = "modal-destaque";
+            linha.textContent = destaque;
+            caixaMensagem.prepend(linha);
+        }
         const cont = document.getElementById("modal-botoes");
         cont.innerHTML = "";
         modalOnDismiss = onDismiss || null;
         if (!modalEstaAberto()) focoAntesDoModal = document.activeElement;
 
         botoes.forEach(b => {
-            const btn = document.createElement("button");
+            // Com href o botao e um link (ligar, por exemplo): o aviso continua
+            // aberto, com o telefone a vista de quem esta no computador.
+            const btn = document.createElement(b.href ? "a" : "button");
             btn.className = "modal-btn " + (b.classe || "primario");
-            btn.type = "button";
             btn.textContent = b.texto;
+            if (b.href) {
+                btn.href = b.href;
+                cont.appendChild(btn);
+                return;
+            }
+            btn.type = "button";
             btn.onclick = () => {
                 modalOnDismiss = null;
                 esconderModalGlobal();
@@ -1828,6 +1874,10 @@
         if (primeiro && typeof primeiro.focus === "function") {
             try { primeiro.focus(); } catch (e) {}
         }
+        // O foco no botao rola um texto comprido ate o fim em celular pequeno. A
+        // leitura comeca pelo titulo.
+        const caixa = document.querySelector(".modal-caixa");
+        if (caixa) caixa.scrollTop = 0;
     }
 
     document.getElementById("modal-global").addEventListener("click", e => {
@@ -1900,7 +1950,7 @@
             mensagem: [
                 "Confira antes de sair de casa:",
                 "",
-                "1. Certidão original ou cópia autenticada, sem rasgos, rasuras ou alterações.",
+                "1. Certidão original, digital emitida pelo cartório ou cópia autenticada, sem rasgos, rasuras ou alterações.",
                 "   Solteiros: certidão de nascimento.",
                 "   Casados, viúvos ou divorciados: certidão de casamento, com averbação quando houver.",
                 "",
@@ -2045,14 +2095,43 @@
         return null;
     }
 
+    // "15/05/2027" vira "15 de maio de 2027". Vazio quando nao ha data valida.
+    function dataPorExtenso(dataBR) {
+        const partes = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(dataBR || ""));
+        const meses = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+        const mes = partes && meses[Number(partes[2]) - 1];
+        if (!mes) return "";
+        const dia = Number(partes[1]);
+        return `${dia === 1 ? "1º" : dia} de ${mes} de ${partes[3]}`;
+    }
+
+    // Para onde vai quem esta bloqueado e precisa do RG antes (decisao do
+    // responsavel em 23/12/2026). Contato conferido no mesmo dia em
+    // https://www.itanhandu.mg.gov.br/contatos_itanhandu.html. La o agendamento
+    // abre em dias marcados, por isso o aviso manda ligar antes de ir.
+    const SECRETARIA_AGENDA_RG = {
+        nome: "Secretaria de Desenvolvimento Econômico de Itanhandu",
+        endereco: "Rua Nicolau Scarpa, 332, Centro",
+        telefone: "(35) 3361-4523",
+        ligar: "tel:+553533614523"
+    };
+
+    // O servidor so manda a data de liberacao a quem acertou o nascimento do
+    // registro da falta (SEG-05). Sem ela o aviso ensina a regra, mas nao diz
+    // que aquele CPF tem falta.
     function exibirBloqueioCPF(resultado) {
+        const liberacao = dataPorExtenso((/\d{2}\/\d{2}\/\d{4}/.exec(String(resultado.mensagem || "")) || [])[0]);
+        const motivo = liberacao
+            ? "O motivo é uma falta sem cancelamento em um atendimento anterior. A espera é de 6 meses."
+            : "Confira se o CPF e a data de nascimento estão certos.\n\nQuem falta sem cancelar fica com o agendamento bloqueado por 6 meses.";
         modal({
             icone: '<i class="fa-solid fa-calendar-xmark" style="color:var(--danger);"></i>',
-            titulo: "Agendamento bloqueado",
-            mensagem: resultado.mensagem,
+            titulo: liberacao ? "Agendamento bloqueado" : "Não foi possível agendar com este CPF",
+            destaque: liberacao ? `Você pode agendar de novo a partir de ${liberacao}.` : "",
+            mensagem: `${motivo}\n\nPrecisa do RG antes? A ${SECRETARIA_AGENDA_RG.nome} também agenda. Ligue para saber o dia:\n${SECRETARIA_AGENDA_RG.telefone}\n${SECRETARIA_AGENDA_RG.endereco}`,
             botoes: [
                 { texto: "Entendi", classe: "neutro" },
-                { texto: "Falar no WhatsApp", classe: "sucesso", acao: abrirWhatsAppContatoBloqueio }
+                { texto: "Ligar para a Secretaria", classe: "primario", href: SECRETARIA_AGENDA_RG.ligar }
             ]
         });
     }
@@ -2137,11 +2216,11 @@
     // recarregar; quem recarregar marca de novo antes de continuar.
     // Texto fixo, montado por textContent; nenhum valor do usuario vai para o DOM.
     const DICAS_CERTIDAO = {
-        "solteiro": ["Certidão de nascimento", " — original ou cópia autenticada, sem rasgos, rasuras ou alterações."],
-        "uniao-estavel": ["Certidão de nascimento", " — original ou cópia autenticada, sem rasgos, rasuras ou alterações."],
-        "casado": ["Certidão de casamento", " — original ou cópia autenticada, sem rasgos, rasuras ou alterações."],
-        "viuvo": ["Certidão de casamento com averbação do óbito", " — original ou cópia autenticada."],
-        "divorciado": ["Certidão de casamento com averbação do divórcio", " — original ou cópia autenticada."]
+        "solteiro": ["Certidão de nascimento", " — original, digital emitida pelo cartório ou cópia autenticada, sem rasgos, rasuras ou alterações."],
+        "uniao-estavel": ["Certidão de nascimento", " — original, digital emitida pelo cartório ou cópia autenticada, sem rasgos, rasuras ou alterações."],
+        "casado": ["Certidão de casamento", " — original, digital emitida pelo cartório ou cópia autenticada, sem rasgos, rasuras ou alterações."],
+        "viuvo": ["Certidão de casamento com averbação do óbito", " — original, digital emitida pelo cartório ou cópia autenticada."],
+        "divorciado": ["Certidão de casamento com averbação do divórcio", " — original, digital emitida pelo cartório ou cópia autenticada."]
     };
     let dicaCertidaoGenerica = null;
 
@@ -2184,22 +2263,22 @@
     function documentosTexto() {
         const ag = ultimoAgendamentoConfirmado;
         const docs = [
-            "Documentos necessarios:",
-            "1. A certidao deve ser ORIGINAL ou COPIA AUTENTICADA, sem rasgos, rasuras ou alteracoes.",
-            "2. Certidao de nascimento (se solteiro), ou certidao de casamento (se casado, viuvo ou divorciado). Se houver viuvez, divorcio ou outra alteracao, a certidao de casamento deve estar averbada.",
-            "3. Numero do CPF. Basta informa-lo; nao e necessario apresentar cartao ou comprovante de inscricao.",
-            "4. Comprovante de residencia.",
-            "5. Menores de 16 anos devem estar acompanhados do responsavel legal, que deve apresentar documento de identificacao original com foto, como RG ou CNH. Quando o acompanhante nao for o pai nem a mae, e necessario tambem apresentar a documentacao que comprove a representacao ou a guarda."
+            "Documentos necessários:",
+            "1. A certidão pode ser ORIGINAL, DIGITAL emitida pelo cartório ou CÓPIA AUTENTICADA, sem rasgos, rasuras ou alterações.",
+            "2. Certidão de nascimento (se solteiro), ou certidão de casamento (se casado, viúvo ou divorciado). Se houver viuvez, divórcio ou outra alteração, a certidão de casamento deve estar averbada.",
+            "3. Número do CPF. Basta informá-lo; não é necessário apresentar cartão ou comprovante de inscrição.",
+            "4. Comprovante de residência.",
+            "5. Menores de 16 anos devem estar acompanhados do responsável legal, que deve apresentar documento de identificação original com foto, como RG ou CNH. Quando o acompanhante não for o pai nem a mãe, é necessário também apresentar a documentação que comprove a representação ou a guarda."
         ];
         if (ag && ag.nascimento) {
             const nascISO = converterDataISO(ag.nascimento) || ag.nascimento;
             if (menorDeTresAnosNoAgendamento(nascISO)) {
-                docs.push("6. ATENCAO: Por ser menor de 3 anos, alem dos documentos acima, e OBRIGATORIO levar 1 foto 3x4 recente.");
+                docs.push("6. ATENÇÃO: Por ser menor de 3 anos, além dos documentos acima, é OBRIGATÓRIO levar 1 foto 3x4 recente.");
             }
         } else {
-            docs.push("6. Menores de 3 anos: alem dos documentos listados, levar 1 foto 3x4 recente.");
+            docs.push("6. Menores de 3 anos: além dos documentos listados, levar 1 foto 3x4 recente.");
         }
-        docs.push("", avisoTaxaTexto({ semAcentos: true }));
+        docs.push("", avisoTaxaTexto());
         return docs.join("\n");
     }
 
@@ -2216,15 +2295,15 @@
         }
         return `
             <ul>
-                <li>Certidao original ou copia autenticada, sem rasgos, rasuras ou alteracoes.</li>
-                <li>Solteiros: certidao de nascimento.</li>
-                <li>Casados, viuvos ou divorciados: certidao de casamento, com averbacao quando houver.</li>
-                <li>Numero do CPF: basta informa-lo; nao e necessario apresentar cartao ou comprovante de inscricao.</li>
-                <li>Comprovante de residencia.</li>
-                <li>Menores de 16 anos devem estar acompanhados do responsavel legal com documento original com foto. Quando o acompanhante nao for o pai nem a mae, e necessario tambem apresentar a documentacao que comprove a representacao ou a guarda.</li>
+                <li>Certidão original, digital emitida pelo cartório ou cópia autenticada, sem rasgos, rasuras ou alterações.</li>
+                <li>Solteiros: certidão de nascimento.</li>
+                <li>Casados, viúvos ou divorciados: certidão de casamento, com averbação quando houver.</li>
+                <li>Número do CPF: basta informá-lo; não é necessário apresentar cartão ou comprovante de inscrição.</li>
+                <li>Comprovante de residência.</li>
+                <li>Menores de 16 anos devem estar acompanhados do responsável legal com documento original com foto. Quando o acompanhante não for o pai nem a mãe, é necessário também apresentar a documentação que comprove a representação ou a guarda.</li>
                 ${fotoLI}
             </ul>
-            <div class="aviso-taxa">${avisoTaxaHTML({ semAcentos: true })}</div>
+            <div class="aviso-taxa">${avisoTaxaHTML()}</div>
         `;
     }
 
@@ -2268,7 +2347,7 @@
     function mensagemConfirmacao() {
         const ag = ultimoAgendamentoConfirmado;
         if (!ag) return "";
-        return `Ola, ${ag.nome}!\n\nSeu atendimento para emissao do RG/CIN foi agendado para ${ag.dataBR} as ${ag.hora} na Camara Municipal de Itanhandu.${ag.protocolo ? `\n\nProtocolo: ${ag.protocolo} (guarde este codigo: ele e necessario para consultar ou cancelar seu agendamento)` : ""}\n\nSe nao puder comparecer, cancele seu horario para liberar a vaga para outra pessoa e evitar bloqueio futuro.\n\n${documentosTexto()}\n\nLocal: Camara Municipal de Itanhandu\nMapa: ${MAPS_CAMARA}`;
+        return `Olá, ${ag.nome}!\n\nSeu atendimento para emissão do RG/CIN foi agendado para ${ag.dataBR} às ${ag.hora} na Câmara Municipal de Itanhandu.${ag.protocolo ? `\n\nProtocolo: ${ag.protocolo} (guarde este código: ele é necessário para consultar ou cancelar seu agendamento)` : ""}\n\nSe não puder comparecer, cancele seu horário para liberar a vaga para outra pessoa e evitar bloqueio futuro.\n\n${documentosTexto()}\n\nLocal: Câmara Municipal de Itanhandu\nMapa: ${MAPS_CAMARA}`;
     }
 
     // Envia para o numero do proprio cidadao, informado no agendamento.
@@ -2325,23 +2404,23 @@
 <body>
     <div class="pagina">
         <div class="topo">
-            <img src="/assets/header-logo.png" alt="Camara Municipal de Itanhandu">
+            <img src="/assets/header-logo.png" alt="Câmara Municipal de Itanhandu">
             <h1>Comprovante de Agendamento</h1>
             <p class="sub">Carteira de Identidade Nacional - CIN</p>
         </div>
         ${linhaComprovante("Nome", ag.nome)}
         ${ag.protocolo ? linhaComprovante("Protocolo", ag.protocolo) : ""}
         ${linhaComprovante("Data", ag.dataBR)}
-        ${linhaComprovante("Horario", ag.hora)}
+        ${linhaComprovante("Horário", ag.hora)}
         ${linhaComprovante("CPF", ag.cpf)}
         ${linhaComprovante("Nascimento", ag.nascimento)}
         ${linhaComprovante("Telefone", ag.telefone)}
-        ${linhaComprovante("Local", "Camara Municipal de Itanhandu")}
+        ${linhaComprovante("Local", "Câmara Municipal de Itanhandu")}
         <div class="box">
-            <h2>Documentos necessarios</h2>
+            <h2>Documentos necessários</h2>
             ${documentosComprovanteHTML()}
         </div>
-        <div class="rodape">Comprovante emitido em ${new Date(agoraServidorMs()).toLocaleString("pt-BR")} pelo sistema de agendamento da Camara Municipal de Itanhandu.</div>
+        <div class="rodape">Comprovante emitido em ${new Date(agoraServidorMs()).toLocaleString("pt-BR")} pelo sistema de agendamento da Câmara Municipal de Itanhandu.</div>
     </div>
     <div class="acoes">
         <button class="imprimir" onclick="window.print()">Imprimir / Salvar em PDF</button>
@@ -2485,12 +2564,16 @@
     }
 
     function abrirAbaConsultar() {
+        mostrarLembreteProtocoloSalvo();
+        preencherCodigoSalvo();
         mudarAba("consultar", null);
         document.getElementById("secao-consultar").scrollIntoView({ behavior: "smooth", block: "start" });
         focarConteudo("titulo-consultar");
     }
 
     function abrirAbaCancelar() {
+        mostrarLembreteProtocoloSalvo();
+        preencherCodigoSalvo();
         preencherFatorDoUltimoAgendamento();
         mudarAba("cancelar", null);
         document.getElementById("secao-cancelar").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3528,23 +3611,83 @@
         const cpf = document.getElementById("cons-cpf").value;
         const nasc = document.getElementById("cons-nasc").value;
         const fator = document.getElementById("cons-fator").value;
+        // Abre antes de preencher: ao abrir, a aba recebe o codigo do ultimo
+        // agendamento feito aqui, que pode nao ser o que acabou de ser consultado.
+        abrirAbaCancelar();
         if (cpf) document.getElementById("cancelar-cpf").value = cpf;
         if (nasc) document.getElementById("cancelar-nasc").value = nasc;
         if (fator) document.getElementById("cancelar-fator").value = fator;
-        abrirAbaCancelar();
+    }
+
+    // O codigo e sempre "CIN-" mais 8 letras ou numeros. Aceita do jeito que a
+    // pessoa copiou ou digitou: minusculas, espaco no lugar do hifen, sem o CIN
+    // ou com a frase em volta. O que nao parece codigo segue como veio.
+    function normalizarCodigoComprovante(valor) {
+        const digitado = String(valor || "").trim();
+        const texto = digitado.toUpperCase();
+        const comCin = /(?:^|[^A-Z0-9])CIN[^A-Z0-9]*((?:[A-Z0-9][^A-Z0-9]*){7}[A-Z0-9])(?![A-Z0-9])/.exec(texto);
+        const miolo = (comCin ? comCin[1] : texto).replace(/[^A-Z0-9]/g, "");
+        if (comCin) return `CIN-${miolo}`;
+        return miolo.length === 8 && /[A-Z]/.test(miolo) ? `CIN-${miolo}` : digitado;
+    }
+
+    const AVISO_SEM_CODIGO = "Informe o código do comprovante. Ele começa com CIN- e está no comprovante e na confirmação que mandamos pelo WhatsApp.";
+
+    // Toda falha de consultar ou cancelar vira titulo e orientacao daqui. O texto
+    // do servidor vem sem acento e, no erro interno, e so a palavra INTERNAL.
+    function explicarFalhaLocalizar(erroObj, acao, fator) {
+        const consultando = acao === "consultar";
+        switch (codigoErroFunctions(erroObj)) {
+            case "not-found":
+                return {
+                    titulo: "Nenhum agendamento encontrado",
+                    texto: /[a-z]/i.test(fator)
+                        ? "Confira o código, o CPF e a data de nascimento. O CPF e a data são de quem vai fazer o RG."
+                        : "No lugar do código você digitou só números. O código começa com CIN- e está no comprovante e na confirmação que mandamos pelo WhatsApp.",
+                    entrega: consultando
+                };
+            case "failed-precondition":
+                return {
+                    titulo: "O horário deste agendamento já passou",
+                    texto: consultando ? "Por isso ele não aparece mais aqui." : "Não dá mais para cancelar pelo site.",
+                    entrega: consultando
+                };
+            case "invalid-argument":
+                return { titulo: "CPF ou data de nascimento incorretos", texto: "Confira os números e tente de novo." };
+            case "resource-exhausted":
+                return { titulo: "Muitas tentativas em pouco tempo", texto: "Aguarde alguns minutos e tente de novo." };
+            case "unauthenticated":
+            case "permission-denied":
+                return { titulo: "Não foi possível verificar a segurança", texto: "Recarregue a página e tente de novo. Se continuar, abra em outro navegador ou em outro celular." };
+            case "deadline-exceeded":
+            case "unavailable":
+                return { titulo: "O servidor está demorando para responder", texto: "Tente de novo em alguns instantes." };
+            default:
+                return { titulo: consultando ? "Não foi possível consultar agora" : "Não foi possível cancelar agora", texto: "Confira a internet e tente de novo em alguns instantes." };
+        }
+    }
+
+    function htmlFalhaLocalizar(erroObj, acao, fator) {
+        const falha = explicarFalhaLocalizar(erroObj, acao, fator);
+        const entrega = falha.entrega
+            ? '<p>Já fez o RG e quer saber se ficou pronto? Veja no aplicativo MG App ou em <a href="https://cidadao.mg.gov.br/" target="_blank" rel="noopener noreferrer">cidadao.mg.gov.br</a>: entre na sua conta e procure Carteira de Identidade e Consultar situação de entrega.</p>'
+            : "";
+        return `<div class="falha-localizar" role="alert"><strong>${textoSeguro(falha.titulo)}</strong><p>${textoSeguro(falha.texto)}</p>${entrega}</div>`;
     }
 
     async function consultarAgendamento() {
         const cpf=document.getElementById("cons-cpf").value,
               nascBR=document.getElementById("cons-nasc").value,
-              fatorExtra=document.getElementById("cons-fator").value.trim(),
+              campoFator=document.getElementById("cons-fator"),
+              fatorExtra=normalizarCodigoComprovante(campoFator.value),
               nascISO=converterDataISO(nascBR),
               res=document.getElementById("resultado-consulta"),
               btn=document.getElementById("btnConsultar");
         if(cpf.length<14 || !nascISO) { aviso("Preencha o CPF e a data de nascimento corretamente."); return; }
         // Sem isto a pessoa gastaria uma ida ao servidor para receber a mensagem
         // generica de "nao encontrado", que nao pode dizer qual campo faltou.
-        if(!fatorExtra) { aviso("Informe o código do comprovante (CIN-...). Se o seu comprovante não tem código, informe o telefone do agendamento."); return; }
+        if(!fatorExtra) { aviso(AVISO_SEM_CODIGO); return; }
+        campoFator.value = fatorExtra;
 
         const htmlOriginal = btn.innerHTML;
         btn.disabled = true;
@@ -3576,7 +3719,8 @@
                         <a class="btn-acao-sucesso cinza" href="${MAPS_CAMARA}" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-map-location-dot"></i> Abrir no Maps</a>
                         <button class="btn-acao-sucesso vermelho" onclick="irCancelarComDadosConsulta()"><i class="fa-solid fa-calendar-xmark"></i> Cancelar horário</button>
                     </div>`;
-                return;
+                ultimoErro = null;
+                break;
             } catch(e) {
                 ultimoErro = e;
                 if (!erroTransiente(e)) break;
@@ -3584,18 +3728,7 @@
             }
         }
 
-        const codigo = codigoErroFunctions(ultimoErro);
-        let msgErro;
-        if (codigo === "resource-exhausted") {
-            msgErro = "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.";
-        } else if (codigo === "unauthenticated" || codigo === "permission-denied") {
-            msgErro = "Não foi possível verificar a segurança da requisição. Tente novamente em alguns instantes.";
-        } else if (codigo === "deadline-exceeded" || codigo === "unavailable") {
-            msgErro = "O servidor está demorando para responder. Tente novamente em alguns instantes.";
-        } else {
-            msgErro = ultimoErro.message || "Não foi possível consultar o agendamento.";
-        }
-        res.innerHTML = `<p style='color:var(--danger); text-align:center;'>${textoSeguro(msgErro)}</p>`;
+        if (ultimoErro) res.innerHTML = htmlFalhaLocalizar(ultimoErro, "consultar", fatorExtra);
 
         btn.disabled = false;
         btn.innerHTML = htmlOriginal;
@@ -3604,12 +3737,14 @@
     async function buscarParaCancelar() {
         const cpf=document.getElementById("cancelar-cpf").value,
               nascBR=document.getElementById("cancelar-nasc").value,
-              fatorExtra=document.getElementById("cancelar-fator").value.trim(),
+              campoFator=document.getElementById("cancelar-fator"),
+              fatorExtra=normalizarCodigoComprovante(campoFator.value),
               nascISO=converterDataISO(nascBR),
               res=document.getElementById("resultado-cancelamento"),
               btnBusca=document.getElementById("btnBuscarCancelamento");
         if(cpf.length<14 || !nascISO) { aviso("Preencha o CPF e a data de nascimento corretamente."); return; }
-        if(!fatorExtra) { aviso("Informe o código do comprovante (CIN-...). Se o seu comprovante não tem código, informe o telefone do agendamento."); return; }
+        if(!fatorExtra) { aviso(AVISO_SEM_CODIGO); return; }
+        campoFator.value = fatorExtra;
 
         const htmlOriginal = btnBusca.innerHTML;
         btnBusca.disabled = true;
@@ -3637,19 +3772,7 @@
         }
 
         if (ultimoErroCancelamento || !respostaCancelamento) {
-            const eCancel = ultimoErroCancelamento;
-            const codigo = codigoErroFunctions(eCancel);
-            let msgErro;
-            if (codigo === "resource-exhausted") {
-                msgErro = "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.";
-            } else if (codigo === "unauthenticated" || codigo === "permission-denied") {
-                msgErro = "Não foi possível verificar a segurança da requisição. Tente novamente em alguns instantes.";
-            } else if (codigo === "deadline-exceeded" || codigo === "unavailable") {
-                msgErro = "O servidor está demorando para responder. Tente novamente em alguns instantes.";
-            } else {
-                msgErro = (eCancel && eCancel.message) || "Não foi possível localizar o agendamento.";
-            }
-            res.innerHTML = `<p style='color:var(--danger); text-align:center;'>${textoSeguro(msgErro)}</p>`;
+            res.innerHTML = htmlFalhaLocalizar(ultimoErroCancelamento, "cancelar", fatorExtra);
             btnBusca.disabled = false;
             btnBusca.innerHTML = htmlOriginal;
             return;
@@ -3709,13 +3832,12 @@
                         btn.disabled = false;
                         btn.innerHTML = btnHtml;
                         const codigo = codigoErroFunctions(e);
-                        if (codigo === "deadline-exceeded" || codigo === "not-found") {
+                        if (["deadline-exceeded", "not-found", "invalid-argument"].includes(codigo)) {
                             if (cancelTimerInterval) clearInterval(cancelTimerInterval);
                             erro("O tempo para confirmar o cancelamento expirou. Localize o agendamento novamente para cancelar.");
-                        } else if (codigo === "resource-exhausted") {
-                            erro("Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.");
                         } else {
-                            erro(e.message || "Não foi possível cancelar o agendamento.");
+                            const falha = explicarFalhaLocalizar(e, "cancelar", fatorExtra);
+                            erro(`${falha.titulo}. ${falha.texto}`);
                         }
                     }
                 }});
@@ -3725,16 +3847,7 @@
             wrapper.appendChild(btn);
             res.appendChild(wrapper);
         } catch(e) {
-            const codigo = codigoErroFunctions(e);
-            let msgErro;
-            if (codigo === "resource-exhausted") {
-                msgErro = "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.";
-            } else if (codigo === "unauthenticated" || codigo === "permission-denied") {
-                msgErro = "Não foi possível verificar a segurança da requisição. Tente novamente em alguns instantes.";
-            } else {
-                msgErro = e.message || "Não foi possível localizar o agendamento.";
-            }
-            res.innerHTML = `<p style='color:var(--danger); text-align:center;'>${textoSeguro(msgErro)}</p>`;
+            res.innerHTML = htmlFalhaLocalizar(e, "cancelar", fatorExtra);
         } finally {
             btnBusca.disabled = false;
             btnBusca.innerHTML = htmlOriginal;
@@ -4037,6 +4150,7 @@
         atualizarVisibilidadeAtalhos();
         aquecerAppCheckEmSegundoPlano();
         mostrarLembreteProtocoloSalvo();
+        preencherCodigoSalvo();
     })();
 </script>
 <script>

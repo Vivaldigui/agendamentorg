@@ -56,7 +56,7 @@ Passando para lembrar que seu atendimento para emissão do RG/CIN está agendado
 
 Não se esqueça de levar os documentos necessários:
 
-1. A certidão deve ser ORIGINAL ou CÓPIA AUTENTICADA, sem rasgos, rasuras ou alterações.
+1. A certidão pode ser ORIGINAL, DIGITAL emitida pelo cartório ou CÓPIA AUTENTICADA, sem rasgos, rasuras ou alterações.
 2. Certidão de nascimento (se solteiro), certidão de casamento (se casado). Se viúvo ou divorciado, a certidão de casamento deve estar averbada.
 3. Número do CPF. Basta informá-lo; não é necessário apresentar cartão ou comprovante de inscrição.
 4. Comprovante de residência.
@@ -1673,7 +1673,7 @@ function documentosComprovanteHTML(nascBR) {
     }
     return `
         <ul>
-            <li><strong>A certidão deve ser ORIGINAL ou CÓPIA AUTENTICADA, sem rasgos, rasuras ou alterações.</strong></li>
+            <li><strong>A certidão pode ser ORIGINAL, DIGITAL emitida pelo cartório ou CÓPIA AUTENTICADA, sem rasgos, rasuras ou alterações.</strong></li>
             <li>Certidão de nascimento, se solteiro, ou certidão de casamento, se casado.</li>
             <li>Se viúvo ou divorciado, a certidão de casamento deve estar averbada.</li>
             <li>Número do CPF: basta informá-lo; não é necessário apresentar cartão ou comprovante de inscrição.</li>
@@ -2120,7 +2120,24 @@ async function conferirEmailVerificado() {
     }
 }
 
-function fazerLogout() { clearTimeout(timerAviso); clearTimeout(timerLogout); clearInterval(timerAtualizacaoAutomatica); pararMonitoramentoAcessos(); removerAvisoSessao(); auth.signOut(); }
+// Usada pelo Sair, pelo "Sair e entrar com outra conta" e pelas 8 h sem uso.
+// Recarrega depois de sair: sem isso, os nomes, CPFs e telefones ja lidos
+// continuariam na pagina escondida do computador da recepcao.
+async function fazerLogout() {
+    clearTimeout(timerAviso);
+    clearTimeout(timerLogout);
+    clearInterval(timerAtualizacaoAutomatica);
+    removerAvisoSessao();
+    try {
+        await auth.signOut();
+    } catch (e) {
+        console.warn("Falha ao sair", e);
+        avisoPainel("Não foi possível sair agora. Tente de novo.");
+        return;
+    }
+    window.location.reload();
+}
+
 function abrirModal() {
     marcarErroManual([]);
     // Encaixe aberto na tela do dia ja vem com o dia que esta na tela.

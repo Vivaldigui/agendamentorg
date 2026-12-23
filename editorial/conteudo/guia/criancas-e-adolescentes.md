@@ -5,9 +5,9 @@ slug: criancas-e-adolescentes
 titulo: "Identidade infantil: CIN para crianças e adolescentes"
 titulo_seo: "Identidade infantil: CIN para crianças em Itanhandu"
 descricao: "Menores de 16 anos vão com o responsável legal; menores de 3 anos levam foto 3x4. Veja os documentos da criança e do responsável e a validade da CIN."
-resposta: "Crianças e recém-nascidos podem fazer a CIN. Menores de 16 anos vão com o pai, a mãe ou o responsável legal. Se o acompanhante não for pai ou mãe, deve apresentar termo de guarda. Menores de 3 anos levam foto 3x4 recente, com fundo branco. Se a criança ainda não tiver CPF, a inscrição será feita durante a emissão."
+resposta: "Crianças e recém-nascidos podem fazer a CIN. Menores de 16 anos vão com o pai, a mãe ou o responsável legal. Se o acompanhante não for pai ou mãe, deve apresentar termo de guarda. Menores de 3 anos levam foto 3x4 recente, com fundo branco. Para agendar, o site pede o número do CPF da criança."
 publicado: 2026-09-11
-atualizado: 2026-09-11
+atualizado: 2026-12-23
 conferido: 2026-09-11
 conferido_por: "Responsável pelo projeto — aprovação registrada em conversa; conferência técnica por OpenAI Codex"
 cluster: antes-de-agendar
@@ -33,7 +33,7 @@ Menores de 16 anos comparecem com o pai, a mãe ou o representante legal. Essa p
 
 ## Documentos da criança e do responsável
 
-A criança apresenta a certidão de nascimento. O responsável leva o próprio documento oficial com foto e, quando não for pai ou mãe, o termo de guarda. Se a criança já tiver CPF, basta informar o número. Se ainda não tiver, a inscrição será feita durante a emissão.
+A criança apresenta a certidão de nascimento. O responsável leva o próprio documento oficial com foto e, quando não for pai ou mãe, o termo de guarda. Do CPF da criança, basta informar o número; não é preciso levar o cartão. Sem esse número, o site não agenda.
 
 ## Bebês e menores de 3 anos: a foto 3x4
 
@@ -65,7 +65,7 @@ Sim. Recém-nascidos são atendidos. Para menores de 3 anos, leve uma foto 3x4 r
 
 **A criança precisa ter CPF?**
 
-Se a criança já tiver CPF, informe o número. Se ainda não tiver, a inscrição será feita durante a emissão da CIN.
+Sim. O site não agenda sem o número do CPF da criança. Nas certidões de nascimento mais novas, ele já vem impresso. Se não vier, faça a [inscrição no CPF](https://www.gov.br/pt-br/servicos/inscrever-no-cpf) na Receita Federal, pela internet e sem custo, e depois agende.
 
 **A avó pode levar?**
 

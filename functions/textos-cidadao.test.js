@@ -71,6 +71,17 @@ test("Perdi o horario orienta pelo WhatsApp e avisa do bloqueio, igual no texto 
   assert.match(textoVisivel, /6 meses/);
 });
 
+test("a certidao digital aparece onde o site e o painel falam da certidao", () => {
+  // Vale desde novembro de 2026: original, digital emitida pelo cartorio ou copia
+  // autenticada. A regra antiga ficou esquecida em nove trechos.
+  const superficies = { "index.html": sitePublico, "duvidas.html": duvidas, "recepcao.js": ler("public", "recepcao.js") };
+  for (const [arquivo, texto] of Object.entries(superficies)) {
+    const semAcento = texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    assert.match(semAcento, /digital emitida pelo cartorio ou copia autenticada/i, arquivo);
+    assert.doesNotMatch(semAcento, /original ou copia autenticada/i, arquivo);
+  }
+});
+
 test("o Guia ensina a ordem atual do fluxo: dados, dia e horario, confirmacao", () => {
   const guia = ler("editorial", "conteudo", "guia", "como-agendar.md");
   const secao = /## Passo a passo pelo celular\s+([\s\S]*?)\n## /.exec(guia);

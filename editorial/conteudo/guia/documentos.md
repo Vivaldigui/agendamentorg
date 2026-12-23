@@ -5,9 +5,9 @@ slug: documentos
 titulo: "Documentos para tirar a CIN (novo RG) em Itanhandu"
 titulo_seo: "Documentos para tirar a CIN (novo RG) em Itanhandu"
 descricao: "Veja os documentos para tirar a CIN em Itanhandu: certidão original, digital ou autenticada, número do CPF e comprovante de residência obrigatório."
-resposta: "Para fazer a CIN em Itanhandu, leve a certidão correspondente ao seu estado civil: original em papel, digital verificável ou cópia autenticada. Informe o número do CPF; se ainda não tiver, a inscrição será feita durante a emissão. O comprovante de residência é obrigatório para cadastrar a entrega, mas não precisa estar no nome do requerente."
+resposta: "Para fazer a CIN em Itanhandu, leve a certidão correspondente ao seu estado civil: original em papel, digital verificável ou cópia autenticada. Informe também o número do CPF; sem ele, o site não agenda. O comprovante de residência é obrigatório para cadastrar a entrega, mas não precisa estar no nome do requerente."
 publicado: 2026-09-11
-atualizado: 2026-10-14
+atualizado: 2026-12-23
 conferido: 2026-09-11
 conferido_por: "Responsável pelo projeto — aprovação registrada em conversa; conferência técnica por OpenAI Codex"
 cluster: antes-de-agendar
@@ -73,7 +73,7 @@ A averbação é o registro, na certidão, de uma mudança ocorrida depois do na
 
 **Quem não tem CPF pode fazer?**
 
-Sim. Quem ainda não tem CPF pode fazer a CIN. A inscrição no CPF é realizada durante a emissão do documento.
+Pode, mas precisa do número antes, porque o site não agenda sem ele. Veja primeiro se o CPF já vem impresso na certidão de nascimento, o que é comum nas mais novas. Se não vier, faça a [inscrição no CPF](https://www.gov.br/pt-br/servicos/inscrever-no-cpf) na Receita Federal, pela internet e sem custo, e depois agende.
 
 **Mudei de nome no casamento, qual certidão levo?**
 

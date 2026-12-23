@@ -24,7 +24,8 @@ test("a home tem canonical absoluta e JSON-LD igual ao módulo editorial", async
     serializarJsonLd(jsonLdHome(JSON.parse(configTexto), JSON.parse(servicoTexto)))
   );
   assert.match(head, /<meta property="og:image" content="https:\/\/cin\.itanhandu\.cam\.mg\.gov\.br\/assets\/cin\/guia-social\.png">/);
-  const corpoEstatico = html.slice(html.indexOf("<body"), html.indexOf("<script", html.indexOf("<body")));
+  // O que o visitante sem JavaScript recebe: o corpo sem nenhum <script>.
+  const corpoEstatico = html.slice(html.indexOf("<body")).replace(/<script\b[\s\S]*?<\/script>/g, "");
   assert.equal((corpoEstatico.match(/<h1\b/g) ?? []).length, 1);
   for (const caminho of ["cin", "cin/documentos", "cin/como-agendar"]) {
     assert.ok(corpoEstatico.includes(`href="/${caminho}/"`));

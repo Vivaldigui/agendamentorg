@@ -81,16 +81,16 @@
       "conferido_em": "2026-09-15"
     },
     "consulta_cancelamento_dados": {
-      "valor": "CPF, data de nascimento e código CIN- do comprovante (ou telefone, para agendamentos antigos sem código)",
+      "valor": "CPF, data de nascimento e código CIN- do comprovante; o telefone não serve no lugar do código",
       "status": "verificado",
       "fonte": "public/index.html",
-      "conferido_em": "2026-09-11"
+      "conferido_em": "2026-12-23"
     },
     "bloqueio_falta": {
-      "valor": "a falta sem cancelamento ou aviso prévio bloqueia novo agendamento por 6 meses; quem precisar de revisão deve procurar a Câmara pelo WhatsApp (35) 3504-0397",
+      "valor": "a falta sem cancelamento ou aviso prévio bloqueia novo agendamento por 6 meses; quem precisar do RG antes pode procurar a Secretaria de Desenvolvimento Econômico de Itanhandu, (35) 3361-4523; quem precisar de revisão deve procurar a Câmara pelo WhatsApp (35) 3504-0397",
       "status": "verificado",
-      "fonte": "informação operacional fornecida para revisão editorial",
-      "conferido_em": "2026-09-11"
+      "fonte": "informação operacional do responsável; contato da Secretaria em https://www.itanhandu.mg.gov.br/contatos_itanhandu.html",
+      "conferido_em": "2026-12-23"
     },
     "lista_espera": {
       "valor": "não existe lista de espera; quando as vagas acabam, é necessário aguardar a próxima abertura",
@@ -99,10 +99,10 @@
       "conferido_em": "2026-09-11"
     },
     "orientacao_perdeu_codigo": {
-      "valor": "solicitar ajuda pelo WhatsApp (35) 3504-0397",
+      "valor": "o código está na confirmação enviada pelo WhatsApp (35) 98421-5361 e, no aparelho em que o agendamento foi feito, na opção de consultar do site; se não encontrar, solicitar ajuda pelo WhatsApp (35) 3504-0397",
       "status": "verificado",
-      "fonte": "informação operacional fornecida para revisão editorial",
-      "conferido_em": "2026-09-11"
+      "fonte": "functions/whatsapp-cin.js; public/index.html; informação operacional fornecida para revisão editorial",
+      "conferido_em": "2026-12-23"
     },
     "antecedencia_atendimento": {
       "valor": "chegar 5 minutos antes do horário marcado",
@@ -285,10 +285,10 @@
       "conferido_em": "2026-09-11"
     },
     "doc_cpf": {
-      "valor": "se já possui CPF, basta informar o número, sem apresentar cartão; se não possui, a inscrição é feita durante a emissão da CIN",
+      "valor": "basta informar o número, sem apresentar cartão; a regra nacional permite a inscrição durante a emissão da CIN, mas o site de Itanhandu só agenda com o número do CPF",
       "status": "verificado",
-      "fonte": "Decreto 10.977/2022, art. 3º; mg.gov.br; informação operacional fornecida para revisão editorial",
-      "conferido_em": "2026-09-11",
+      "fonte": "Decreto 10.977/2022, art. 3º; mg.gov.br; public/index.html; informação operacional fornecida para revisão editorial",
+      "conferido_em": "2026-12-23",
       "termos_espelho": [
         "CPF"
       ]
