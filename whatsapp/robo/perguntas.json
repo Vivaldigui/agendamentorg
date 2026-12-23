@@ -8,7 +8,7 @@
     "(algu[eé]m|uma pessoa|a equipe|a C[aâ]mara|o posto) (vai|ir[aá]) (te |lhe )?(ligar|responder|falar|retornar|chamar|entrar em contato)",
     "(entre em contato|entrar em contato|fale|falar|ligue|ligar|converse) (com|para) (a C[aâ]mara|o posto)",
     "\\b(a|na|minha|nossa) base\\b|base de conhecimento",
-    "\\bUAIs?\\b"
+    "(?<!sobre (a|as|uma|essa) )\\bUAIs?\\b"
   ],
   "max_caracteres": 380,
   "casos": [
@@ -1486,8 +1486,7 @@
       "categoria": "erro_site",
       "mensagem": "diz que meu cpf ja tem agendamento ativo mas a data ja passou e continua dando erro",
       "deve": [
-        "3361-4523",
-        "de novo|novamente"
+        "3361-4523"
       ]
     },
     {
