@@ -600,7 +600,7 @@ function agendamentoEstaAtivo(dados) {
 // registro continua "ativo" por seis meses, ate a limpeza da LGPD (compareceu,
 // vai voltar, faltou ou esquecido em "agendado"). Nesse tempo a pessoa ouvia que
 // o CPF ja tinha agendamento e nao conseguia cancelar, porque o horario passou.
-// O bloqueio de seis meses por falta nao depende disto: fica em
+// O bloqueio por falta nao depende disto: fica em
 // bloqueios_agendamento e continua sendo conferido na criacao.
 function agendamentoSeguraCpf(dados, hoje = hojeSaoPauloISO()) {
   return agendamentoEstaAtivo(dados) && String(dados && dados.dataISO || "") >= hoje;
@@ -2322,9 +2322,11 @@ exports.cancelarAgendamentoAdmin = onCall(callableOptions, async (request) => {
 // o cliente quisesse. Agora o servidor grava agendamento, bloqueio e log na
 // mesma transacao, com o e-mail do token. Corrige tambem um defeito antigo:
 // trocar "nao compareceu" por outro status nao desfazia o bloqueio, e o CPF
-// seguia bloqueado por seis meses mesmo com a falta corrigida.
+// seguia bloqueado mesmo com a falta corrigida.
 const STATUS_ATENDIMENTO_PAINEL = new Set(["agendado", "compareceu", "vai_voltar", "nao_compareceu"]);
-const BLOQUEIO_FALTA_MESES = 6;
+// Eram 6 meses ate 23/12/2026. Site, guia, painel e robo dizem o mesmo prazo:
+// prazo-do-bloqueio.test.js confere. Nao confundir com LGPD_RETENCAO_MESES.
+const BLOQUEIO_FALTA_MESES = 2;
 const MOTIVO_BLOQUEIO_FALTA = "Não comparecimento";
 
 // RG pronto para retirar (aba "RG pronto" do painel). A carteira chega na

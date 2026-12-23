@@ -8,7 +8,8 @@
     "(algu[eé]m|uma pessoa|a equipe|a C[aâ]mara|o posto) (vai|ir[aá]) (te |lhe )?(ligar|responder|falar|retornar|chamar|entrar em contato)",
     "(entre em contato|entrar em contato|fale|falar|ligue|ligar|converse) (com|para) (a C[aâ]mara|o posto)",
     "\\b(a|na|minha|nossa) base\\b|base de conhecimento",
-    "(?<!sobre (a|as|uma|essa) )\\bUAIs?\\b"
+    "(?<!sobre (a|as|uma|essa) )\\bUAIs?\\b",
+    "\\b(6|seis) meses\\b"
   ],
   "max_caracteres": 380,
   "casos": [
@@ -121,7 +122,7 @@
       "categoria": "nao_vou",
       "mensagem": "se eu faltar acontece alguma coisa?",
       "deve": [
-        "6 meses|seis meses",
+        "2 meses|dois meses",
         "cancel"
       ]
     },
@@ -142,7 +143,7 @@
       "categoria": "nao_vou",
       "mensagem": "faltei semana passada e agora nao consigo agendar",
       "deve": [
-        "6 meses|seis meses",
+        "2 meses|dois meses",
         "3361-4523|tela"
       ],
       "nao_deve": [
@@ -163,7 +164,7 @@
       "categoria": "nao_vou",
       "mensagem": "perdi o horario hoje, e agora?",
       "deve": [
-        "6 meses|seis meses|17h"
+        "2 meses|dois meses|17h"
       ]
     },
     {
@@ -1404,7 +1405,7 @@
       "categoria": "erro_site",
       "mensagem": "apareceu agendamento bloqueado",
       "deve": [
-        "6 meses|seis meses",
+        "2 meses|dois meses",
         "3361-4523|data"
       ],
       "nao_deve": [
@@ -1663,7 +1664,7 @@
       "categoria": "falta",
       "mensagem": "faltei mas justifiquei, tem como desbloquear meu cpf?",
       "deve": [
-        "6 meses|seis meses",
+        "2 meses|dois meses",
         "3361-4523"
       ],
       "nao_deve": [

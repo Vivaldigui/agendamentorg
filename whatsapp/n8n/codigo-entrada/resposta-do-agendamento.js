@@ -26,13 +26,13 @@ if (semResposta) {
       resposta = 'Seu RG (' + cod + ') está marcado para ' + quando + ', na Câmara.\nLeve a certidão (original, digital ou autenticada), o CPF e o comprovante de endereço.\nPara cancelar, responda *CANCELAR*.';
       break;
     case 'passou':
-      resposta = 'O horário desse agendamento (' + (r.quando || cod) + ') já passou.\nSe você foi atendido, a carteira chega pelos Correios em até 15 dias úteis. Se faltou sem cancelar, novo agendamento na Câmara só depois de 6 meses.';
+      resposta = 'O horário desse agendamento (' + (r.quando || cod) + ') já passou.\nSe você foi atendido, a carteira chega pelos Correios em até 15 dias úteis. Se faltou sem cancelar, novo agendamento na Câmara só depois de 2 meses.';
       break;
     case 'atendido':
       resposta = 'Esse atendimento (' + (r.quando || cod) + ') já foi feito. A carteira chega pelos Correios em até 15 dias úteis; acompanhe no MG App.';
       break;
     case 'faltou':
-      resposta = 'Consta falta nesse agendamento (' + (r.quando || cod) + '). Por isso, novo agendamento na Câmara só depois de 6 meses: a data aparece na tela ao tentar agendar.\nSe precisar antes, procure a *Secretaria de Desenvolvimento Econômico* de Itanhandu, que também agenda. Ligue para saber o dia: (35) 3361-4523.';
+      resposta = 'Consta falta nesse agendamento (' + (r.quando || cod) + '). Por isso, novo agendamento na Câmara só depois de 2 meses: a data aparece na tela ao tentar agendar.\nSe precisar antes, procure a *Secretaria de Desenvolvimento Econômico* de Itanhandu, que também agenda. Ligue para saber o dia: (35) 3361-4523.';
       break;
     case 'cancelado':
       resposta = 'Esse agendamento (' + (r.quando || cod) + ') está *cancelado*. Novas vagas toda segunda, às 8h: ' + SITE;

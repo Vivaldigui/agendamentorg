@@ -289,7 +289,7 @@ await caso('Resposta do agendamento: consulta, cancelamento, não achado e falha
   const [p] = await respostaAg('cancelar', 'CIN-AB12CD34', { ok: false, motivo: 'nao_pode_cancelar', situacao: 'passou', quando: 'ontem' });
   assert.match(p.resposta, /já passou/); assert.equal(p.evento, 'cancelamento_recusado');
   const [t] = await respostaAg('consultar', 'CIN-AB12CD34', { ok: true, situacao: 'faltou', quando: 'terça, 01/12, às 15h' });
-  assert.match(t.resposta, /6 meses[\s\S]*Secretaria de Desenvolvimento Econômico[\s\S]*\(35\) 3361-4523/);
+  assert.match(t.resposta, /2 meses[\s\S]*Secretaria de Desenvolvimento Econômico[\s\S]*\(35\) 3361-4523/);
   assert.doesNotMatch(t.resposta, /UAI/);
 });
 

@@ -56,7 +56,7 @@ test("com o nascimento certo, o aviso diz o motivo e a data em que libera", () =
   assert.equal(aviso.titulo, "Agendamento bloqueado");
   assert.equal(aviso.destaque, "Você pode agendar de novo a partir de 15 de maio de 2027.");
   assert.match(aviso.mensagem, /falta sem cancelamento/);
-  assert.match(aviso.mensagem, /6 meses/);
+  assert.match(aviso.mensagem, /A espera é de 2 meses/);
 });
 
 test("sem o nascimento certo, o aviso nao confirma falta nem data daquele CPF", () => {

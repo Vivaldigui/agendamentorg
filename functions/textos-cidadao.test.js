@@ -68,7 +68,7 @@ test("Perdi o horario orienta pelo WhatsApp e avisa do bloqueio, igual no texto 
 
   assert.equal(pergunta.acceptedAnswer.text, textoVisivel, "o schema precisa repetir exatamente o texto visivel.");
   assert.match(textoVisivel, /\(35\) 3504-0397/);
-  assert.match(textoVisivel, /6 meses/);
+  assert.match(textoVisivel, /por 2 meses/);
 });
 
 test("a certidao digital aparece onde o site e o painel falam da certidao", () => {

@@ -39,7 +39,7 @@ O código também está na confirmação que a Câmara envia pelo WhatsApp (35) 
 
 ## Faltei sem cancelar
 
-A falta sem cancelamento ou aviso prévio bloqueia novo agendamento por seis meses. A data em que você pode agendar de novo aparece no site quando tenta agendar com o CPF e a data de nascimento certos.
+A falta sem cancelamento ou aviso prévio bloqueia novo agendamento por dois meses. A data em que você pode agendar de novo aparece no site quando tenta agendar com o CPF e a data de nascimento certos.
 
 Se precisar do RG antes, procure a Secretaria de Desenvolvimento Econômico de Itanhandu, que também agenda. O telefone é (35) 3361-4523. Para dúvidas sobre o bloqueio, fale com a Câmara pelo WhatsApp (35) 3504-0397.
 

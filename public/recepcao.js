@@ -4520,7 +4520,7 @@ async function alterarStatus(id, status) {
     const ag = buscarAgendamentoCache(id);
     if (!ag) return avisoPainel("Agendamento não encontrado.");
     if (status === "nao_compareceu" && statusValor(ag.dados) !== "nao_compareceu") {
-        const confirmar = await confirmarPainel("Confirmar não comparecimento? Este CPF será bloqueado por 6 meses para novos agendamentos.", { titulo: "Registrar falta", perigo: true, textoConfirmar: "Confirmar falta" });
+        const confirmar = await confirmarPainel("Confirmar não comparecimento? Este CPF será bloqueado por 2 meses para novos agendamentos.", { titulo: "Registrar falta", perigo: true, textoConfirmar: "Confirmar falta" });
         if (!confirmar) {
             renderTabelaAgendamentos();
             renderFilaHoje();

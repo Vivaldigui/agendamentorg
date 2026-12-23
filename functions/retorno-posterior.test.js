@@ -4,7 +4,7 @@
 // fazer o RG na hora e vai voltar depois).
 //
 // Dois riscos justificam o teste:
-// 1. Confundir o retorno com falta bloquearia o CPF por 6 meses -- punindo quem
+// 1. Confundir o retorno com falta bloquearia o CPF -- punindo quem
 //    apareceu por um problema do posto.
 // 2. A lista de controle precisa vir de consulta por status. Se ela dependesse do
 //    periodo carregado no painel (ontem em diante, por padrao), o cidadao sumiria

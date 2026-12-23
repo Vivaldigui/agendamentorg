@@ -6,7 +6,7 @@
 // O painel gravava direto em dados_cidadaos e bloqueios_agendamento, e o log
 // vinha depois, do navegador, sem garantia e com o e-mail que o cliente
 // quisesse. Alem disso, trocar "nao compareceu" por outro status nao desfazia
-// o bloqueio: o CPF seguia bloqueado por seis meses com a falta corrigida.
+// o bloqueio: o CPF seguia bloqueado com a falta corrigida.
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -109,7 +109,7 @@ function montar(docs, { hoje = "2026-10-16", admin = "recepcao@camara.gov.br" } 
     dataBr,
     FieldValue: { serverTimestamp: () => "TS" },
     STATUS_ATENDIMENTO_PAINEL: new Set(["agendado", "compareceu", "vai_voltar", "nao_compareceu"]),
-    BLOQUEIO_FALTA_MESES: 6,
+    BLOQUEIO_FALTA_MESES: Number(/const BLOQUEIO_FALTA_MESES = (\d+);/.exec(backend)[1]),
     MOTIVO_BLOQUEIO_FALTA: "Não comparecimento"
   };
   for (const nome of ["alterarStatusAdmin", "liberarBloqueioAdmin"]) {
@@ -144,12 +144,12 @@ function logs(docs) {
 
 // ---- alterarStatusAdmin -----------------------------------------------------------
 
-test("falta cria o bloqueio de seis meses no agendamento e no registro dedicado, com log do servidor", async () => {
+test("falta cria o bloqueio de dois meses no agendamento e no registro dedicado, com log do servidor", async () => {
   const docs = { "dados_cidadaos/A": agendamento() };
   const { alterar, controle } = montar(docs);
   const r = await alterar({ agendamentoId: "A", status: "nao_compareceu" });
 
-  assert.equal(r.bloqueadoAte, "2027-04-16");
+  assert.equal(r.bloqueadoAte, "2026-12-16");
   const ag = docs["dados_cidadaos/A"];
   assert.equal(ag.status, "nao_compareceu");
   assert.equal(ag.bloqueioAtivo, true);
@@ -164,7 +164,7 @@ test("falta cria o bloqueio de seis meses no agendamento e no registro dedicado,
   const [log] = logs(docs);
   assert.equal(log.acao, "alterar_status");
   assert.equal(log.adminEmail, "recepcao@camara.gov.br");
-  assert.deepEqual(log.detalhes, { de: "agendado", para: "nao_compareceu", bloqueadoAte: "2027-04-16", bloqueioDesfeito: false });
+  assert.deepEqual(log.detalhes, { de: "agendado", para: "nao_compareceu", bloqueadoAte: "2026-12-16", bloqueioDesfeito: false });
   assert.ok(!JSON.stringify(log).includes(CPF), "Log sem CPF.");
   assert.equal(controle.leituraDepoisDeEscrita, false);
 });

@@ -48,7 +48,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 - **Pelo WhatsApp:** a pessoa manda o código do agendamento (começa com `CIN-`) e o sistema mostra o dia e o horário; para cancelar, ela responde *CANCELAR* em seguida. Só funciona no celular que está no cadastro do agendamento; de outro celular, use o site.
 - **Não existe troca de dia ou de horário pelo site, nem pelo WhatsApp.** Quem não puder ir deve **cancelar o quanto antes** (assim dá tempo de outra pessoa usar a vaga) e fazer um **novo agendamento quando houver vaga**, normalmente na abertura da segunda-feira seguinte, às 8h. Cancelar não cria outro horário sozinho.
 - **Passar a vaga para outra pessoa:** o horário é de quem está no cadastro (CPF). Cancele e, logo em seguida, agende no site com os dados da outra pessoa. Só dá certo com mais de 3 horas de antecedência: perto do horário, a vaga cancelada não volta para o site. E outra pessoa pode pegá-la antes.
-- **Falta sem cancelar antes bloqueia novo agendamento por 6 meses** (ver "Casos difíceis").
+- **Falta sem cancelar antes bloqueia novo agendamento por 2 meses** (ver "Casos difíceis").
 
 ## Documentos para levar
 
@@ -125,7 +125,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 - "Sem vagas", "Vagas preenchidas", "Agenda fechada" ou "Novas vagas em breve": não há horário aberto agora; esperar a próxima abertura.
 - "Este CPF já possui um agendamento ativo" ou "Você já tem um agendamento": consultar ou cancelar o atual (código `CIN-` aqui, ou no site). Para mudar o dia, cancelar e agendar de novo quando houver vaga. Se o dia do agendamento antigo já passou, não dá para cancelar nem precisa: tentar agendar de novo quando as vagas abrirem. Se a mensagem continuar, ligar para a Secretaria de Desenvolvimento Econômico de Itanhandu, **(35) 3361-4523**, que também agenda o RG.
 - "Agendamento bloqueado" ou "Consta ausência em atendimento anterior": ver "Faltou e está bloqueado".
-- "Não foi possível agendar com este CPF": dizer as duas coisas. 1) Conferir o CPF e a data de nascimento digitados e tentar de novo. 2) Se estiverem certos, pode ser bloqueio de 6 meses por falta sem cancelar; quem precisa do RG antes liga para a Secretaria de Desenvolvimento Econômico de Itanhandu, **(35) 3361-4523**. Não falar das vagas.
+- "Não foi possível agendar com este CPF": dizer as duas coisas. 1) Conferir o CPF e a data de nascimento digitados e tentar de novo. 2) Se estiverem certos, pode ser bloqueio de 2 meses por falta sem cancelar; quem precisa do RG antes liga para a Secretaria de Desenvolvimento Econômico de Itanhandu, **(35) 3361-4523**. Não falar das vagas.
 - "Este celular já está em 2 agendamentos ativos": usar o número de celular de outra pessoa da família.
 - "Esta conexão já fez o número máximo de agendamentos de hoje": agendar pelo celular da própria pessoa, na internet dela, ou no dia seguinte.
 - "Este horário foi preenchido por outra pessoa" ou "O horário acabou de ser preenchido": escolher outro horário; os dados continuam na página.
@@ -139,7 +139,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 - Não apareceu mensagem nenhuma, a página travou ou não abre: recarregar, trocar de navegador ou de internet (Wi-Fi ou dados).
 
 **Faltou e está bloqueado**
-- O bloqueio é de **6 meses** a partir do registro da falta. A data em que libera aparece na tela, ao tentar agendar com o CPF e a data de nascimento certos.
+- O bloqueio é de **2 meses** a partir do registro da falta. A data em que libera aparece na tela, ao tentar agendar com o CPF e a data de nascimento certos.
 - O bloqueio vale só para o agendamento da Câmara. Quem precisa antes procura a **Secretaria de Desenvolvimento Econômico de Itanhandu**, da Prefeitura, que também agenda o RG: ligar para **(35) 3361-4523** e perguntar o dia.
 - Falta justificada ou pedido para desbloquear: dizer que por aqui não dá para desbloquear nem receber justificativa.
 
@@ -151,7 +151,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 
 **Vai se atrasar ou perdeu o horário**
 - Se ainda chega antes das 17h do dia marcado, pode vir e aguardar a pessoa que está sendo atendida. Sem garantia de atendimento depois do horário.
-- O dia passou: a ausência conta como falta, com o bloqueio de 6 meses.
+- O dia passou: a ausência conta como falta, com o bloqueio de 2 meses.
 
 **A carteira não chegou**
 - Prazo: até 15 dias úteis. Ver onde está no MG App ou em https://cidadao.mg.gov.br → Carteira de Identidade → Consultar situação de entrega.

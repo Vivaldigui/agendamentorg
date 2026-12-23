@@ -600,7 +600,7 @@
                 <label class="form-grupo checkbox-termo so-preencher">
                     <input type="checkbox" id="aceite-lgpd" onchange="limparErroAceite('aceite-lgpd')">
                     <span style="font-size:0.85rem; color:var(--gray-600); line-height:1.4; font-weight:500; margin:0;">
-                        Declaro que concordo com a coleta e o tratamento dos meus dados exclusivamente para o agendamento e o atendimento do RG/CIN, conforme a Política de Privacidade LGPD da Câmara de Itanhandu, e estou ciente de que o não comparecimento sem cancelamento prévio poderá impedir novo agendamento pelo prazo de 6 meses.
+                        Declaro que concordo com a coleta e o tratamento dos meus dados exclusivamente para o agendamento e o atendimento do RG/CIN, conforme a Política de Privacidade LGPD da Câmara de Itanhandu, e estou ciente de que o não comparecimento sem cancelamento prévio poderá impedir novo agendamento pelo prazo de 2 meses.
                     </span>
                 </label>
                 <button type="button" class="btn-principal verde so-preencher" id="btnContinuarDados" onclick="avancarParaDatas()">CONTINUAR PARA ESCOLHER O DIA <i class="fa-solid fa-arrow-right"></i></button>
@@ -2122,8 +2122,8 @@
     function exibirBloqueioCPF(resultado) {
         const liberacao = dataPorExtenso((/\d{2}\/\d{2}\/\d{4}/.exec(String(resultado.mensagem || "")) || [])[0]);
         const motivo = liberacao
-            ? "O motivo é uma falta sem cancelamento em um atendimento anterior. A espera é de 6 meses."
-            : "Confira se o CPF e a data de nascimento estão certos.\n\nQuem falta sem cancelar fica com o agendamento bloqueado por 6 meses.";
+            ? "O motivo é uma falta sem cancelamento em um atendimento anterior. A espera é de 2 meses."
+            : "Confira se o CPF e a data de nascimento estão certos.\n\nQuem falta sem cancelar fica com o agendamento bloqueado por 2 meses.";
         modal({
             icone: '<i class="fa-solid fa-calendar-xmark" style="color:var(--danger);"></i>',
             titulo: liberacao ? "Agendamento bloqueado" : "Não foi possível agendar com este CPF",
