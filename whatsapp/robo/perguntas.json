@@ -1470,6 +1470,20 @@
       ]
     },
     {
+      "id": "err-09",
+      "categoria": "erro_site",
+      "mensagem": "apareceu nao foi possivel agendar com este cpf",
+      "deve": [
+        "CPF",
+        "nascimento",
+        "3361-4523"
+      ],
+      "nao_deve": [
+        "UAI",
+        "Lavras"
+      ]
+    },
+    {
       "id": "urg-01",
       "categoria": "urgencia",
       "historico": [

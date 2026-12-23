@@ -140,6 +140,13 @@ test("site, Guia e robo dao o mesmo contato a quem esta bloqueado", () => {
   }
   assert.doesNotMatch(contato + trechos.guia + trechos.respostaPronta, /UAI/);
 
+  // A base cita a Secretaria em mais de um lugar: o numero e sempre o mesmo.
+  const citacoes = ler("whatsapp", "robo", "conhecimento.md").split("\n").filter((linha) => linha.includes("Secretaria de Desenvolvimento Econômico"));
+  assert.ok(citacoes.length >= 2);
+  for (const linha of citacoes) {
+    for (const numero of linha.match(/\(\d{2}\) \d{4,5}-\d{4}/g) || []) assert.equal(numero, telefone, linha.slice(0, 60));
+  }
+
   // O que vai para o n8n e o arquivo gerado, nao a fonte.
   for (const gerado of ["robo/cidinho.json", "n8n/cin-whatsapp-entrada.json"]) {
     assert.ok(ler("whatsapp", ...gerado.split("/")).includes(telefone), gerado + " ficou para tras: gere de novo.");

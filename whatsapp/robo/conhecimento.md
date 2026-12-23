@@ -119,7 +119,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 - "Sem vagas", "Vagas preenchidas", "Agenda fechada" ou "Novas vagas em breve": não há horário aberto agora; esperar a próxima abertura.
 - "Este CPF já possui um agendamento ativo" ou "Você já tem um agendamento": consultar ou cancelar o atual (código `CIN-` aqui, ou no site). Para mudar o dia, cancelar e agendar de novo quando houver vaga. Se o dia do agendamento antigo já passou, não dá para cancelar nem precisa: tentar agendar de novo quando as vagas abrirem. Se a mensagem continuar, a saída é uma UAI.
 - "Agendamento bloqueado" ou "Consta ausência em atendimento anterior": ver "Faltou e está bloqueado".
-- "Não foi possível agendar com este CPF": conferir o CPF e a data de nascimento digitados e tentar de novo. Se estiverem certos, pode ser bloqueio por falta sem cancelar: ver "Faltou e está bloqueado".
+- "Não foi possível agendar com este CPF": dizer as duas coisas. 1) Conferir o CPF e a data de nascimento digitados e tentar de novo. 2) Se estiverem certos, pode ser bloqueio de 6 meses por falta sem cancelar; quem precisa do RG antes liga para a Secretaria de Desenvolvimento Econômico de Itanhandu, **(35) 3361-4523**. Não falar das vagas.
 - "Este celular já está em 2 agendamentos ativos": usar o número de celular de outra pessoa da família.
 - "Esta conexão já fez o número máximo de agendamentos de hoje": agendar pelo celular da própria pessoa, na internet dela, ou no dia seguinte.
 - "Este horário foi preenchido por outra pessoa" ou "O horário acabou de ser preenchido": escolher outro horário; os dados continuam na página.
