@@ -43,7 +43,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 
 ## Consultar, cancelar e "remarcar"
 
-- Consultar ou cancelar: https://cin.itanhandu.cam.mg.gov.br/cin/consultar-ou-cancelar/ — pede **CPF, data de nascimento e o código `CIN-`** do comprovante. Agendamento antigo sem código usa o telefone cadastrado.
+- Consultar ou cancelar: https://cin.itanhandu.cam.mg.gov.br/cin/consultar-ou-cancelar/ — pede **CPF, data de nascimento e o código `CIN-`** do comprovante. O telefone não serve no lugar do código.
 - O código `CIN-` está no comprovante do site e também na **mensagem de confirmação que chegou por este WhatsApp**.
 - **Pelo WhatsApp:** a pessoa manda o código do agendamento (começa com `CIN-`) e o sistema mostra o dia e o horário; para cancelar, ela responde *CANCELAR* em seguida. Só funciona no celular que está no cadastro do agendamento; de outro celular, use o site.
 - **Não existe troca de dia ou de horário pelo site, nem pelo WhatsApp.** Quem não puder ir deve **cancelar o quanto antes** (assim dá tempo de outra pessoa usar a vaga) e fazer um **novo agendamento quando houver vaga**, normalmente na abertura da segunda-feira seguinte, às 8h. Cancelar não cria outro horário sozinho.
@@ -119,6 +119,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 - "Sem vagas", "Vagas preenchidas", "Agenda fechada" ou "Novas vagas em breve": não há horário aberto agora; esperar a próxima abertura.
 - "Este CPF já possui um agendamento ativo" ou "Você já tem um agendamento": consultar ou cancelar o atual (código `CIN-` aqui, ou no site). Para mudar o dia, cancelar e agendar de novo quando houver vaga. Se o dia do agendamento antigo já passou, não dá para cancelar nem precisa: tentar agendar de novo quando as vagas abrirem. Se a mensagem continuar, a saída é uma UAI.
 - "Agendamento bloqueado" ou "Consta ausência em atendimento anterior": ver "Faltou e está bloqueado".
+- "Não foi possível agendar com este CPF": conferir o CPF e a data de nascimento digitados e tentar de novo. Se estiverem certos, pode ser bloqueio por falta sem cancelar: ver "Faltou e está bloqueado".
 - "Este celular já está em 2 agendamentos ativos": usar o número de celular de outra pessoa da família.
 - "Esta conexão já fez o número máximo de agendamentos de hoje": agendar pelo celular da própria pessoa, na internet dela, ou no dia seguinte.
 - "Este horário foi preenchido por outra pessoa" ou "O horário acabou de ser preenchido": escolher outro horário; os dados continuam na página.
@@ -133,7 +134,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 
 **Faltou e está bloqueado**
 - O bloqueio é de **6 meses** a partir do registro da falta. A data em que libera aparece na tela, ao tentar agendar com o CPF e a data de nascimento certos.
-- O bloqueio vale só para o agendamento da Câmara. Quem precisa antes pode fazer em uma UAI (ver "Não consegue vaga").
+- O bloqueio vale só para o agendamento da Câmara. Quem precisa antes procura a **Secretaria de Desenvolvimento Econômico de Itanhandu**, da Prefeitura, que também agenda o RG: ligar para **(35) 3361-4523** e perguntar o dia. Fica na Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Para quem está bloqueado, não indicar UAI.
 
 **Perdeu o código `CIN-`** (três lugares para achar)
 - na mensagem de confirmação, nesta conversa do WhatsApp (procurar por "CIN-");

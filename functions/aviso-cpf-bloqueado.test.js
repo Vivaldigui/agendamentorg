@@ -120,3 +120,28 @@ test("botao com href vira link e deixa o aviso aberto; o outro fecha", () => {
   assert.deepEqual([destaque.tag, destaque.className, destaque.textContent], ["strong", "modal-destaque", "D"]);
   assert.equal(caixa.scrollTop, 0, "Em celular pequeno a leitura comeca no titulo, nao nos botoes.");
 });
+
+// Quem le o aviso costuma perguntar ao robo em seguida: os tres tem de mandar
+// para o mesmo lugar, com o mesmo telefone.
+test("site, Guia e robo dao o mesmo contato a quem esta bloqueado", () => {
+  const ler = (...partes) => fs.readFileSync(path.join(raiz, ...partes), "utf8").replace(/\r\n/g, "\n");
+  const contato = /const SECRETARIA_AGENDA_RG = \{([\s\S]*?)\};/.exec(site)[1];
+  const telefone = /telefone: "([^"]+)"/.exec(contato)[1];
+  assert.ok(contato.includes("tel:+55" + telefone.replace(/\D/g, "")), "O botao liga para outro numero.");
+
+  const trechos = {
+    guia: ler("editorial", "conteudo", "guia", "consultar-ou-cancelar.md").split("## Faltei sem cancelar\n")[1].split("\n## ")[0],
+    base: ler("whatsapp", "robo", "conhecimento.md").split("**Faltou e está bloqueado**\n")[1].split("\n\n")[0],
+    respostaPronta: ler("whatsapp", "n8n", "codigo-entrada", "resposta-do-agendamento.js").split("case 'faltou':")[1].split("break;")[0]
+  };
+  for (const [onde, trecho] of Object.entries(trechos)) {
+    assert.match(trecho, /Secretaria de Desenvolvimento Econômico/, onde);
+    assert.ok(trecho.includes(telefone), onde + ": telefone diferente do site.");
+  }
+  assert.doesNotMatch(contato + trechos.guia + trechos.respostaPronta, /UAI/);
+
+  // O que vai para o n8n e o arquivo gerado, nao a fonte.
+  for (const gerado of ["robo/cidinho.json", "n8n/cin-whatsapp-entrada.json"]) {
+    assert.ok(ler("whatsapp", ...gerado.split("/")).includes(telefone), gerado + " ficou para tras: gere de novo.");
+  }
+});

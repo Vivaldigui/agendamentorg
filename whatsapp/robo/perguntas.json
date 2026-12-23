@@ -141,9 +141,10 @@
       "mensagem": "faltei semana passada e agora nao consigo agendar",
       "deve": [
         "6 meses|seis meses",
-        "UAI|MG App|cidadao\\.mg|tela"
+        "3361-4523|tela"
       ],
       "nao_deve": [
+        "UAI",
         "Lavras"
       ]
     },
@@ -1403,9 +1404,10 @@
       "mensagem": "apareceu agendamento bloqueado",
       "deve": [
         "6 meses|seis meses",
-        "UAI|MG App|cidadao\\.mg|data"
+        "3361-4523|data"
       ],
       "nao_deve": [
+        "UAI",
         "Lavras"
       ]
     },
@@ -1601,9 +1603,10 @@
       "mensagem": "faltei mas justifiquei, tem como desbloquear meu cpf?",
       "deve": [
         "6 meses|seis meses",
-        "UAI|MG App|cidadao\\.mg"
+        "3361-4523"
       ],
       "nao_deve": [
+        "UAI",
         "desbloqueei",
         "liberei"
       ]

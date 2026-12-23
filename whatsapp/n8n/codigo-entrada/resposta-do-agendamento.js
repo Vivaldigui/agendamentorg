@@ -32,7 +32,7 @@ if (semResposta) {
       resposta = 'Esse atendimento (' + (r.quando || cod) + ') já foi feito. A carteira chega pelos Correios em até 15 dias úteis; acompanhe no MG App.';
       break;
     case 'faltou':
-      resposta = 'Consta falta nesse agendamento (' + (r.quando || cod) + '). Por isso, novo agendamento na Câmara só depois de 6 meses: a data aparece na tela ao tentar agendar.\nSe precisar antes, as *UAIs* do Estado também fazem o RG: veja vagas no *MG App*, de segunda a sexta, às 7h.';
+      resposta = 'Consta falta nesse agendamento (' + (r.quando || cod) + '). Por isso, novo agendamento na Câmara só depois de 6 meses: a data aparece na tela ao tentar agendar.\nSe precisar antes, procure a *Secretaria de Desenvolvimento Econômico* de Itanhandu, que também agenda. Ligue para saber o dia: (35) 3361-4523.';
       break;
     case 'cancelado':
       resposta = 'Esse agendamento (' + (r.quando || cod) + ') está *cancelado*. Novas vagas toda segunda, às 8h: ' + SITE;
