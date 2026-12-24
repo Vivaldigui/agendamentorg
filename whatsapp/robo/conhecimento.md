@@ -143,7 +143,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 **Faltou e está bloqueado**
 - O bloqueio é de **2 meses** a partir do registro da falta. A data em que libera aparece na tela, ao tentar agendar com o CPF e a data de nascimento certos.
 - O bloqueio vale só para o agendamento da Câmara. Quem precisa antes vai até a **Secretaria de Desenvolvimento Econômico de Itanhandu**, da Prefeitura, que também faz RG: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: **(35) 3361-4523**.
-- Falta justificada ou pedido para desbloquear: dizer que por aqui não dá para desbloquear nem receber justificativa.
+- Falta justificada ou pedido para desbloquear: dizer que por aqui não dá para desbloquear nem receber justificativa e que o bloqueio é de 2 meses.
 
 **Perdeu o código `CIN-`** (três lugares para achar)
 - na mensagem de confirmação, nesta conversa do WhatsApp (procurar por "CIN-");
