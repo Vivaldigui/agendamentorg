@@ -515,6 +515,19 @@ test("rodada: teto de mensagens por dia deixa o resto na fila", async () => {
   assert.equal(registros.get(`whatsapp_controle/dia_${HOJE}`).enviados, LIMITE_DIARIO);
 });
 
+test("rodada: teto de 80 deixa folga na segunda de abertura", async () => {
+  // 50 confirmacoes e 10 convites de avaliacao ja somam 60, o teto de antes.
+  assert.equal(LIMITE_DIARIO, 80);
+  const { registros, chamadas, servico } = ambiente();
+  const config = { ...CONFIG, modo: "ativo" };
+  registros.set(`whatsapp_controle/dia_${HOJE}`, { enviados: 60 });
+  await servico.enfileirar("confirmacao", "a1", agendar(registros, "a1", {}), config);
+  const r = await servico.processarFila(config);
+  assert.equal(r.enviados, 1);
+  assert.equal(r.limiteDiario, undefined);
+  assert.equal(chamadas.length, 1);
+});
+
 test("rodada: disjuntor para depois de falhas seguidas e segura as rodadas seguintes", async () => {
   const a = ambiente({ resposta: { ok: false, status: 502, corpo: {} } });
   const config = { ...CONFIG, modo: "ativo" };

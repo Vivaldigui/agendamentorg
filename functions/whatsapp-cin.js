@@ -53,8 +53,10 @@ const FUSO_HORARIO = "America/Sao_Paulo";
 //   uma mensagem se a pausa e o envio cabem em 3,5 min, longe do limite de 300 s
 //   da function: ~3 a 4 mensagens por rodada. Com ~25 agendamentos na abertura
 //   das 8h, as confirmacoes terminam por volta das 8h40.
-// - Teto de 60 mensagens por dia (contagem em whatsapp_controle/dia_AAAA-MM-DD);
-//   o que passar fica na fila para o dia seguinte.
+// - Teto de 80 mensagens por dia (contagem em whatsapp_controle/dia_AAAA-MM-DD);
+//   o que passar fica na fila para o dia seguinte. Era 60 ate 24/12/2026: com 50
+//   vagas por semana, a segunda de abertura ja soma 50 confirmacoes e 10 convites
+//   de avaliacao, sem folga para cancelamento. Decisao do responsavel.
 // - Disjuntor: 3 falhas seguidas (erro ou revisar, o que inclui o WhatsApp
 //   desconectado) param o envio e gravam whatsapp_controle/disjuntor com
 //   ativo: true. Nada sai ate alguem apagar esse documento (ou por ativo: false)
@@ -62,7 +64,7 @@ const FUSO_HORARIO = "America/Sao_Paulo";
 const PAUSA_MIN_MS = 45000;
 const PAUSA_MAX_MS = 90000;
 const ORCAMENTO_RODADA_MS = 3.5 * 60 * 1000;
-const LIMITE_DIARIO = 60;
+const LIMITE_DIARIO = 80;
 const FALHAS_PARA_DISJUNTOR = 3;
 const COLECAO_CONTROLE = "whatsapp_controle";
 const STATUS_FALHA = new Set(["erro", "revisar"]);
