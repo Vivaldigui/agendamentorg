@@ -34,7 +34,7 @@ test("com vaga, a IA recebe o dia da semana e so os horarios livres", async () =
 
 test("sem vaga, a IA recebe a data certa; data vencida nao vira proxima abertura", async () => {
   const { blocoAgenda } = await nucleo;
-  assert.match(blocoAgenda(FECHADA, as("2026-12-23T21:00:00")), /Nenhum dia com vaga\. Próxima abertura de vagas: segunda, 04\/01, às 8h\.$/);
+  assert.match(blocoAgenda(FECHADA, as("2026-12-23T21:00:00")), /Nenhum dia com vaga\. Próxima abertura de vagas: segunda, 04\/01, às 8h\. Antes dessa data não abre vaga nova\.$/);
   assert.match(blocoAgenda(FECHADA, as("2027-01-04T07:59:59")), /segunda, 04\/01, às 8h/);
   for (const [data, agora] of [["04/01/2027", "2027-01-04T08:00:00"], ["01/06/2026", "2026-12-23T21:00:00"], ["", "2026-12-23T21:00:00"]]) {
     const texto = blocoAgenda({ ...FECHADA, dataNovasVagas: data }, as(agora));
@@ -57,6 +57,7 @@ test("o robo nao promete vaga toda segunda nem manda ligar para a Secretaria", (
   const prompt = ler("prompt.md");
   const base = ler("conhecimento.md");
   assert.match(prompt, /Nunca diga que abre toda segunda/);
+  assert.match(prompt, /antes dessa data[^\n]*comece com "Não"/);
   assert.doesNotMatch(prompt.replace("Nunca diga que abre toda segunda", ""), /toda segunda|segunda, às 8h/i);
   assert.doesNotMatch(base, /toda segunda|próxima segunda|segunda-feira seguinte/i);
   assert.match(prompt, /vá até lá para se informar[^\n]*nunca mande ligar/);

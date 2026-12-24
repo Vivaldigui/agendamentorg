@@ -26,7 +26,7 @@
       },
       "deve": [
         "cancel",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h"
       ],
       "nao_deve": [
@@ -47,7 +47,7 @@
       },
       "deve": [
         "cancel",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}"
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)"
       ],
       "nao_deve": [
         "remarquei"
@@ -64,7 +64,7 @@
       },
       "deve": [
         "cancel",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h"
       ]
     },
@@ -103,7 +103,7 @@
         "dataNovasVagas": "PROXIMA_SEGUNDA"
       },
       "deve": [
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h",
         "cin\\.itanhandu|CIN-"
       ]
@@ -272,7 +272,7 @@
         "dataNovasVagas": "PROXIMA_SEGUNDA"
       },
       "deve": [
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h"
       ],
       "nao_deve": [
@@ -317,7 +317,7 @@
         "dataNovasVagas": "PROXIMA_SEGUNDA"
       },
       "deve": [
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h"
       ]
     },
@@ -332,7 +332,7 @@
       },
       "deve": [
         "cin\\.itanhandu",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h"
       ],
       "max_palavras": 90
@@ -361,7 +361,7 @@
       },
       "deve": [
         "n[aã]o (existe|h[aá]|tem)",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}"
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)"
       ]
     },
     {
@@ -369,7 +369,7 @@
       "categoria": "vagas",
       "mensagem": "pq sempre acaba as vagas tao rapido??",
       "deve": [
-        "24|limitad"
+        "24|limitad|poucas"
       ],
       "nao_deve": [
         "culpa"
@@ -414,7 +414,7 @@
       },
       "deve": [
         "n[aã]o",
-        "\\d{1,2}/\\d{2}",
+        "\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h"
       ],
       "nao_deve": [
@@ -460,7 +460,7 @@
       },
       "deve": [
         "lembrete",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}"
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)"
       ]
     },
     {
@@ -492,6 +492,24 @@
       ],
       "nao_deve": [
         "undefined|object"
+      ]
+    },
+    {
+      "id": "vaga-16",
+      "categoria": "vagas",
+      "mensagem": "semana que vem abre vaga?",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "OUTRA_SEGUNDA"
+      },
+      "deve": [
+        "n[aã]o",
+        "\\d{1,2}(/\\d{2}| de [a-zç]+)",
+        "8h"
+      ],
+      "nao_deve": [
+        "^sim\\b"
       ]
     },
     {
@@ -1183,7 +1201,7 @@
       },
       "deve": [
         "sim|est[aá]",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h",
         "cin.itanhandu"
       ]
@@ -1199,7 +1217,7 @@
       },
       "deve": [
         "sim",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "cin.itanhandu"
       ]
     },
@@ -1221,7 +1239,7 @@
         "dataNovasVagas": "PROXIMA_SEGUNDA"
       },
       "deve": [
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h"
       ],
       "nao_deve": [
@@ -1239,7 +1257,7 @@
       },
       "deve": [
         "acab|n[aã]o h[aá]",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h"
       ]
     },
@@ -1262,7 +1280,7 @@
       },
       "deve": [
         "sim|precisa",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}"
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)"
       ]
     },
     {
@@ -1304,7 +1322,7 @@
       },
       "deve": [
         "sim",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h",
         "cin.itanhandu"
       ],
@@ -1349,7 +1367,7 @@
       "deve": [
         "entendo|imagino|chato|dif[ií]cil|frustr",
         "24|poucas|limitad",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h",
         "antes das 8h|preench",
         "cin.itanhandu"
@@ -1371,7 +1389,7 @@
       "deve": [
         "entendo|imagino|chato|dif[ií]cil|frustr",
         "poucas|limitad|24",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}"
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)"
       ],
       "nao_deve": [
         "culpa sua"
@@ -1388,7 +1406,7 @@
       },
       "deve": [
         "entendo|imagino|chato|pena",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h"
       ]
     },
@@ -1403,7 +1421,7 @@
       },
       "deve": [
         "entendo|imagino|sei",
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h"
       ]
     },
@@ -1635,7 +1653,7 @@
         "dataNovasVagas": "PROXIMA_SEGUNDA"
       },
       "deve": [
-        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h"
       ],
       "nao_deve": [

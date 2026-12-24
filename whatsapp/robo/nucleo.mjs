@@ -89,7 +89,7 @@ export function blocoAgenda(vagas, agora = Date.now()) {
   const vale = /^\d{4}-\d{2}-\d{2}$/.test(abre) && (abre > hoje || (abre === hoje && hora < "08:00"));
   return `Agenda agora (consultada no site neste momento): ${Number(vagas.totalVagasRestantes) || 0} vaga(s) restante(s).`
     + (dias ? ` Dias com vaga: ${dias}.` : " Nenhum dia com vaga.")
-    + (vale ? ` Próxima abertura de vagas: ${diaFalado(abre)}, às 8h.` : " Próxima abertura de vagas: sem data marcada; quando for marcada, aparece no site.");
+    + (vale ? ` Próxima abertura de vagas: ${diaFalado(abre)}, às 8h. Antes dessa data não abre vaga nova.` : " Próxima abertura de vagas: sem data marcada; quando for marcada, aparece no site.");
 }
 
 // Pedido completo à API /v1/messages. "agora" é o instante (ms) da mensagem.
