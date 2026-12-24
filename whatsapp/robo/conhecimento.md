@@ -111,7 +111,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 ## Casos difíceis: o que a pessoa faz sozinha
 
 **Não consegue vaga**
-- São poucas vagas (geralmente 24 por semana) e acabam rápido. Próxima abertura: a data da "Agenda agora".
+- São poucas vagas (geralmente 50 por semana) e acabam rápido. Próxima abertura: a data da "Agenda agora".
 - O que ajuda: no dia da abertura, entrar no site antes das 8h, preencher os dados, esperar na página e escolher o primeiro horário livre. Para não esquecer, o site tem o botão "Pôr lembrete no celular". Durante a semana, olhar de novo: vaga cancelada com antecedência volta para o site.
 - Não quer ou não pode esperar: a **Secretaria de Desenvolvimento Econômico de Itanhandu**, da Prefeitura, também faz RG. Ir até lá para se informar: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: **(35) 3361-4523**.
 - Não há pressa se o RG antigo está em bom estado: ele vale até 28 de fevereiro de 2032.

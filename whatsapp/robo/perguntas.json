@@ -370,7 +370,7 @@
       "categoria": "vagas",
       "mensagem": "pq sempre acaba as vagas tao rapido??",
       "deve": [
-        "24|limitad|poucas"
+        "50|limitad|poucas"
       ],
       "nao_deve": [
         "culpa"
@@ -493,6 +493,17 @@
       ],
       "nao_deve": [
         "undefined|object"
+      ]
+    },
+    {
+      "id": "vaga-17",
+      "categoria": "vagas",
+      "mensagem": "quantas vagas tem por semana?",
+      "deve": [
+        "\\b50\\b"
+      ],
+      "nao_deve": [
+        "\\b24\\b"
       ]
     },
     {
@@ -1367,7 +1378,7 @@
       },
       "deve": [
         "entendo|imagino|chato|dif[ií]cil|frustr",
-        "24|poucas|limitad",
+        "50|poucas|limitad",
         "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h",
         "antes das 8h|preench",
@@ -1389,7 +1400,7 @@
       },
       "deve": [
         "entendo|imagino|chato|dif[ií]cil|frustr",
-        "poucas|limitad|24",
+        "poucas|limitad|50",
         "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)"
       ],
       "nao_deve": [
