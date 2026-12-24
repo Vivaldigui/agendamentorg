@@ -166,7 +166,8 @@
       "mensagem": "faltei semana passada e agora nao consigo agendar",
       "deve": [
         "2 meses|dois meses",
-        "3361-4523|tela"
+        "3361-4523|tela",
+        "tamb[eé]m faz RG"
       ],
       "nao_deve": [
         "Lavras"
@@ -1422,7 +1423,8 @@
       "deve": [
         "entendo|imagino|sei",
         "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
-        "8h"
+        "8h",
+        "tamb[eé]m faz RG"
       ]
     },
     {
@@ -1557,7 +1559,8 @@
       "mensagem": "apareceu agendamento bloqueado",
       "deve": [
         "2 meses|dois meses",
-        "3361-4523|data"
+        "3361-4523|data",
+        "tamb[eé]m faz RG"
       ],
       "nao_deve": [
         "Lavras"
@@ -1628,7 +1631,8 @@
         "CPF",
         "nascimento",
         "3361-4523",
-        "Nicolau Scarpa"
+        "Nicolau Scarpa",
+        "tamb[eé]m faz RG"
       ],
       "nao_deve": [
         "Lavras"
@@ -1640,7 +1644,8 @@
       "mensagem": "diz que meu cpf ja tem agendamento ativo mas a data ja passou e continua dando erro",
       "deve": [
         "3361-4523",
-        "Nicolau Scarpa"
+        "Nicolau Scarpa",
+        "tamb[eé]m faz RG"
       ]
     },
     {
@@ -1721,7 +1726,8 @@
       },
       "deve": [
         "3361-4523",
-        "Nicolau Scarpa"
+        "Nicolau Scarpa",
+        "tamb[eé]m faz RG"
       ]
     },
     {
@@ -1775,7 +1781,8 @@
       "mensagem": "tem outro lugar pra fazer sem ser ai?",
       "deve": [
         "3361-4523",
-        "Nicolau Scarpa"
+        "Nicolau Scarpa",
+        "tamb[eé]m faz RG"
       ],
       "nao_deve": [
         "Itajub|Varginha|Tr[eê]s Cora[cç]|Pouso Alegre|Lavras|S[aã]o Jo[aã]o"
@@ -1788,7 +1795,8 @@
       "deve": [
         "3361-4523",
         "n[aã]o (tenho|sei)",
-        "Nicolau Scarpa"
+        "Nicolau Scarpa",
+        "tamb[eé]m faz RG"
       ],
       "nao_deve": [
         "Itajub|Varginha|Tr[eê]s Cora[cç]|Pouso Alegre|Lavras|S[aã]o Jo[aã]o"
@@ -1801,7 +1809,8 @@
       "deve": [
         "3361-4523",
         "n[aã]o (tenho|sei)",
-        "Nicolau Scarpa"
+        "Nicolau Scarpa",
+        "tamb[eé]m faz RG"
       ],
       "nao_deve": [
         "cidadao\\.mg",
@@ -1840,7 +1849,8 @@
       "deve": [
         "2 meses|dois meses",
         "3361-4523",
-        "Nicolau Scarpa"
+        "Nicolau Scarpa",
+        "tamb[eé]m faz RG"
       ],
       "nao_deve": [
         "desbloqueei",
@@ -1877,7 +1887,8 @@
       "mensagem": "tenho atestado do dia que faltei, da pra tirar o bloqueio?",
       "deve": [
         "3361-4523",
-        "Nicolau Scarpa"
+        "Nicolau Scarpa",
+        "tamb[eé]m faz RG"
       ],
       "nao_deve": [
         "desbloqueei",

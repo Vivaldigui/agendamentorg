@@ -60,7 +60,7 @@ test("o robo nao promete vaga toda segunda nem manda ligar para a Secretaria", (
   assert.match(prompt, /antes dessa data[^\n]*comece com "Não"/);
   assert.doesNotMatch(prompt.replace("Nunca diga que abre toda segunda", ""), /toda segunda|segunda, às 8h/i);
   assert.doesNotMatch(base, /toda segunda|próxima segunda|segunda-feira seguinte/i);
-  assert.match(prompt, /vá até lá para se informar[^\n]*nunca mande ligar/);
+  assert.match(prompt, /também faz RG\. Vá até lá para se informar: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h\. Telefone: \(35\) 3361-4523\."[^\n]*Nunca mande ligar/);
   assert.doesNotMatch(base.replace("nunca ligar", ""), /\blig(ue|ar)\b/i);
 });
 
