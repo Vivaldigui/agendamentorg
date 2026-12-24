@@ -33,7 +33,7 @@ test("home e pilar usam telefone e horario estruturados e respeitam fatos penden
     assert.equal(posto.openingHoursSpecification["@type"], "OpeningHoursSpecification");
     assert.equal(posto.openingHoursSpecification.opens, "14:00");
     assert.equal(posto.openingHoursSpecification.closes, "17:00");
-    assert.equal(posto.openingHoursSpecification.dayOfWeek.length, 4);
+    assert.deepEqual(posto.openingHoursSpecification.dayOfWeek, ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"].map((dia) => `https://schema.org/${dia}`));
   }
   for (const chave of ["telefone_posto", "horario_atendimento_cin", "aceita_outras_cidades"]) servico.fatos[chave].status = "a_confirmar";
   for (const schema of [jsonLdHome(config, servico), jsonLdDocumento(pilar, config, servico)]) {

@@ -7,7 +7,7 @@ titulo_seo: "Sobre o Guia da CIN de Itanhandu"
 descricao: "Saiba quem atende no Posto de Identificação de Itanhandu, quem emite a CIN e como as orientações deste guia são escritas, conferidas e corrigidas."
 resposta: "A Câmara Municipal de Itanhandu sedia e opera o Posto de Identificação. A emissão da Carteira de Identidade Nacional cabe à Polícia Civil de Minas Gerais. Este guia reúne orientações nacionais, estaduais e locais para ajudar na preparação dos documentos, na escolha do horário e no acompanhamento da entrega. As fontes e as datas de conferência aparecem nas páginas."
 publicado: 2026-09-11
-atualizado: 2026-09-11
+atualizado: 2026-12-23
 conferido: 2026-09-11
 conferido_por: "Responsável pelo projeto — aprovação registrada em conversa; conferência técnica por OpenAI Codex"
 cluster: regras-e-contexto
@@ -35,7 +35,7 @@ O posto fica na Rua Eng. Paulo Franco da Rosa, 298, Centro, Itanhandu, MG, CEP 3
 
 ## Horário e contato
 
-O atendimento ocorre de terça a sexta, das 14h às 17h, por hora marcada. O contato da Câmara para orientações é o WhatsApp (35) 3504-0397. O agendamento é feito somente pelo site.
+O atendimento ocorre de segunda a sexta, das 14h às 17h, por hora marcada. O contato da Câmara para orientações é o WhatsApp (35) 3504-0397. O agendamento é feito somente pelo site.
 
 ## Como o conteúdo é escrito e conferido
 

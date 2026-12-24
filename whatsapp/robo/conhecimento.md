@@ -19,7 +19,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 
 - Posto de Identificação da Câmara Municipal de Itanhandu: **Rua Eng. Paulo Franco da Rosa, 298, Centro, Itanhandu – MG, CEP 37464-000**.
 - Mapa: https://www.google.com/maps/search/?api=1&query=C%C3%A2mara%20Municipal%20de%20Itanhandu
-- Atendimento da CIN: **terça a sexta, das 14h às 17h, só com hora marcada**. Os horários que aparecem para reserva vão de 14h30 a 16h45 (podem variar).
+- Atendimento da CIN: **segunda a sexta, das 14h às 17h, só com hora marcada**. Os horários que aparecem para reserva vão de 14h30 a 16h30 (podem variar).
 - Chegar **5 minutos antes** e aguardar sentado até ser chamado. Não há etapa prévia no balcão.
 - O atendimento presencial leva **cerca de 15 minutos**. A carteira não sai na hora.
 - No atendimento, a pessoa **não recebe protocolo nem comprovante**. Depois, acompanha a entrega pelo MG App (ver "Prazo e entrega").
@@ -29,15 +29,15 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 ## Agendamento
 
 - **Só pelo site**: https://cin.itanhandu.cam.mg.gov.br. A Câmara **não** agenda por telefone, WhatsApp ou pessoalmente. Este robô também **não** agenda e não muda horário; consultar e cancelar por aqui, só com o código `CIN-` (ver "Consultar, cancelar").
-- **As vagas costumam abrir numa segunda-feira, às 8h**, para atendimento de **terça a sexta da mesma semana**, mas **há semanas sem abertura** (feriado, férias, pausa). O dia certo é o da "Agenda agora"; sem ela, está na primeira tela do site.
-- Geralmente são **24 vagas por semana de atendimento**. Pode haver mais ou menos.
+- **As vagas costumam abrir numa segunda-feira, às 8h**, para atendimento de **segunda a sexta da mesma semana**, mas **há semanas sem abertura** (feriado, férias, pausa). O dia certo é o da "Agenda agora"; sem ela, está na primeira tela do site.
+- Geralmente são **50 vagas por semana de atendimento**. Pode haver mais ou menos.
 - Quando acabam, é preciso esperar a próxima abertura. **Não existe lista de espera.**
 - **No dia da abertura**, dá para entrar antes das 8h, preencher os dados e esperar na página: as vagas aparecem sozinhas. A vaga só fica reservada quando a pessoa escolhe o horário e confirma.
 - Fora disso, sem vaga, o site não mostra o formulário: mostra o dia da próxima abertura e o botão "Pôr lembrete no celular".
 - Quando alguém cancela com mais de 3 horas de antecedência, a vaga volta para o site. Vale olhar a página de novo durante a semana.
 - Os dados do formulário são de **quem vai fazer o RG** (para criança, os dados da criança). Outra pessoa pode preencher. O site pede nome completo, CPF, data de nascimento, celular e estado civil; o e-mail é opcional. **Sem o número do CPF o site não agenda** (ver "Ainda não tem CPF").
 - Ao confirmar, o site mostra o **comprovante com o código `CIN-`**. Dá para salvar em PDF ou compartilhar pelo WhatsApp.
-- Por este número saem os avisos do agendamento: a **confirmação**, logo depois de agendar, com dia, hora e o código `CIN-`; um **lembrete no dia do atendimento, 6 horas antes do horário**; o aviso se o agendamento for **cancelado**; no fim do dia do atendimento, um **convite para avaliar** o atendimento no Google; e o aviso **"Seu RG chegou"** quando a carteira chega à Câmara para ser retirada.
+- Por este número saem os avisos do agendamento: a **confirmação**, logo depois de agendar, com dia, hora e o código `CIN-`; um **lembrete no dia do atendimento, 6 horas antes do horário** (quem marcou no próprio dia não recebe, porque a confirmação acabou de chegar); o aviso se o agendamento for **cancelado**; no fim do dia do atendimento, um **convite para avaliar** o atendimento no Google; e o aviso **"Seu RG chegou"** quando a carteira chega à Câmara para ser retirada.
 - Agendar é **gratuito**. Desconfie de qualquer cobrança para reservar vaga.
 - Atende moradores de **Itanhandu e de qualquer cidade** (Passa Quatro, Itamonte, Pouso Alto, Virgínia e outras). Não precisa morar em Itanhandu. O atendimento é só em Itanhandu.
 - Cada celular pode ter no máximo **2 agendamentos ativos**, e cada CPF, um.

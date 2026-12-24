@@ -340,6 +340,36 @@ test("rodada: lembretes de hoje entram 6 h antes e so de agendamento valendo", a
   assert.equal(chamadas.length, 2);
 });
 
+test("rodada: quem marcou no proprio dia nao recebe lembrete", async () => {
+  // Segunda, 16/11, 10h35 em Sao Paulo: todo lembrete das 14h30 e das 16h30 ja pode sair.
+  const { registros, chamadas, servico } = ambiente({ agora: Date.parse("2026-11-16T13:35:00Z") });
+  const lembretes = () => chamadas.filter((c) => c.corpo.tipo === "lembrete").map((c) => c.corpo.chave);
+  agendar(registros, "hoje8h", { dataISO: HOJE, hora: "14:30", criado: "2026-11-16T11:02:00.000Z" });
+  agendar(registros, "hoje10h", { dataISO: HOJE, hora: "16:30", criado: "2026-11-16T13:20:00.000Z" });
+  agendar(registros, "sexta", { dataISO: HOJE, hora: "14:30", criado: "2026-11-13T18:00:00.000Z" });
+  // 23h50 de domingo em Sao Paulo ja e segunda em UTC: foi na vespera, entao recebe.
+  agendar(registros, "vespera", { dataISO: HOJE, hora: "16:30", criado: "2026-11-16T02:50:00.000Z" });
+  // Marcou hoje e a recepcao mudou a hora: o lembrete e a unica mensagem com a hora nova.
+  agendar(registros, "remarcado", { dataISO: HOJE, hora: "16:30", status: "remarcado", ativo: true, criado: "2026-11-16T11:02:00.000Z" });
+  agendar(registros, "semData", { dataISO: HOJE, hora: "16:30", criado: undefined });
+  const r = await servico.processarFila(CONFIG);
+  assert.deepEqual(r.lembretes, { total: 4, na_fila: 4 });
+  await servico.processarFila(CONFIG);
+  await servico.processarFila(CONFIG);
+  assert.deepEqual(lembretes().map((chave) => chave.split("_")[1]).sort(), ["remarcado", "semData", "sexta", "vespera"]);
+});
+
+test("quem marcou no proprio dia segue recebendo a confirmacao e o aviso de cancelamento", async () => {
+  const { registros, chamadas, servico } = ambiente({ agora: Date.parse("2026-11-16T11:35:00Z") });
+  const dados = agendar(registros, "a", { dataISO: HOJE, hora: "14:30", criado: "2026-11-16T11:02:00.000Z" });
+  assert.equal(eventoDoAgendamento(null, dados, HOJE), "confirmacao");
+  await servico.enfileirar("confirmacao", "a", dados, CONFIG);
+  const r = await servico.processarFila(CONFIG);
+  assert.equal(r.enviados, 1);
+  assert.deepEqual(chamadas.map((c) => c.corpo.tipo), ["confirmacao"]);
+  assert.equal(eventoDoAgendamento(dados, { ...dados, status: "cancelado", ativo: false }, HOJE), "cancelado_camara");
+});
+
 test("rodada: lembrete nao sai depois do horario do atendimento", async () => {
   // 16/11 09:05 em Sao Paulo: o lembrete das 9h ficou na fila e o horario passou.
   const a = ambiente({ agora: Date.parse("2026-11-16T12:05:00Z") });
@@ -382,6 +412,7 @@ test("formulario e backend: aceite do WhatsApp vem da declaracao obrigatoria e e
   const criar = backend.slice(backend.indexOf("exports.criarAgendamentoCidadao"), backend.indexOf("exports.prepararCancelamentoCidadao"));
   assert.match(criar, /const consentimentoWhatsapp = dadosRequisicao\.aceiteWhatsapp === true;/);
   assert.match(criar, /\.\.\.\(consentimentoWhatsapp \? \{ avisoWhatsapp: true, avisoWhatsappEm: criado \} : \{\}\)/);
+  assert.match(criar, /status: "agendado",\s+criado,/, "marcadoNoProprioDia (whatsapp-cin.js) le esta data");
   const regras = fs.readFileSync(path.join(__dirname, "..", "firestore.rules"), "utf8");
   assert.match(regras, /match \/whatsapp_envios\/\{documentId\} \{\s*allow read, write: if false;/);
 });

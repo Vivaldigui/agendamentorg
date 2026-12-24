@@ -5,9 +5,9 @@ slug: dia-do-atendimento
 titulo: "Como é o dia do atendimento da CIN"
 titulo_seo: "Como é o atendimento da CIN na Câmara de Itanhandu"
 descricao: "Endereço, horário de chegada, o que acontece no balcão e quanto tempo leva: orientações da recepção para o dia do seu atendimento da CIN em Itanhandu."
-resposta: "O atendimento da CIN ocorre de terça a sexta, das 14h às 17h, no Posto de Identificação da Câmara Municipal de Itanhandu. Chegue cinco minutos antes do horário marcado. O atendimento presencial leva cerca de quinze minutos, sem contar a produção e a entrega do documento. Quem se atrasar deve aguardar o atendimento em andamento."
+resposta: "O atendimento da CIN ocorre de segunda a sexta, das 14h às 17h, no Posto de Identificação da Câmara Municipal de Itanhandu. Chegue cinco minutos antes do horário marcado. O atendimento presencial leva cerca de quinze minutos, sem contar a produção e a entrega do documento. Quem se atrasar deve aguardar o atendimento em andamento."
 publicado: 2026-09-11
-atualizado: 2026-09-11
+atualizado: 2026-12-23
 conferido: 2026-09-11
 conferido_por: "Responsável pelo projeto — aprovação registrada em conversa; conferência técnica por OpenAI Codex"
 cluster: atendimento-e-depois

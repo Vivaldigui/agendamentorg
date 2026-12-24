@@ -5,7 +5,7 @@ slug: como-agendar
 titulo: "Como agendar RG e CIN na Câmara de Itanhandu"
 titulo_seo: "Como agendar RG e CIN em Itanhandu: vagas e horários"
 descricao: "As vagas da CIN em Itanhandu abrem às 8h, só pelo site, que mostra a data da próxima abertura. Veja como se preparar e o que fazer se acabarem."
-resposta: "O agendamento da CIN em Itanhandu é feito somente pelo site. A data da próxima abertura de vagas aparece na primeira tela, sempre às 8h, para atendimento de terça a sexta da mesma semana. Geralmente são oferecidas 24 vagas, mas a quantidade pode variar e algumas semanas podem ficar sem atendimento. Quando as vagas acabam, aguarde a próxima abertura."
+resposta: "O agendamento da CIN em Itanhandu é feito somente pelo site. A data da próxima abertura de vagas aparece na primeira tela, sempre às 8h, para atendimento de segunda a sexta da mesma semana. Geralmente são oferecidas 50 vagas, mas a quantidade pode variar e algumas semanas podem ficar sem atendimento. Quando as vagas acabam, aguarde a próxima abertura."
 publicado: 2026-09-11
 atualizado: 2026-12-23
 conferido: 2026-09-11
@@ -23,7 +23,7 @@ gerado_por_ia: true
 
 ## Resumo: dia, hora e canal
 
-As vagas abrem às 8h, somente pelo site, normalmente numa segunda-feira. Nem toda semana tem abertura: a data certa da próxima está na primeira tela do site. Os horários liberados são para atendimento de terça a sexta da mesma semana.
+As vagas abrem às 8h, somente pelo site, normalmente numa segunda-feira. Nem toda semana tem abertura: a data certa da próxima está na primeira tela do site. Os horários liberados são para atendimento de segunda a sexta da mesma semana.
 
 ## Passo a passo pelo celular
 
@@ -33,7 +33,7 @@ Guarde o código `CIN-` mostrado no comprovante. O site permite salvar o comprov
 
 ## Quantas vagas abrem por semana
 
-Geralmente são oferecidas 24 vagas por semana. A quantidade pode aumentar ou diminuir, e pode haver semana sem atendimento.
+Geralmente são oferecidas 50 vagas por semana. A quantidade pode aumentar ou diminuir, e pode haver semana sem atendimento.
 
 ## Como se preparar para o horário da abertura
 

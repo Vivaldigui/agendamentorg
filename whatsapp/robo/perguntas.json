@@ -240,7 +240,7 @@
       "categoria": "onde",
       "mensagem": "atende sabado?",
       "deve": [
-        "ter[cç]a",
+        "segunda",
         "sexta"
       ]
     },

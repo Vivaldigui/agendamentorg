@@ -49,8 +49,9 @@
       "conferido_em": "2026-09-11"
     },
     "horario_atendimento_cin": {
-      "valor": "terça a sexta, das 14h às 17h, com hora marcada",
+      "valor": "segunda a sexta, das 14h às 17h, com hora marcada",
       "dias": [
+        "Monday",
         "Tuesday",
         "Wednesday",
         "Thursday",
@@ -59,8 +60,8 @@
       "abre": "14:00",
       "fecha": "17:00",
       "status": "verificado",
-      "fonte": "informação operacional fornecida para revisão editorial",
-      "conferido_em": "2026-09-11"
+      "fonte": "painel da recepção (Automação semanal) e confirmação do responsável",
+      "conferido_em": "2026-12-23"
     },
     "canal_agendamento": {
       "valor": "somente pelo site, sem agendamento presencial ou por telefone",
@@ -69,16 +70,16 @@
       "conferido_em": "2026-09-11"
     },
     "abertura_vagas": {
-      "valor": "às 8h, normalmente numa segunda-feira, para terça a sexta da mesma semana; há semanas sem abertura, e a data certa da próxima fica na primeira tela do site",
+      "valor": "às 8h, normalmente numa segunda-feira, para segunda a sexta da mesma semana; há semanas sem abertura, e a data certa da próxima fica na primeira tela do site",
       "status": "verificado",
       "fonte": "public/index.html e agenda publicada entre setembro e dezembro de 2026",
       "conferido_em": "2026-12-23"
     },
     "vagas_por_semana": {
-      "valor": "geralmente 24 vagas por semana; a quantidade pode aumentar, diminuir ou não haver atendimento",
+      "valor": "geralmente 50 vagas por semana; a quantidade pode aumentar, diminuir ou não haver atendimento",
       "status": "verificado",
-      "fonte": "informação operacional fornecida para revisão editorial",
-      "conferido_em": "2026-09-15"
+      "fonte": "painel da recepção (Horários e vagas): 10 vagas por dia, de segunda a sexta",
+      "conferido_em": "2026-12-23"
     },
     "consulta_cancelamento_dados": {
       "valor": "CPF, data de nascimento e código CIN- do comprovante; o telefone não serve no lugar do código",

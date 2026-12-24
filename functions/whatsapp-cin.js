@@ -87,6 +87,19 @@ function inicioDoLembrete(hora) {
   return Math.max(HORA_INICIO_ENVIO * 60, minutos - ANTECEDENCIA_LEMBRETE_MIN);
 }
 
+// Quem marcou no proprio dia do atendimento acabou de receber a confirmacao, com
+// a mesma hora, o mesmo endereco e os mesmos documentos: o lembrete seria a
+// segunda mensagem igual na mesma manha. Vale desde que a segunda-feira passou a
+// atender (04/01/2027), porque as vagas dela abrem as 8h do mesmo dia. Pedido do
+// responsavel em 23/12/2026.
+// Remarcado recebe: remarcacao nao gera aviso, e o lembrete e a unica mensagem
+// com a hora nova. Sem a data de criacao, na duvida o lembrete sai.
+function marcadoNoProprioDia(dados, hojeISO) {
+  if (!dados || dados.status !== "agendado") return false;
+  const criado = Date.parse(dados.criado || "");
+  return Number.isFinite(criado) && agoraEmSaoPaulo(criado).dataISO === hojeISO;
+}
+
 function dataISOValida(valor) {
   if (typeof valor !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
   const data = new Date(`${valor}T12:00:00Z`);
@@ -387,7 +400,8 @@ function criarServicoWhatsappCin({
     return resumo;
   }
 
-  // Lembretes de hoje cuja hora de sair ja chegou (6 h antes do atendimento).
+  // Lembretes de hoje cuja hora de sair ja chegou (6 h antes do atendimento),
+  // menos os de quem marcou hoje mesmo.
   async function enfileirarLembretes(hojeISO, minutoAgora, configBruta) {
     const resumo = { total: 0, na_fila: 0 };
     if (!dataISOValida(hojeISO)) throw new Error("Data do lembrete invalida.");
@@ -398,6 +412,7 @@ function criarServicoWhatsappCin({
     for (const doc of consulta.docs) {
       const dados = doc.data();
       if (!STATUS_VALENDO.has(dados.status) || dados.ativo === false) continue;
+      if (marcadoNoProprioDia(dados, hojeISO)) continue;
       const inicio = inicioDoLembrete(dados.hora);
       if (inicio === null || minutoAgora < inicio || minutoAgora >= minutosDoDia(dados.hora)) continue;
       resumo.total += 1;
