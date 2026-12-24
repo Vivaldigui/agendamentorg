@@ -124,7 +124,6 @@ test("site, Guia e robo mandam ir ao mesmo lugar, com o mesmo telefone", () => {
   const contato = /const SECRETARIA_AGENDA_RG = \{([\s\S]*?)\};/.exec(site)[1];
   const telefone = /telefone: "([^"]+)"/.exec(contato)[1];
   const endereco = /endereco: "([^"]+)"/.exec(contato)[1];
-  assert.ok(contato.includes("tel:+55" + telefone.replace(/\D/g, "")), "O telefone da tela liga para outro numero.");
 
   const trechos = {
     guia: ler("editorial", "conteudo", "guia", "consultar-ou-cancelar.md").split("## Faltei sem cancelar\n")[1].split("\n## ")[0],

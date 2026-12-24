@@ -1,10 +1,10 @@
 "use strict";
 
 // Cartao "Tem vaga?", a primeira resposta da pagina de agendamento (23/12/2026).
-// Quase toda visita chega sem vaga aberta: o cartao diz se tem, quando abre a
-// proxima e para onde ir se nao der para esperar. Sem vaga o formulario some da
-// tela, entao esconder no momento errado e o maior risco: quem acabou de marcar a
-// ultima vaga precisa continuar vendo o codigo.
+// Quase toda visita chega sem vaga aberta: o cartao diz se tem e quando abre a
+// proxima. Sem vaga o formulario some da tela, entao esconder no momento errado e
+// o maior risco: quem acabou de marcar a ultima vaga precisa continuar vendo o
+// codigo.
 //
 // O bloco real do site e executado aqui com uma pagina de mentira.
 
@@ -29,7 +29,6 @@ function extrairFuncao(nome) {
 }
 
 const bloco = site.slice(site.indexOf("// ---- Tem vaga? ---"), site.indexOf("async function atualizarBannerVagas("));
-const secretaria = /const SECRETARIA_AGENDA_RG = \{[\s\S]*?\};/.exec(site)[0];
 
 function elemento() {
   const classes = new Set();
@@ -49,7 +48,7 @@ function elemento() {
 }
 
 // dias: { "2027-01-07": { "15:45": 1, "16:00": 0 } }
-function montar({ agora, abre = "data a definir", dias = {}, estado = "valido" }) {
+function montar({ agora, abre = "data a definir", dias = {}, estado = "valido", largura = 390 }) {
   const elementos = new Map();
   const pegar = (id) => { if (!elementos.has(id)) elementos.set(id, elemento()); return elementos.get(id); };
   const registro = { rolagens: 0, eventos: [], arquivos: [], janelas: [], contador: [], liberando: 0, erros: 0 };
@@ -62,7 +61,10 @@ function montar({ agora, abre = "data a definir", dias = {}, estado = "valido" }
     let atualizacaoAberturaEmCurso = null;
     const CAMPOS_DADOS_AGENDAMENTO = ["inp-nome", "inp-cpf"];
     const document = { getElementById: pegar, visibilityState: "visible" };
-    const window = { scrollTo() { registro.rolagens++; } };
+    const window = {
+      scrollTo() { registro.rolagens++; },
+      matchMedia: (consulta) => ({ matches: estadoInicial.largura >= Number(/^\\(min-width: (\\d+)px\\)$/.exec(consulta)[1]) })
+    };
     const console = { warn(...partes) { throw new Error(partes.join(" ")); } };
     const firebase = { analytics: () => ({ logEvent: (...partes) => registro.eventos.push(partes) }) };
     const hojeISO = () => relogio.iso.slice(0, 10);
@@ -73,7 +75,6 @@ function montar({ agora, abre = "data a definir", dias = {}, estado = "valido" }
     const iniciarContadorRegressivo = (data) => registro.contador.push(data);
     const mostrarEstadoLiberandoVagas = () => { registro.liberando++; };
     const mostrarErroAtualizacaoAbertura = () => { registro.erros++; };
-    ${secretaria}
     ${extrairFuncao("dataHoraICS")}
     ${extrairFuncao("telaDoAgendamento")}
     ${bloco}
@@ -91,7 +92,7 @@ function montar({ agora, abre = "data a definir", dias = {}, estado = "valido" }
       },
       estado(valor) { ESTADO_AGENDA_PUBLICA = valor; }
     };
-  `)(relogio, registro, pegar, { estado, abre });
+  `)(relogio, registro, pegar, { estado, abre, largura });
   api.agenda(dias);
   pegar("dados-pessoais").style.display = "block";
   // Como a pagina nasce: sem o formulario, ate saber.
@@ -111,7 +112,7 @@ function montar({ agora, abre = "data a definir", dias = {}, estado = "valido" }
 
 const LOTADO = { "2027-01-06": { "14:30": 0 }, "2027-01-07": { "15:45": 0 } };
 
-test("sem vaga: diz a data da proxima, a Secretaria e esconde o formulario", () => {
+test("sem vaga: diz a data da proxima e esconde o formulario", () => {
   const p = montar({ agora: "2026-12-23T20:00", abre: "04/01/2027" });
   p.desenharVaga();
   const texto = p.texto();
@@ -119,10 +120,8 @@ test("sem vaga: diz a data da proxima, a Secretaria e esconde o formulario", () 
   assert.match(texto, /segunda-feira, às 8h da manhã Faltam 12 dias\./);
   assert.match(texto, /Até lá, a Câmara não faz RG\./);
   assert.match(texto, /Pôr lembrete no celular/);
-  // Decisao de 23/12/2026: mandar ir ate la, com o numero a vista, sem mandar ligar.
-  assert.match(texto, /Não pode esperar\? A Secretaria de Desenvolvimento Econômico também faz RG\. Vá até lá para se informar\./);
-  assert.match(texto, /Rua Nicolau Scarpa, 332, Centro Das 8h às 17h \(35\) 3361-4523/);
-  assert.doesNotMatch(texto, /\blig(ue|ar|uem)\b/i);
+  // Pedido do responsavel em 23/12/2026: o cartao fica so com a data e o lembrete.
+  assert.doesNotMatch(texto, /Secretaria|Não pode esperar|\(35\)/);
   assert.equal(p.formulario(), false);
 });
 
@@ -304,8 +303,26 @@ test("o lembrete marca 10 minutos antes da abertura na agenda do celular", () =>
   assert.ok(linhas.every((linha) => linha.length <= 75), "linha longa quebra em calendario antigo");
   const [janela] = p.registro.janelas;
   assert.equal(janela.destaque, "Segunda-feira, 4 de janeiro, às 8h da manhã");
+  assert.equal(janela.titulo, "Lembrete no celular");
   assert.match(janela.mensagem, /Se nada baixou, anote essa data\./);
   assert.deepEqual(p.registro.eventos, [["lembrete_vaga"]]);
+});
+
+test("no computador o lembrete fala em agenda, na mesma largura do layout", () => {
+  const abertura = { agora: "2026-12-23T20:00", abre: "04/01/2027" };
+  const computador = montar({ ...abertura, largura: 960 });
+  computador.desenharVaga();
+  assert.match(computador.texto(), /Pôr lembrete na agenda/);
+  assert.doesNotMatch(computador.texto(), /celular/);
+  computador.lembrarAbertura();
+  const [janela] = computador.registro.janelas;
+  assert.equal(janela.titulo, "Lembrete na agenda");
+  assert.doesNotMatch(janela.mensagem, /celular/);
+
+  const tablet = montar({ ...abertura, largura: 959 });
+  tablet.desenharVaga();
+  assert.match(tablet.texto(), /Pôr lembrete no celular/);
+  assert.match(site, /@media \(min-width: 960px\) \{\s*body \{/, "o layout de computador mudou de medida");
 });
 
 test("o contador busca as vagas as 8h sem depender de nada na tela", () => {

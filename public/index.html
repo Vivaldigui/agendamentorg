@@ -162,7 +162,7 @@
             --primary: #0056b3; --primary-dark: #003d82; --primary-light: #eff6ff;
             --success: #10b981; --success-dark: #059669; --success-light: #ecfdf5;
             --warning: #f59e0b; --warning-light: #fffbeb;
-            --danger: #ef4444; --danger-dark: #dc2626; --danger-light: #fef2f2;
+            --danger: #dc2626; --danger-dark: #b91c1c; --danger-light: #fef2f2;
             --gray-50: #f8fafc; --gray-100: #f1f5f9; --gray-200: #e2e8f0; 
             --gray-400: #94a3b8; --gray-600: #475569; --gray-800: #1e293b;
             --radius: 14px;
@@ -421,7 +421,7 @@
         /* 1. Cartao "Tem vaga?", a primeira resposta da pagina */
         .agora { width: 100%; padding: 18px 16px; border: 1px solid #bcd4f0; border-radius: 16px; background: #f3f8ff; color: #0b2545; text-align: left; }
         /* Guarda o lugar da resposta para a pagina nao pular quando ela chega. */
-        .agora.esperando { min-height: 17rem; }
+        .agora.esperando { min-height: 17.8rem; }
         .agora p, .agora h2 { margin: 0; font-size: 1.0625rem; line-height: 1.4; }
         .agora .resposta { font-size: 1.6rem; font-weight: 800; line-height: 1.15; }
         .agora .abre, .agora .guardado { margin-top: 12px; }
@@ -429,12 +429,11 @@
         .agora .quando strong { display: block; font-size: 1.25rem; line-height: 1.25; }
         .agora .folha { flex: none; width: 74px; border: 1px solid #bcd4f0; border-radius: 10px; overflow: hidden; background: #fff; text-align: center; }
         .agora .folha i { display: block; padding: 3px 0; background: var(--primary); color: #fff; font-size: 0.9rem; font-style: normal; font-weight: 700; }
+        .agora .folha i span { display: none; }
         .agora .folha b { display: block; font-size: 2.1rem; line-height: 1.15; }
         .agora button { width: 100%; min-height: 50px; margin-top: 14px; border: 0; border-radius: 12px; background: var(--primary); color: #fff; font: 700 1.0625rem 'Inter', sans-serif; cursor: pointer; touch-action: manipulation; }
         .agora .outra { margin-top: 16px; padding-top: 14px; border-top: 1px solid #bcd4f0; }
         .agora .outra p { font-size: 1rem; }
-        .agora .outra strong { display: block; }
-        .agora .outra p + p { margin-top: 6px; }
         .agora .outra a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 700; white-space: nowrap; }
         .agora.tem { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; }
         .agora.hoje { background: var(--primary); border-color: var(--primary); color: #fff; }
@@ -499,6 +498,67 @@
             .corpo-sistema { padding: 20px 14px 16px; }
             .banner-vagas { padding: 12px; }
             .cabecalho-sistema { padding-bottom: 19px; }
+        }
+
+        /* ================================================================
+           COMPUTADOR
+           Faixa azul de ponta a ponta e conteudo na largura do Guia da CIN
+           (1120px), alinhado a esquerda. Abaixo de 960px nada disto vale.
+           O script usa a mesma medida em telaDeComputador().
+        ================================================================ */
+        @media (min-width: 960px) {
+            body { padding: 0 0 96px; }
+            #sistema-agendamento { max-width: none; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+            .banner-vagas, .ja-marcou, .abas, .aviso-cancelamento, .corpo-sistema, .links-rodape, .rodape-publico { width: min(1120px, calc(100% - 48px)); max-width: none; margin-left: auto; margin-right: auto; }
+
+            .cabecalho-sistema { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding: 16px max(24px, calc((100% - 1120px) / 2)) 20px; }
+            .cabecalho-sistema img { width: 343px; margin: 0; }
+            .cabecalho-subtitulo { margin: 0; color: #fff; font-size: 2rem; font-weight: 800; letter-spacing: -0.01em; text-transform: none; }
+            .cabecalho-subtitulo i, .cabecalho-subtitulo .resto { display: none; }
+
+            /* A resposta a esquerda; a folhinha, ou os dias com vaga, a direita. A
+               ultima linha absorve a sobra quando a direita e mais alta que o texto. */
+            .banner-vagas { padding: 28px 0 0; background: none; }
+            .agora { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: repeat(6, auto) 1fr; column-gap: 64px; padding: 44px 56px 48px; border-radius: 20px; background: #fff; box-shadow: var(--shadow-soft); }
+            .agora.tem, .agora.hoje { padding-top: 32px; padding-bottom: 36px; }
+            .agora.esperando { min-height: 25.25rem; }
+            .agora > *, .agora .quando > p { grid-column: 1; }
+            .agora p { font-size: 1.3125rem; text-wrap: balance; }
+            .agora .resposta { font-size: 2.875rem; letter-spacing: -0.02em; line-height: 1.1; text-wrap: balance; }
+            .agora .abre, .agora .guardado, .agora ul + p { margin-top: 18px; }
+            .agora .quando { display: contents; }
+            .agora .quando > p { margin: 8px 0 16px; }
+            .agora .quando strong { margin-bottom: 6px; font-size: 2rem; }
+            .agora .quando br { display: none; }
+            .agora button { justify-self: start; width: auto; min-height: 56px; margin-top: 28px; padding: 0 32px; font-size: 1.1875rem; }
+            .agora .folha, .agora ul { grid-column: 2; grid-row: 1 / -1; align-self: center; }
+            /* Um bloco de folhinha: a folha do dia e a ponta das que faltam. */
+            .agora .folha { width: 264px; border-radius: 18px; box-shadow: 0 7px 0 -2px #fff, 0 8px 0 -1px #bcd4f0, 0 14px 0 -4px #fff, 0 15px 0 -3px #bcd4f0; }
+            .agora .folha i { padding: 11px 0; font-size: 1.625rem; }
+            .agora .folha i span { display: inline; }
+            .agora .folha b { padding: 18px 0 24px; font-size: 8.5rem; line-height: 1; letter-spacing: -0.04em; }
+            .agora ul { width: 400px; margin: 0; }
+            .agora li { padding: 12px 0; font-size: 1.25rem; }
+
+            .ja-marcou { justify-content: flex-start; min-height: 56px; margin-top: 20px; padding: 0; font-size: 1.125rem; }
+            .ja-marcou button { font-size: 1.125rem; }
+            .zap-duvidas { font-family: 'Inter', sans-serif; }
+            /* So com a resposta na tela, o WhatsApp divide a linha com "Ja marcou?". */
+            .sem-formulario:not(.consultando) + .zap-duvidas { margin: -56px max(24px, calc((100% - 1120px) / 2)) 0 auto; box-shadow: none; }
+
+            /* O formulario tem a largura da resposta, mas os campos nao esticam. */
+            .corpo-sistema { margin-top: 20px; padding: 40px 48px; border: 1px solid rgba(0, 0, 0, 0.05); border-radius: 20px; background: #fff; box-shadow: var(--shadow-soft); }
+            .corpo-sistema > .secao { max-width: 760px; margin: 0 auto; }
+            .abas { margin-top: 20px; padding: 0; border: 0; background: none; }
+            .aba { flex: none; margin-left: -16px; padding: 0 16px; font-size: 1.125rem; }
+            /* A tela ja cabe perto do topo: nao rola, para o Voltar continuar a vista. */
+            #secao-consultar, #secao-cancelar { scroll-margin-top: 260px; }
+            .aviso-cancelamento { margin-top: 20px; border: 1px solid #fed7aa; border-radius: 12px; }
+            .modal-destaque { text-wrap: balance; }
+
+            .links-rodape { justify-content: flex-start; gap: 0 28px; margin-top: 40px; padding: 18px 0 0; border-top: 1px solid #d3deea; }
+            .links-rodape a { padding: 0; }
+            .rodape-publico { margin-top: 4px; padding: 0; text-align: left; }
         }
     </style>
 </head>
@@ -690,8 +750,10 @@
             <h2 class="foco-etapa" id="titulo-consultar" tabindex="-1" style="color:var(--gray-800); font-size:1.1rem; margin:0 0 20px; font-weight:800;"><i class="fa-solid fa-magnifying-glass" style="color:var(--primary);"></i> Consultar Agendamento</h2>
             <p style="color:var(--gray-600); font-size:0.9rem; margin:0 0 20px;">Informe CPF, data de nascimento e o código do comprovante para ver seu agendamento.</p>
             <p id="lembrete-protocolo" class="lembrete-protocolo"></p>
-            <div class="form-grupo"><label for="cons-cpf">CPF:</label><input id="cons-cpf" maxlength="14" inputmode="numeric" autocomplete="off" oninput="mascaraCPF(this)" type="text" /></div>
-            <div class="form-grupo"><label for="cons-nasc">Data de Nascimento:</label><input id="cons-nasc" maxlength="10" inputmode="numeric" autocomplete="bday" oninput="mascaraData(this)" type="text" /></div>
+            <div class="grid-2">
+                <div class="form-grupo"><label for="cons-cpf">CPF:</label><input id="cons-cpf" maxlength="14" inputmode="numeric" autocomplete="off" oninput="mascaraCPF(this)" type="text" /></div>
+                <div class="form-grupo"><label for="cons-nasc">Data de Nascimento:</label><input id="cons-nasc" maxlength="10" inputmode="numeric" autocomplete="bday" oninput="mascaraData(this)" type="text" /></div>
+            </div>
             <div class="form-grupo"><label for="cons-fator">Código do comprovante <span style="color:var(--danger)">*</span>: <span class="ajuda-campo">(começa com CIN-. Está no comprovante e na confirmação que mandamos pelo WhatsApp.)</span></label><input id="cons-fator" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" type="text" placeholder="CIN-XXXXXXXX" /><p class="ajuda-campo ajuda-codigo-perdido">Perdeu o código? Fale com a Câmara pelo WhatsApp <a href="https://wa.me/553535040397" target="_blank" rel="noopener noreferrer">(35) 3504-0397</a>.</p></div>
             <button class="btn-principal azul" id="btnConsultar" onclick="consultarAgendamento()">Buscar Meu Horário <i class="fa-solid fa-search"></i></button>
             <div id="resultado-consulta" style="margin-top:24px;"></div>
@@ -701,8 +763,10 @@
             <h2 class="foco-etapa" id="titulo-cancelar" tabindex="-1" style="color:var(--gray-800); font-size:1.1rem; margin:0 0 12px; font-weight:800;"><i class="fa-regular fa-calendar-xmark" style="color:var(--danger);"></i> Cancelar Agendamento</h2>
             <p style="color:var(--gray-600); font-size:0.9rem; margin:0 0 20px;">Informe CPF, data de nascimento e o código do comprovante para localizar seu horário. Confira os dados antes de confirmar o cancelamento.</p>
             <p id="lembrete-protocolo-cancelar" class="lembrete-protocolo"></p>
-            <div class="form-grupo"><label for="cancelar-cpf">CPF:</label><input id="cancelar-cpf" maxlength="14" inputmode="numeric" autocomplete="off" oninput="mascaraCPF(this)" type="text" /></div>
-            <div class="form-grupo"><label for="cancelar-nasc">Data de Nascimento:</label><input id="cancelar-nasc" maxlength="10" inputmode="numeric" autocomplete="bday" oninput="mascaraData(this)" type="text" /></div>
+            <div class="grid-2">
+                <div class="form-grupo"><label for="cancelar-cpf">CPF:</label><input id="cancelar-cpf" maxlength="14" inputmode="numeric" autocomplete="off" oninput="mascaraCPF(this)" type="text" /></div>
+                <div class="form-grupo"><label for="cancelar-nasc">Data de Nascimento:</label><input id="cancelar-nasc" maxlength="10" inputmode="numeric" autocomplete="bday" oninput="mascaraData(this)" type="text" /></div>
+            </div>
             <div class="form-grupo"><label for="cancelar-fator">Código do comprovante <span style="color:var(--danger)">*</span>: <span class="ajuda-campo">(começa com CIN-. Está no comprovante e na confirmação que mandamos pelo WhatsApp.)</span></label><input id="cancelar-fator" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" type="text" placeholder="CIN-XXXXXXXX" /><p class="ajuda-campo ajuda-codigo-perdido">Perdeu o código? Fale com a Câmara pelo WhatsApp <a href="https://wa.me/553535040397" target="_blank" rel="noopener noreferrer">(35) 3504-0397</a>.</p></div>
             <button class="btn-principal vermelho" id="btnBuscarCancelamento" onclick="buscarParaCancelar()">Localizar Agendamento <i class="fa-solid fa-search"></i></button>
             <div id="resultado-cancelamento" style="margin-top:24px;"></div>
@@ -2032,16 +2096,15 @@
         return `${dia === 1 ? "1º" : dia} de ${mes} de ${partes[3]}`;
     }
 
-    // Para onde vai quem nao pode esperar ou esta bloqueado (decisao do responsavel
-    // em 23/12/2026). Contato conferido no mesmo dia em
+    // Para onde vai quem esta bloqueado por falta (decisao do responsavel em
+    // 23/12/2026). Contato conferido no mesmo dia em
     // https://www.itanhandu.mg.gov.br/contatos_itanhandu.html. O texto manda IR ate
     // la para se informar; o telefone fica a vista, mas nao mandamos ligar.
     const SECRETARIA_AGENDA_RG = {
         nome: "Secretaria de Desenvolvimento Econômico",
         endereco: "Rua Nicolau Scarpa, 332, Centro",
         horario: "Das 8h às 17h",
-        telefone: "(35) 3361-4523",
-        ligar: "tel:+553533614523"
+        telefone: "(35) 3361-4523"
     };
 
     // O servidor so manda a data de liberacao a quem acertou o nascimento do
@@ -2589,10 +2652,12 @@
     function htmlProximaAbertura(abre) {
         if (!abre) return '<p class="abre">A data da próxima abertura ainda não foi marcada.</p>';
         const faltam = Math.round((Date.parse(abre) - Date.parse(hojeISO())) / 86400000);
+        // Na folhinha cabe so "jan" no celular; no computador aparece o mes inteiro.
+        const mes = dataFalada(abre, { month: "long" });
         return `<p class="abre">Próximas vagas em ${diaEMes(abre)}:</p>
             <div class="quando">
-                <span class="folha" aria-hidden="true"><i>${dataFalada(abre, { month: "short" }).replace(".", "")}</i><b>${Number(abre.slice(8))}</b></span>
-                <p><strong>${dataFalada(abre, { weekday: "long" })},<br>às 8h da manhã</strong> ${faltam === 1 ? "É amanhã." : `Faltam ${faltam} dias.`}</p>
+                <span class="folha" aria-hidden="true"><i>${mes.slice(0, 3)}<span>${mes.slice(3)}</span></i><b>${Number(abre.slice(8))}</b></span>
+                <p><strong>${dataFalada(abre, { weekday: "long" })}, <br>às 8h da manhã</strong> ${faltam === 1 ? "É amanhã." : `Faltam ${faltam} dias.`}</p>
             </div>`;
     }
 
@@ -2618,11 +2683,12 @@
             ${htmlProximaAbertura(abre)}
             <p>${nota}</p>
             ${digitou ? '<p class="guardado">O que você digitou fica guardado enquanto esta página estiver aberta.</p>' : ""}
-            ${abre ? '<button type="button" onclick="lembrarAbertura()">Pôr lembrete no celular</button>' : ""}
-            <div class="outra">
-                <p><strong>Não pode esperar?</strong> A ${SECRETARIA_AGENDA_RG.nome} também faz RG. Vá até lá para se informar.</p>
-                <p>${SECRETARIA_AGENDA_RG.endereco}<br>${SECRETARIA_AGENDA_RG.horario}<br><a href="${SECRETARIA_AGENDA_RG.ligar}" aria-label="Telefone ${SECRETARIA_AGENDA_RG.telefone}">${SECRETARIA_AGENDA_RG.telefone}</a></p>
-            </div>`;
+            ${abre ? `<button type="button" onclick="lembrarAbertura()">Pôr lembrete ${telaDeComputador() ? "na agenda" : "no celular"}</button>` : ""}`;
+    }
+
+    // A largura em que comeca o layout de computador, a mesma do CSS.
+    function telaDeComputador() {
+        return typeof window.matchMedia === "function" && window.matchMedia("(min-width: 960px)").matches;
     }
 
     // Na duvida (rede lenta, erro) o formulario aparece: esconder e so com certeza.
@@ -2705,11 +2771,12 @@
             "END:VCALENDAR"
         ].join("\r\n"), "text/calendar;charset=utf-8");
         medir("lembrete_vaga");
+        const computador = telaDeComputador();
         modal({
             icone: '<i class="fa-regular fa-bell" style="color:var(--primary);"></i>',
-            titulo: "Lembrete no celular",
+            titulo: `Lembrete ${computador ? "na agenda" : "no celular"}`,
             destaque: `${semana.charAt(0).toUpperCase()}${semana.slice(1)}, ${diaEMes(abre)}, às 8h da manhã`,
-            mensagem: "Abra o arquivo que baixou e toque em Salvar. O celular avisa às 7h50.\n\nSe nada baixou, anote essa data.",
+            mensagem: `Abra o arquivo que baixou e ${computador ? "clique em Salvar. A agenda" : "toque em Salvar. O celular"} avisa às 7h50.\n\nSe nada baixou, anote essa data.`,
             botoes: [{ texto: "Entendi", classe: "primario" }]
         });
     }
@@ -3903,7 +3970,7 @@
                     const restante = Math.max(0, Math.floor((expiraEm - agoraServidorMs()) / 1000));
                     if (restante <= 0) {
                         clearInterval(cancelTimerInterval);
-                        timerEl.innerHTML = '<strong style="color:var(--danger);">⚠️ Tempo expirado. Localize o agendamento novamente.</strong>';
+                        timerEl.innerHTML = '<strong style="color:var(--danger-dark);">⚠️ Tempo expirado. Localize o agendamento novamente.</strong>';
                         btn.disabled = true;
                         btn.style.opacity = "0.5";
                         return;

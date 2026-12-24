@@ -38,6 +38,19 @@ test("a ajuda dos campos tem contraste AA sobre branco", () => {
   assert.ok(valor >= 4.5, `contraste ${valor.toFixed(2)}:1; o minimo para texto pequeno e 4,5:1.`);
 });
 
+test("o vermelho dos botoes e dos avisos tem contraste AA", () => {
+  // Era #ef4444: 3,76:1 com a letra branca de "Localizar Agendamento".
+  const cor = (nome) => new RegExp(`--${nome}: (#[0-9a-fA-F]{6});`).exec(sitePublico)[1];
+  for (const botao of ["btn-principal.vermelho", "btn-acao-sucesso.vermelho", "modal-btn.perigo"]) {
+    assert.ok(sitePublico.includes(`.${botao} { background: var(--danger); color: white; }`), botao);
+  }
+  const pares = [["danger", "#ffffff"], ["danger-dark", "#ffffff"], ["danger-dark", cor("danger-light")]];
+  for (const [nome, outra] of pares) {
+    const valor = contraste(cor(nome), outra);
+    assert.ok(valor >= 4.5, `--${nome} com ${outra}: ${valor.toFixed(2)}:1; o minimo e 4,5:1.`);
+  }
+});
+
 test("quem perdeu o codigo encontra o WhatsApp da Camara nos dois formularios", () => {
   for (const id of ["cons-fator", "cancelar-fator"]) {
     const grupo = new RegExp(
