@@ -131,6 +131,9 @@ await caso('Preparar: botão do site abre o menu com apresentação, sem IA', as
   const r = await preparar([BOTAO]);
   assert.equal(r.caminho, 'fixa'); assert.match(r.resposta, /^Oi! Sou o \*Cidinho\*/); assert.deepEqual(r.eventos, ['menu']);
 });
+await caso('Nenhuma resposta pronta promete vaga toda segunda nem manda ligar', async () => {
+  assert.doesNotMatch(JSON.stringify(fluxo), /toda segunda|na segunda, às 8h|\blig(ue|ar) (para|pra)\b/i);
+});
 await caso('Nada sai para o responsável nem para a recepção a partir das conversas', async () => {
   const tudo = JSON.stringify(fluxo);
   for (const proibido of ['5535999901497', '3504-0397', '35040397', 'recepção', 'Avisei a equipe', 'responda *6*']) {
@@ -139,7 +142,7 @@ await caso('Nada sai para o responsável nem para a recepção a partir das conv
 });
 await caso('Preparar: "6" responde o que fazer quando não consegue agendar, sem IA', async () => {
   const r = await preparar(['6']);
-  assert.equal(r.caminho, 'fixa'); assert.match(r.resposta, /Sem vagas[\s\S]*responda \*3\*[\s\S]*data de liberação/); assert.deepEqual(r.eventos, ['opcao_6']);
+  assert.equal(r.caminho, 'fixa'); assert.match(r.resposta, /Agora não tem vaga[\s\S]*responda \*3\*[\s\S]*data de liberação[\s\S]*Vá até lá[\s\S]*Rua Nicolau Scarpa, 332[\s\S]*\(35\) 3361-4523/); assert.deepEqual(r.eventos, ['opcao_6']);
 });
 await caso('Preparar: pede atendente sem contar o problema: convite fixo; com problema ou de novo, IA', async () => {
   for (const t of ['Atendimento', 'Quero falar com uma pessoa', 'atendente por favor', 'Falar com atendente']) {
@@ -281,7 +284,11 @@ await caso('Resposta do agendamento: consulta, cancelamento, não achado e falha
   const [c] = await respostaAg('consultar', 'CIN-AB12CD34', { ok: true, situacao: 'agendado', quando: 'quinta, 27/11, às 14h30', podeCancelar: true });
   assert.match(c.resposta, /\(CIN-AB12CD34\).*\*quinta, 27\/11, às 14h30\*/); assert.match(c.resposta, /responda \*CANCELAR\*/); assert.equal(c.evento, 'consulta');
   const [x] = await respostaAg('cancelar', 'CIN-AB12CD34', { ok: true, cancelado: true, situacao: 'cancelado', quando: 'quinta, 27/11, às 14h30' });
-  assert.match(x.resposta, /foi \*cancelado\*\.\nNovas vagas/); assert.equal(x.evento, 'cancelamento');
+  assert.match(x.resposta, /foi \*cancelado\*\.\nA data das próximas vagas está no site: https/); assert.equal(x.evento, 'cancelamento');
+  const [d] = await respostaAg('cancelar', 'CIN-AB12CD34', { ok: true, cancelado: true, situacao: 'cancelado', quando: 'quinta, 27/11, às 14h30', proximasVagas: 'segunda, 04/01, às 8h' });
+  assert.match(d.resposta, /foi \*cancelado\*\.\nNovas vagas: segunda, 04\/01, às 8h\. https:\/\/cin\./);
+  const [j] = await respostaAg('consultar', 'CIN-AB12CD34', { ok: true, situacao: 'cancelado', quando: 'quinta, 27/11, às 14h30', proximasVagas: 'segunda, 04/01, às 8h' });
+  assert.match(j.resposta, /está \*cancelado\*\.\nNovas vagas: segunda, 04\/01/); assert.equal(j.evento, 'consulta');
   const [n] = await respostaAg('consultar', 'CIN-AB12CD34', { ok: false, motivo: 'nao_encontrado' });
   assert.match(n.resposta, /Não achei o agendamento CIN-AB12CD34/); assert.equal(n.evento, 'protocolo_nao_encontrado');
   const [f] = await respostaAg('consultar', 'CIN-AB12CD34', { error: { message: 'timeout' } });
@@ -289,8 +296,8 @@ await caso('Resposta do agendamento: consulta, cancelamento, não achado e falha
   const [p] = await respostaAg('cancelar', 'CIN-AB12CD34', { ok: false, motivo: 'nao_pode_cancelar', situacao: 'passou', quando: 'ontem' });
   assert.match(p.resposta, /já passou/); assert.equal(p.evento, 'cancelamento_recusado');
   const [t] = await respostaAg('consultar', 'CIN-AB12CD34', { ok: true, situacao: 'faltou', quando: 'terça, 01/12, às 15h' });
-  assert.match(t.resposta, /2 meses[\s\S]*Secretaria de Desenvolvimento Econômico[\s\S]*\(35\) 3361-4523/);
-  assert.doesNotMatch(t.resposta, /UAI/);
+  assert.match(t.resposta, /2 meses[\s\S]*Secretaria de Desenvolvimento Econômico[\s\S]*Vá até lá[\s\S]*Rua Nicolau Scarpa, 332[\s\S]*\(35\) 3361-4523/);
+  assert.doesNotMatch(t.resposta, /UAI|\blig(ue|ar)\b/i);
 });
 
 // ---------- Eventos

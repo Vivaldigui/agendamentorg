@@ -145,7 +145,7 @@ const OPCOES_FIXAS = {
   3: [
     'Para consultar ou cancelar por aqui, mande o *código do agendamento* (começa com CIN-). Ele está na mensagem de confirmação que enviamos neste WhatsApp.',
     `Ou pelo site, com CPF, data de nascimento e código: ${LINK_CONSULTAR}`,
-    'Não dá para trocar o dia: cancele e agende de novo na segunda, às 8h.',
+    'Não dá para trocar o dia: cancele e agende de novo quando abrirem vagas.',
   ].join('\n'),
   4: [
     'A criança *precisa ir*, com pai, mãe ou responsável (com RG ou CNH).',
@@ -158,10 +158,11 @@ const OPCOES_FIXAS = {
   ].join('\n'),
   6: [
     'O que apareceu na tela?',
-    '• *Sem vagas*: abrem toda segunda, às 8h. Preencha os dados antes e deixe a página aberta.',
+    '• *Agora não tem vaga*: a mesma tela mostra o dia em que abrem as próximas. Nesse dia, entre antes das 8h e preencha os dados.',
     '• *CPF já tem agendamento*: responda *3*.',
     '• *Agendamento bloqueado*: houve falta; a data de liberação está na tela.',
     '• *Limite do celular*: use o número de outra pessoa da família.',
+    'Não pode esperar? A *Secretaria de Desenvolvimento Econômico* também faz RG. Vá até lá para se informar: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: (35) 3361-4523.',
     'Se for outra coisa, escreva aqui o que apareceu.',
   ].join('\n'),
 };

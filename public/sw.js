@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cin-v15-robustez';
+const CACHE_NAME = 'cin-v16-tem-vaga';
 
 self.addEventListener('install', e => {
   self.skipWaiting();

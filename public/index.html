@@ -7,10 +7,10 @@
     <meta name="google-site-verification" content="_Ni9c3GW2ogtGGzc1c8xZOz6qcuGhZGhA-K9urOyaWE" />
     <title>Agendamento de RG - CIN Itanhandu</title>
     <link rel="canonical" href="https://cin.itanhandu.cam.mg.gov.br/">
-    <meta name="description" content="Agende RG e CIN na Câmara de Itanhandu: vagas às segundas, às 8h. Confira os documentos, consulte ou cancele o horário. Atende moradores de outras cidades.">
+    <meta name="description" content="Veja se tem vaga para o RG (CIN) na Câmara de Itanhandu e a data da próxima abertura. Agende, consulte ou cancele o horário. Atende moradores de outras cidades.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Agendamento de RG/CIN — Câmara de Itanhandu">
-    <meta property="og:description" content="Agendamento online de RG e CIN na Câmara de Itanhandu. Confira os documentos e a abertura semanal de vagas, sem cobrança para reservar horário.">
+    <meta property="og:description" content="Agendamento online de RG e CIN na Câmara de Itanhandu. Veja se tem vaga, a data da próxima abertura e os documentos. Agendar é de graça.">
     <meta property="og:image" content="https://cin.itanhandu.cam.mg.gov.br/assets/cin/guia-social.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -175,7 +175,7 @@
         .cabecalho-sistema { background: linear-gradient(135deg, var(--primary) 0%, #00428a 100%); color: white; padding: 20px 16px 18px; text-align: center; position: relative; overflow: hidden; }
         .cabecalho-sistema::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--warning), #fbbf24); opacity: 0.95; }
         .cabecalho-sistema img { max-width: 185px; width: 70%; height: auto; margin: 0 auto; display: block; filter: drop-shadow(0 5px 8px rgba(0,0,0,0.18)); }
-        .banner-vagas { padding: 12px; text-align: center; display: none; border-bottom: 1px solid var(--gray-200); background: white; }
+        .banner-vagas { padding: 12px; text-align: center; display: flex; background: white; }
         .status-vagas-card { width: 100%; border-radius: 16px; padding: 16px 14px; display: flex; align-items: center; justify-content: center; gap: 13px; border: 1px solid var(--gray-200); text-align: center; }
         .status-vagas-icone { width: 44px; height: 44px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.25rem; box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08); }
         .status-vagas-titulo { display: block; font-size: 1.18rem; font-weight: 950; line-height: 1.1; text-transform: uppercase; letter-spacing: 0.02em; }
@@ -184,13 +184,6 @@
         .status-vagas-card.agenda-fechada .status-vagas-icone { width: 62px; height: 62px; font-size: 1.75rem; margin: 0 auto; }
         .status-vagas-card.agenda-fechada .status-vagas-titulo { font-size: 1.45rem; }
         .status-vagas-card.agenda-fechada .status-vagas-sub { font-size: 1rem; max-width: 520px; margin: 10px auto 0; color: var(--gray-800); }
-        .proxima-liberacao { display: inline-block; margin-top: 12px; padding: 10px 14px; border-radius: 999px; background: white; color: var(--primary); border: 1px solid #bfdbfe; font-size: 1.08rem; font-weight: 950; }
-        .banner-vagas.com-vagas .status-vagas-card { background: linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%); border-color: #86efac; box-shadow: inset 0 0 0 1px rgba(16,185,129,0.08); }
-        .banner-vagas.com-vagas .status-vagas-icone { background: white; color: var(--success-dark); }
-        .banner-vagas.com-vagas .status-vagas-titulo { color: var(--success-dark); }
-        .banner-vagas.sem-vagas .status-vagas-card { background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%); border-color: #fca5a5; box-shadow: inset 0 0 0 1px rgba(239,68,68,0.08); }
-        .banner-vagas.sem-vagas .status-vagas-icone { background: white; color: var(--danger-dark); }
-        .banner-vagas.sem-vagas .status-vagas-titulo { color: var(--danger-dark); }
         .banner-vagas.liberando-vagas .status-vagas-card { background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%); border-color: #93c5fd; }
         .banner-vagas.liberando-vagas .status-vagas-icone { background: white; color: var(--primary); }
         .banner-vagas.liberando-vagas .status-vagas-titulo { color: var(--primary-dark); }
@@ -198,10 +191,9 @@
         .banner-vagas.erro-agenda .status-vagas-icone { background: white; color: #b45309; }
         .banner-vagas.erro-agenda .status-vagas-titulo { color: #92400e; }
         .acao-atualizar-agenda { display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin-top: 12px; padding: 10px 16px; min-height: 44px; border: 1px solid #d97706; border-radius: 999px; background: white; color: #92400e; font-weight: 900; cursor: pointer; touch-action: manipulation; }
-        .abas { display: flex; background: var(--gray-50); padding: 8px; gap: 8px; border-bottom: 1px solid var(--gray-200); margin: 0; }
-        .aba { flex: 1; padding: 12px 5px; min-height: 44px; cursor: pointer; border: none; background: transparent; border-radius: 10px; font-weight: 700; color: var(--gray-600); transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.85rem; touch-action: manipulation; }
-        .aba.ativa { background: white; color: var(--primary); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-        .aba:hover:not(.ativa) { background: var(--gray-100); color: var(--gray-800); }
+        .abas { display: none; background: var(--gray-50); padding: 8px; gap: 8px; border-bottom: 1px solid var(--gray-200); margin: 0; }
+        .aba { flex: 1; padding: 12px 5px; min-height: 44px; cursor: pointer; border: none; background: transparent; border-radius: 10px; font-weight: 700; color: var(--primary); transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1rem; touch-action: manipulation; }
+        .aba:hover { background: var(--gray-100); }
         .corpo-sistema { padding: 32px 30px 28px; }
         .steps-bar { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 30px; }
         .step { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 700; color: var(--gray-400); transition: 0.3s; }
@@ -245,13 +237,17 @@
         .msg-campo-alerta.visivel { display: block; animation: fadeIn 0.3s; }
         .checkbox-termo { display:flex; align-items:flex-start; gap:10px; background:var(--gray-50); padding:18px; border-radius:8px; border:1px solid var(--gray-200); transition: 0.2s; cursor: pointer; touch-action: manipulation; }
         .checkbox-termo input[type="checkbox"] { width:24px !important; height:24px !important; margin-top:0 !important; flex-shrink: 0; }
+        .aceite-texto { color: var(--gray-800); font-size: 1rem; font-weight: 500; line-height: 1.4; }
+        .aceite-texto span { display: block; margin-top: 6px; }
         .aceite-whatsapp-oculto { display: none !important; }
-        /* Botao fixo do WhatsApp da CIN para tirar duvidas (o Cidinho responde). */
+        /* Botao do WhatsApp da CIN para tirar duvidas (o Cidinho responde). Flutua so
+           quando ha formulario: sem vaga a pagina e curta e ele cobriria os links. */
         .zap-duvidas { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 900; display: inline-flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 20px 10px 16px; border-radius: 999px; background: #0b7a3e; color: #fff; box-shadow: 0 10px 26px rgba(11, 122, 62, 0.38); font: 700 1rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-decoration: none; }
+        .sem-vaga + .zap-duvidas { position: static; display: flex; width: max-content; margin: 18px auto 0; }
         .zap-duvidas:hover { background: #096834; }
         .zap-duvidas:focus-visible { outline: 3px solid #fbbf24; outline-offset: 3px; }
         .zap-duvidas strong { font-weight: 900; }
-        @media print { .zap-duvidas { display: none; } }
+        @media print { .zap-duvidas { display: none !important; } }
 
         body { padding-bottom: 84px; }
         .checkbox-termo.erro-termo { border-color: var(--danger); background: var(--danger-light); box-shadow: 0 0 0 4px rgba(239,68,68,0.1); }
@@ -349,33 +345,8 @@
         .secao.ativa { display: block; }
         @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .servicos-publicos.posts-guiadorg { margin-top: 24px; }
-                .posts-guiadorg-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-        .posts-guiadorg-lista li { display: flex; }
-        .post-guiadorg { width: 100%; display: flex; flex-direction: column; gap: 5px; padding: 14px 16px; border: 1px solid var(--gray-200); border-radius: 14px; background: #fff; color: var(--gray-800); text-decoration: none; transition: border-color 0.2s, box-shadow 0.2s; }
-        .post-guiadorg:hover { border-color: #93c5fd; box-shadow: var(--shadow-hover); }
-        .post-guiadorg:focus-visible { outline: 3px solid #0f172a; outline-offset: 3px; }
-        .post-guiadorg-categoria { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--gray-600); }
-        .post-guiadorg-titulo { font-size: 0.98rem; line-height: 1.35; color: var(--primary-dark); }
-        .post-guiadorg-resumo { font-size: 0.86rem; line-height: 1.45; color: var(--gray-600); }
-        .post-guiadorg-ler { margin-top: auto; padding-top: 4px; font-size: 0.85rem; font-weight: 800; color: var(--primary); }
-        .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-        @media (min-width: 720px) { .posts-guiadorg-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-        .servicos-publicos { max-width: 700px; margin: 34px auto 0; padding: 0 10px; }
-        .servicos-titulo { margin: 0 0 12px; color: var(--gray-800); font-size: 1.1rem; font-weight: 900; }
-        .grade-servicos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-        .servico-card { width: 100%; min-width: 0; min-height: 96px; padding: 13px; border: 0; border-radius: 14px; color: white; font: inherit; text-align: left; text-decoration: none; cursor: pointer; touch-action: manipulation; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px; box-shadow: 0 8px 20px rgba(15,23,42,0.14); }
-        .servico-card:focus-visible { outline: 3px solid #0f172a; outline-offset: 3px; }
-        .servico-icone { width: 38px; height: 38px; border-radius: 11px; background: rgba(255,255,255,0.2); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .servico-icone svg { width: 22px; height: 22px; }
-        .servico-rotulo { display: block; font-size: 0.92rem; font-weight: 900; line-height: 1.18; }
-        .servico-dica { display: block; margin-top: 4px; color: white; font-size: 0.75rem; font-weight: 700; line-height: 1.25; }
-        .servico-documentos { background: #0056b3; }
-        .servico-consultar { background: #0b7a52; }
-        .servico-cancelar { background: #c0392b; }
-        .servico-taxa { background: #a06400; }
-        .servico-mapa { background: #4f5d75; }
-        .servico-duvidas { background: #6d4aa8; }
+        .links-rodape { max-width: 700px; margin: 20px auto 0; padding: 0 10px; display: flex; flex-wrap: wrap; justify-content: center; }
+        .links-rodape a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; color: var(--primary-dark); font-size: 1rem; font-weight: 600; text-underline-offset: 3px; }
         .rodape-publico { max-width: 700px; margin: 18px auto 0; padding: 0 10px; text-align: center; }
         .instagram-rodape { min-height: 44px; color: var(--gray-600); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.88rem; font-weight: 700; text-decoration: none; }
         .instagram-rodape:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
@@ -394,22 +365,18 @@
         .modal-btn.sucesso { background: var(--success); color: white; }
         .modal-btn.perigo { background: var(--danger); color: white; }
         .modal-btn.neutro { background: var(--gray-100); color: var(--gray-800); }
-        a.modal-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
         .modal-destaque { display: block; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: var(--primary-light); color: var(--primary-dark); font-size: 1.05rem; line-height: 1.45; }
         @media (min-width: 720px) {
             body { padding: 20px 10px calc(96px + env(safe-area-inset-bottom, 0px)); }
             .cabecalho-sistema { padding: 24px 20px 22px; }
             .cabecalho-sistema img { max-width: 440px; width: 70%; }
             .banner-vagas { padding: 12px 16px; }
-            .grade-servicos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
         @media (max-width: 520px) {
             #sistema-agendamento { border-radius: 16px; }
             .cabecalho-sistema { padding: 16px 14px 18px; }
             /* No celular a logo ocupa toda a faixa azul, na proporcao original. */
             .cabecalho-sistema img { max-width: 100%; width: 100%; }
-            /* O titulo sai da tela no celular, mas continua para leitor de tela e buscadores. */
-            .cabecalho-subtitulo { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
             .banner-vagas { padding: 10px; }
             .status-vagas-card { padding: 14px 12px; gap: 10px; border-radius: 14px; }
             .status-vagas-icone { width: 38px; height: 38px; font-size: 1.08rem; }
@@ -419,13 +386,11 @@
             .status-vagas-card.agenda-fechada .status-vagas-icone { width: 58px; height: 58px; font-size: 1.6rem; }
             .status-vagas-card.agenda-fechada .status-vagas-titulo { font-size: 1.32rem; }
             .status-vagas-card.agenda-fechada .status-vagas-sub { font-size: 0.95rem; }
-            .proxima-liberacao { display: block; font-size: 1rem; border-radius: 14px; }
             .corpo-sistema { padding: 24px 18px 20px; }
             .grid-2 { grid-template-columns: 1fr; gap: 0; }
             .acoes-sucesso { grid-template-columns: 1fr; }
             .acoes-sucesso { gap: 10px; }
             .grade { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); }
-            .servicos-publicos { margin-top: 24px; }
             .modal-caixa { padding: 28px 20px calc(28px + env(safe-area-inset-bottom, 0px)); }
             /* Empilhado de proposito: no celular a largura util nao cabe dois
                rotulos longos lado a lado, e depender da quebra deixava o
@@ -453,11 +418,41 @@
            MELHORIAS VISUAIS
         ================================================================ */
 
-        /* 1. Contador regressivo */
-        .countdown-wrap { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
-        .countdown-bloco { background: white; border-radius: 12px; padding: 8px 14px; min-width: 62px; text-align: center; border: 1px solid #bfdbfe; box-shadow: 0 4px 12px rgba(0,86,179,0.08); }
-        .countdown-num { display: block; font-size: 1.5rem; font-weight: 900; color: var(--primary); line-height: 1; }
-        .countdown-label { display: block; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-600); margin-top: 3px; }
+        /* 1. Cartao "Tem vaga?", a primeira resposta da pagina */
+        .agora { width: 100%; padding: 18px 16px; border: 1px solid #bcd4f0; border-radius: 16px; background: #f3f8ff; color: #0b2545; text-align: left; }
+        /* Guarda o lugar da resposta para a pagina nao pular quando ela chega. */
+        .agora.esperando { min-height: 17rem; }
+        .agora p, .agora h2 { margin: 0; font-size: 1.0625rem; line-height: 1.4; }
+        .agora .resposta { font-size: 1.6rem; font-weight: 800; line-height: 1.15; }
+        .agora .abre, .agora .guardado { margin-top: 12px; }
+        .agora .quando { display: flex; align-items: center; gap: 14px; margin: 8px 0 12px; }
+        .agora .quando strong { display: block; font-size: 1.25rem; line-height: 1.25; }
+        .agora .folha { flex: none; width: 74px; border: 1px solid #bcd4f0; border-radius: 10px; overflow: hidden; background: #fff; text-align: center; }
+        .agora .folha i { display: block; padding: 3px 0; background: var(--primary); color: #fff; font-size: 0.9rem; font-style: normal; font-weight: 700; }
+        .agora .folha b { display: block; font-size: 2.1rem; line-height: 1.15; }
+        .agora button { width: 100%; min-height: 50px; margin-top: 14px; border: 0; border-radius: 12px; background: var(--primary); color: #fff; font: 700 1.0625rem 'Inter', sans-serif; cursor: pointer; touch-action: manipulation; }
+        .agora .outra { margin-top: 16px; padding-top: 14px; border-top: 1px solid #bcd4f0; }
+        .agora .outra p { font-size: 1rem; }
+        .agora .outra strong { display: block; }
+        .agora .outra p + p { margin-top: 6px; }
+        .agora .outra a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 700; white-space: nowrap; }
+        .agora.tem { background: #ecfdf5; border-color: #6ee7b7; color: #064e3b; }
+        .agora.hoje { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .agora ul { list-style: none; margin: 12px 0; padding: 0; }
+        .agora li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid #a7f3d0; font-size: 1.125rem; }
+        .agora li:last-child { border-bottom: 1px solid #a7f3d0; }
+        .agora li strong { white-space: nowrap; }
+        .ja-marcou { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; padding: 0 10px 8px; color: var(--gray-600); font-size: 1rem; }
+        .ja-marcou button { min-height: 44px; padding: 0 8px; border: 0; background: none; color: var(--primary); font: 700 1rem 'Inter', sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; touch-action: manipulation; }
+        .ja-marcou.oculto-atalho { display: none; }
+        .agora button:focus-visible, .agora a:focus-visible, .ja-marcou button:focus-visible, .links-rodape a:focus-visible { outline: 3px solid #0f172a; outline-offset: 2px; border-radius: 6px; }
+        .tem-vaga .instru-espera, #sistema-agendamento:not(.tem-vaga) .instru-vaga { display: none; }
+        /* Sem vaga o formulario nao serve para nada: a pagina fica so com a resposta. */
+        .sem-formulario:not(.consultando) .corpo-sistema { display: none; }
+        /* Consultando ou cancelando: o cartao sai da frente e aparece o Voltar. */
+        .consultando .abas { display: flex; }
+        .consultando .banner-vagas, .consultando .ja-marcou { display: none !important; }
+        #secao-consultar, #secao-cancelar { scroll-margin-top: 84px; }
 
 
         /* 3. Confetti */
@@ -489,13 +484,15 @@
         @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
         .dia-semana { font-size: 0.8rem; }
 
+        @media (max-width: 520px) {
+            /* No celular o titulo aparece grande, embaixo da logo. */
+            .cabecalho-subtitulo { margin-top: 10px; color: #fff; font-size: 1.3rem; font-weight: 800; letter-spacing: 0; text-transform: none; }
+            .cabecalho-subtitulo i, .cabecalho-subtitulo .resto { display: none; }
+        }
+
         @media (max-width: 420px) {
             .step > span { display: none; }
             .step-linha { max-width: 64px; }
-        }
-
-        @media (max-width: 400px) {
-            .aba { min-height: 44px; font-size: 0.95rem; }
         }
 
         @media (max-width: 380px) {
@@ -516,18 +513,29 @@
     </div>
 </div>
 
-<div id="sistema-agendamento">
+<div id="sistema-agendamento" role="main" class="sem-formulario sem-vaga">
     <div class="cabecalho-sistema">
         <img src="/assets/header-logo.png" alt="Câmara Municipal de Itanhandu">
-        <h1 class="cabecalho-subtitulo"><i class="fa-solid fa-id-card" aria-hidden="true"></i> Agendamento RG / CIN &mdash; Câmara de Itanhandu</h1>
+        <h1 class="cabecalho-subtitulo"><i class="fa-solid fa-id-card" aria-hidden="true"></i> Agendamento do RG <span class="resto">/ CIN &mdash; Câmara de Itanhandu</span></h1>
     </div>
 
-    <div id="banner-vagas" class="banner-vagas"></div>
+    <!-- A resposta vem antes de tudo. data-nosnippet: a situacao muda todo dia e nao
+         pode ficar parada no resultado do Google. -->
+    <div id="banner-vagas" class="banner-vagas" aria-live="polite" data-nosnippet>
+        <div class="agora esperando"><h2 class="resposta">Vendo se tem vaga…</h2></div>
+    </div>
+    <script>
+        // Se o resto da pagina nao carregar, a espera nao fica para sempre na tela.
+        setTimeout(function () {
+            var cartao = document.querySelector("#banner-vagas .esperando");
+            if (cartao) cartao.innerHTML = '<h2 class="resposta">Não deu para ver as vagas</h2><p class="abre">A internet pode estar fraca.</p><div class="outra"><p><a href="/">Tentar de novo</a></p></div>';
+        }, 20000);
+    </script>
+    <div class="ja-marcou" id="ja-marcou"><span>Já marcou?</span> <button type="button" id="ir-consultar" onclick="abrirAbaConsultar()">Ver meu horário</button> <button type="button" id="ir-cancelar" aria-label="Cancelar meu horário" onclick="abrirAbaCancelar()">Cancelar</button></div>
 
-    <!-- Consultar e Cancelar ficam nos cards de servicos abaixo. O unico controle
-         no topo e o caminho de volta para um novo agendamento. -->
+    <!-- So aparece em Consultar e Cancelar: o caminho de volta. -->
     <div class="abas">
-        <button class="aba ativa" id="aba-novo" type="button" aria-label="Novo agendamento" aria-pressed="true" title="Novo agendamento" onclick="mudarAba('novo', this)"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i><span class="aba-texto">Novo agendamento</span></button>
+        <button class="aba" id="aba-novo" type="button" onclick="voltarDaConsulta()"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="aba-texto">Voltar</span></button>
     </div>
     <div class="aviso-cancelamento" id="aviso-cancelamento">
         <span><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> Se não puder comparecer, cancele seu horário para liberar a vaga para outra pessoa.</span>
@@ -563,7 +571,10 @@
                     <div class="step-linha"></div>
                     <div class="step"><div class="step-num">3</div><span>Horário</span></div>
                 </div>
-                <div class="instru-fase instru-destaque so-preencher"><i class="fa-solid fa-keyboard" aria-hidden="true"></i> <span><strong class="instru-titulo">Dá para preencher mesmo antes de as vagas abrirem.</strong> Preencha os dados agora. No próximo passo você escolhe o dia e o horário — e confirma tudo antes de reservar. Seus dados ficam guardados enquanto esta aba estiver aberta.</span></div>
+                <div class="instru-fase instru-destaque so-preencher"><i class="fa-solid fa-keyboard" aria-hidden="true"></i>
+                    <span class="instru-espera"><strong class="instru-titulo">Dá para preencher mesmo antes de as vagas abrirem.</strong> Preencha os dados agora. No próximo passo você escolhe o dia e o horário — e confirma tudo antes de reservar. Seus dados ficam guardados enquanto esta aba estiver aberta.</span>
+                    <span class="instru-vaga"><strong class="instru-titulo">Preencha os dados de quem vai fazer o RG.</strong> No próximo passo você escolhe o dia e o horário.</span>
+                </div>
                 <div class="tarja-alerta"><i class="fa-solid fa-circle-exclamation" style="font-size:1.5rem;"></i><div><strong>ATENÇÃO:</strong> Os dados devem ser de quem irá fazer o RG.</div></div>
                 <div class="card-resumo so-confirmar foco-etapa" id="resumo-confirmacao" tabindex="-1" role="status" aria-live="polite">
                     <div class="info">
@@ -599,11 +610,9 @@
                 </fieldset>
                 <label class="form-grupo checkbox-termo so-preencher">
                     <input type="checkbox" id="aceite-lgpd" onchange="limparErroAceite('aceite-lgpd')">
-                    <span style="font-size:0.85rem; color:var(--gray-600); line-height:1.4; font-weight:500; margin:0;">
-                        Declaro que concordo com a coleta e o tratamento dos meus dados exclusivamente para o agendamento e o atendimento do RG/CIN, conforme a Política de Privacidade LGPD da Câmara de Itanhandu, e estou ciente de que o não comparecimento sem cancelamento prévio poderá impedir novo agendamento pelo prazo de 2 meses.
-                    </span>
+                    <span class="aceite-texto">Concordo com o uso dos meus dados só para o atendimento do RG (LGPD). <span>Se eu faltar sem cancelar, fico 2&nbsp;meses sem agendar.</span></span>
                 </label>
-                <button type="button" class="btn-principal verde so-preencher" id="btnContinuarDados" onclick="avancarParaDatas()">CONTINUAR PARA ESCOLHER O DIA <i class="fa-solid fa-arrow-right"></i></button>
+                <button type="button" class="btn-principal verde so-preencher" id="btnContinuarDados" onclick="avancarParaDatas()">ESCOLHER O DIA <i class="fa-solid fa-arrow-right"></i></button>
                 <button type="button" class="btn-principal verde so-confirmar" id="btnFinalizar" onclick="confirmarAgendamento()">FINALIZAR AGENDAMENTO <i class="fa-solid fa-arrow-right"></i></button>
             </div>
 
@@ -701,72 +710,15 @@
     </div>
 </div>
 
-<section class="servicos-publicos" aria-labelledby="servicos-titulo">
-    <h2 class="servicos-titulo" id="servicos-titulo">Serviços e informações</h2>
-    <div class="grade-servicos">
-        <button class="servico-card servico-documentos" type="button" onclick="abrirDocumentosNecessarios()" aria-label="Ver documentos necessários para o atendimento">
-            <span class="servico-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7.5h6l2 2h10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-11Z"/><path d="M3 7.5V5a2 2 0 0 1 2-2h4l2 2h4"/></svg></span>
-            <span><span class="servico-rotulo">Documentos necessários</span><span class="servico-dica">Veja o que precisa levar</span></span>
-        </button>
-        <button class="servico-card servico-consultar" type="button" onclick="abrirAbaConsultar()" aria-label="Consultar um agendamento existente">
-            <span class="servico-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></span>
-            <span><span class="servico-rotulo">Consultar agendamento</span><span class="servico-dica">Confira seu horário</span></span>
-        </button>
-        <button class="servico-card servico-cancelar" type="button" onclick="abrirAbaCancelar()" aria-label="Cancelar um horário agendado">
-            <span class="servico-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M9 14l6 6M15 14l-6 6"/></svg></span>
-            <span><span class="servico-rotulo">Cancelar horário</span><span class="servico-dica">Libere a vaga para outra pessoa</span></span>
-        </button>
-        <button class="servico-card servico-taxa" type="button" onclick="abrirAvisoTaxa()" aria-label="Ver aviso sobre a taxa da segunda via, somente para quem já tem a CIN">
-            <span class="servico-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h12a2 2 0 0 1 2 2v16l-3-2-3 2-3-2-3 2-3-2V5a2 2 0 0 1 2-2Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>
-            <span><span class="servico-rotulo">Taxa da 2ª via</span><span class="servico-dica">Só para quem já tem a CIN</span></span>
-        </button>
-        <a class="servico-card servico-mapa" href="https://www.google.com/maps/search/?api=1&amp;query=C%C3%A2mara%20Municipal%20de%20Itanhandu" target="_blank" rel="noopener noreferrer" aria-label="Ver como chegar à Câmara Municipal de Itanhandu; abre em nova aba">
-            <span class="servico-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
-            <span><span class="servico-rotulo">Como chegar</span><span class="servico-dica">Abrir o mapa em nova aba ↗</span></span>
-        </a>
-        <a class="servico-card servico-duvidas" href="/duvidas.html" aria-label="Abrir a página de dúvidas frequentes">
-            <span class="servico-icone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.5 2.5 0 0 1 4.85.85c0 1.65-2.55 2-2.55 3.65M12 17h.01"/></svg></span>
-            <span><span class="servico-rotulo">Dúvidas frequentes</span><span class="servico-dica">Veja respostas rápidas</span></span>
-        </a>
-    </div>
-</section>
+<a class="zap-duvidas" href="https://wa.me/5535984215361?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20RG." target="_blank" rel="noopener noreferrer" aria-label="Tirar dúvidas pelo WhatsApp da CIN, (35) 98421-5361"><svg viewBox="0 0 448 512" width="26" height="26" aria-hidden="true" focusable="false"><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg><span>Dúvidas? <strong>WhatsApp</strong></span></a>
 
-<!-- posts-guiadorg:inicio -->
-<section class="servicos-publicos posts-guiadorg" aria-labelledby="titulo-posts-guiadorg">
-    <h2 class="servicos-titulo" id="titulo-posts-guiadorg">Tire dúvidas sobre o RG no Guia do RG</h2>
-    <ul class="posts-guiadorg-lista">
-        <li><a class="post-guiadorg" href="https://guiadorg.com.br/artigos/rg-de-crianca/" target="_blank" rel="noopener">
-            <span class="post-guiadorg-categoria">Documentação</span>
-            <strong class="post-guiadorg-titulo">RG de criança: como tirar a CIN do seu filho, o que levar e validade</strong>
-            <span class="post-guiadorg-resumo">Criança pode tirar o RG em qualquer idade, inclusive bebê. Veja o que levar, quem precisa acompanhar, como é a foto, quanto custa e por quanto tempo vale a carteira.</span>
-            <span class="post-guiadorg-ler">Ler no Guia do RG <span aria-hidden="true">↗</span><span class="sr-only"> (abre em nova aba)</span></span>
-        </a></li>
-        <li><a class="post-guiadorg" href="https://guiadorg.com.br/artigos/cin-digital/" target="_blank" rel="noopener">
-            <span class="post-guiadorg-categoria">Carteira de Identidade Nacional</span>
-            <strong class="post-guiadorg-titulo">CIN digital: como baixar no gov.br e o que fazer se não aparecer</strong>
-            <span class="post-guiadorg-resumo">A versão digital da Carteira de Identidade Nacional fica no aplicativo gov.br, na carteira de documentos. Veja o passo a passo, o que é preciso ter antes e por que ela pode não aparecer.</span>
-            <span class="post-guiadorg-ler">Ler no Guia do RG <span aria-hidden="true">↗</span><span class="sr-only"> (abre em nova aba)</span></span>
-        </a></li>
-        <li><a class="post-guiadorg" href="https://guiadorg.com.br/artigos/o-que-e-rg/" target="_blank" rel="noopener">
-            <span class="post-guiadorg-categoria">Carteira de Identidade Nacional</span>
-            <strong class="post-guiadorg-titulo">O que é RG? O que a sigla quer dizer e o que mudou com a CIN</strong>
-            <span class="post-guiadorg-resumo">RG é a sigla de registro geral, o número da carteira de identidade emitida pelos estados. Veja quem emite, o que vem no documento e por que a CIN passou a usar o CPF.</span>
-            <span class="post-guiadorg-ler">Ler no Guia do RG <span aria-hidden="true">↗</span><span class="sr-only"> (abre em nova aba)</span></span>
-        </a></li>
-    </ul>
-</section>
-<!-- posts-guiadorg:fim -->
-
-<section class="servicos-publicos" aria-labelledby="titulo-servico-cin" style="margin-top:16px;">
-    <div style="padding:14px 20px;background:#fffbeb;border:1px solid #fde68a;border-radius:var(--radius);text-align:center;">
-        <h2 id="titulo-servico-cin" style="margin:0 0 8px;font-size:1.1rem;color:#003d82;">Agendamento de RG e CIN — Câmara de Itanhandu</h2>
-        <nav class="atalhos-guia-cin" aria-label="Orientações sobre a CIN" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">
-            <a href="/cin/" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;color:#003d82;font-weight:800;">Guia da CIN</a>
-            <a href="/cin/documentos/" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;color:#003d82;font-weight:800;">Documentos</a>
-            <a href="/cin/como-agendar/" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;color:#003d82;font-weight:800;">Como agendar</a>
-        </nav>
-    </div>
-</section>
+<nav class="links-rodape" aria-label="Mais informações">
+    <a href="/cin/documentos/">O que levar</a>
+    <a href="/cin/como-agendar/">Como agendar</a>
+    <a href="/duvidas.html">Dúvidas</a>
+    <a href="https://www.google.com/maps/search/?api=1&amp;query=C%C3%A2mara%20Municipal%20de%20Itanhandu" target="_blank" rel="noopener noreferrer">Como chegar</a>
+    <a href="/cin/">Guia da CIN</a>
+</nav>
 
 <footer class="rodape-publico">
     <a class="instagram-rodape" href="https://www.instagram.com/camaraitanhandu/" target="_blank" rel="noopener noreferrer" aria-label="Acompanhe a Câmara no Instagram: @camaraitanhandu; abre em nova aba">
@@ -1254,15 +1206,6 @@
             if (!atual || atual === codigoPreenchidoPeloSite) campo.value = codigo;
         });
         codigoPreenchidoPeloSite = codigo;
-    }
-
-    function avisoNovasVagasEmBreve() {
-        const texto = String(DATA_NOVAS_VAGAS || "").trim();
-        const partesBr = texto.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-        const dataISO = partesBr
-            ? `${partesBr[3]}-${partesBr[2]}-${partesBr[1]}`
-            : (/^\d{4}-\d{2}-\d{2}$/.test(texto) ? texto : "");
-        return Boolean(dataISO && hojeISO() >= dataISO);
     }
 
     // --- Aviso em pop-up configurado pela recepcao ------------------------
@@ -1788,15 +1731,6 @@
         ];
     }
 
-    function abrirAvisoTaxa() {
-        modal({
-            icone: '<i class="fa-solid fa-triangle-exclamation" style="color:var(--warning);"></i>',
-            titulo: "Taxa da 2ª via",
-            mensagem: avisoTaxaTexto(),
-            botoes: botoesAvisoTaxa()
-        });
-    }
-
     let modalOnDismiss = null;
 
     // Guarda quem tinha o foco antes do modal abrir, para devolver na saida.
@@ -1849,16 +1783,9 @@
         if (!modalEstaAberto()) focoAntesDoModal = document.activeElement;
 
         botoes.forEach(b => {
-            // Com href o botao e um link (ligar, por exemplo): o aviso continua
-            // aberto, com o telefone a vista de quem esta no computador.
-            const btn = document.createElement(b.href ? "a" : "button");
+            const btn = document.createElement("button");
             btn.className = "modal-btn " + (b.classe || "primario");
             btn.textContent = b.texto;
-            if (b.href) {
-                btn.href = b.href;
-                cont.appendChild(btn);
-                return;
-            }
             btn.type = "button";
             btn.onclick = () => {
                 modalOnDismiss = null;
@@ -2105,13 +2032,14 @@
         return `${dia === 1 ? "1º" : dia} de ${mes} de ${partes[3]}`;
     }
 
-    // Para onde vai quem esta bloqueado e precisa do RG antes (decisao do
-    // responsavel em 23/12/2026). Contato conferido no mesmo dia em
-    // https://www.itanhandu.mg.gov.br/contatos_itanhandu.html. La o agendamento
-    // abre em dias marcados, por isso o aviso manda ligar antes de ir.
+    // Para onde vai quem nao pode esperar ou esta bloqueado (decisao do responsavel
+    // em 23/12/2026). Contato conferido no mesmo dia em
+    // https://www.itanhandu.mg.gov.br/contatos_itanhandu.html. O texto manda IR ate
+    // la para se informar; o telefone fica a vista, mas nao mandamos ligar.
     const SECRETARIA_AGENDA_RG = {
-        nome: "Secretaria de Desenvolvimento Econômico de Itanhandu",
+        nome: "Secretaria de Desenvolvimento Econômico",
         endereco: "Rua Nicolau Scarpa, 332, Centro",
+        horario: "Das 8h às 17h",
         telefone: "(35) 3361-4523",
         ligar: "tel:+553533614523"
     };
@@ -2128,11 +2056,8 @@
             icone: '<i class="fa-solid fa-calendar-xmark" style="color:var(--danger);"></i>',
             titulo: liberacao ? "Agendamento bloqueado" : "Não foi possível agendar com este CPF",
             destaque: liberacao ? `Você pode agendar de novo a partir de ${liberacao}.` : "",
-            mensagem: `${motivo}\n\nPrecisa do RG antes? A ${SECRETARIA_AGENDA_RG.nome} também agenda. Ligue para saber o dia:\n${SECRETARIA_AGENDA_RG.telefone}\n${SECRETARIA_AGENDA_RG.endereco}`,
-            botoes: [
-                { texto: "Entendi", classe: "neutro" },
-                { texto: "Ligar para a Secretaria", classe: "primario", href: SECRETARIA_AGENDA_RG.ligar }
-            ]
+            mensagem: `${motivo}\n\nPrecisa do RG antes? A ${SECRETARIA_AGENDA_RG.nome} de Itanhandu também faz RG. Vá até lá para se informar:\n${SECRETARIA_AGENDA_RG.endereco}\n${SECRETARIA_AGENDA_RG.horario}\nTelefone: ${SECRETARIA_AGENDA_RG.telefone}`,
+            botoes: [{ texto: "Entendi", classe: "primario" }]
         });
     }
 
@@ -2526,26 +2451,52 @@
         return pendentes.length > 0;
     }
 
-    function atualizarVisibilidadeAtalhos() {
-        const mostrar = document.getElementById("aba-novo").classList.contains("ativa")
-            && document.getElementById("dados-pessoais").style.display !== "block"
-            && document.getElementById("sucesso-docs").style.display !== "block";
-        const avisoCancelamento = document.getElementById("aviso-cancelamento");
-        if (avisoCancelamento) avisoCancelamento.classList.toggle("oculto-atalho", !mostrar);
+    // Em que tela do agendamento a pessoa esta.
+    function telaDoAgendamento() {
+        if (document.getElementById("sucesso-docs").style.display === "block") return "sucesso";
+        const dados = document.getElementById("dados-pessoais");
+        if (dados.style.display !== "block") return "escolher";
+        return dados.classList.contains("modo-confirmar") ? "confirmar" : "dados";
     }
-    
-    function mudarAba(aba, btn) {
+
+    // Chamada a cada troca de tela.
+    function atualizarVisibilidadeAtalhos() {
+        const tela = telaDoAgendamento();
+        const consultando = document.getElementById("sistema-agendamento").classList.contains("consultando");
+        document.getElementById("aviso-cancelamento").classList.toggle("oculto-atalho", consultando || tela !== "escolher");
+        // Na confirmacao, "Cancelar" pareceria desistir do horario que esta sendo marcado.
+        document.getElementById("ja-marcou").classList.toggle("oculto-atalho", tela === "confirmar" || tela === "sucesso");
+        // O cartao muda com a tela. Durante a abertura quem escreve nele e a propria
+        // atualizacao ("Liberando vagas").
+        if (ESTADO_AGENDA_PUBLICA === "valido" && !atualizacaoAberturaEmCurso) desenharVaga();
+    }
+
+    function mudarAba(aba) {
         document.querySelectorAll('.secao').forEach(s => s.classList.remove('ativa'));
-        document.querySelectorAll('.aba').forEach(a => {
-            a.classList.remove('ativa');
-            a.setAttribute('aria-pressed', 'false');
-        });
         document.getElementById('secao-' + aba).classList.add('ativa');
-        if (btn) {
-            btn.classList.add('ativa');
-            btn.setAttribute('aria-pressed', 'true');
-        }
+        document.getElementById("sistema-agendamento").classList.toggle("consultando", aba !== "novo");
         atualizarVisibilidadeAtalhos();
+    }
+
+    // Volta para onde a pessoa estava, com o foco no botao que ela tinha tocado.
+    function voltarDaConsulta() {
+        const cancelando = document.getElementById("secao-cancelar").classList.contains("ativa");
+        limparLinkDaTela();
+        mudarAba("novo");
+        window.scrollTo(0, 0);
+        focarConteudo(telaDoAgendamento() === "sucesso" ? "titulo-sucesso" : (cancelando ? "ir-cancelar" : "ir-consultar"));
+    }
+
+    // O link do WhatsApp e do Guia abre direto na tela: /#cancelar ou /#consultar.
+    function abrirTelaDoLink() {
+        if (location.hash === "#cancelar") abrirAbaCancelar();
+        if (location.hash === "#consultar") abrirAbaConsultar();
+    }
+    window.addEventListener("hashchange", abrirTelaDoLink);
+
+    // Sem isto, recarregar a pagina abriria de novo a tela do link.
+    function limparLinkDaTela() {
+        if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     }
 
     function preencherFatorDoUltimoAgendamento() {
@@ -2566,7 +2517,7 @@
     function abrirAbaConsultar() {
         mostrarLembreteProtocoloSalvo();
         preencherCodigoSalvo();
-        mudarAba("consultar", null);
+        mudarAba("consultar");
         document.getElementById("secao-consultar").scrollIntoView({ behavior: "smooth", block: "start" });
         focarConteudo("titulo-consultar");
     }
@@ -2575,13 +2526,205 @@
         mostrarLembreteProtocoloSalvo();
         preencherCodigoSalvo();
         preencherFatorDoUltimoAgendamento();
-        mudarAba("cancelar", null);
+        mudarAba("cancelar");
         document.getElementById("secao-cancelar").scrollIntoView({ behavior: "smooth", block: "start" });
         focarConteudo("titulo-cancelar");
     }
 
-    async function atualizarBannerVagas({ iniciarAbertura = true } = {}) {
+    // ---- Tem vaga? -----------------------------------------------------------
+    // Quase toda visita chega quando nao tem vaga. O cartao do topo responde isso
+    // antes de tudo, e o formulario so aparece quando da para marcar ou no dia da
+    // abertura.
+
+    // Data sem hora, em portugues. Ao meio-dia UTC o dia nao muda com o fuso.
+    function dataFalada(dataISO, partes) {
+        return new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC", ...partes }).format(new Date(`${dataISO}T12:00:00Z`));
+    }
+
+    function diaEMes(dataISO) {
+        return dataFalada(dataISO, { day: "numeric", month: "long" }).replace(/^1 de/, "1º de");
+    }
+
+    // Domingo que fecha a semana de hoje: ate ele vale dizer "nesta semana".
+    function fimDaSemanaISO() {
+        const dia = new Date(`${hojeISO()}T12:00:00Z`);
+        dia.setUTCDate(dia.getUTCDate() + (7 - dia.getUTCDay()) % 7);
+        return dia.toISOString().slice(0, 10);
+    }
+
+    function dataNovasVagasISO() {
+        const texto = String(DATA_NOVAS_VAGAS || "").trim();
+        const br = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto);
+        return br ? `${br[3]}-${br[2]}-${br[1]}` : (/^\d{4}-\d{2}-\d{2}$/.test(texto) ? texto : "");
+    }
+
+    // tem: da para marcar agora. hoje: as vagas abrem hoje e ainda nao chegaram.
+    // cheia: os dias publicados lotaram. fechada: nenhum dia publicado.
+    // Data que ja passou nao e proxima abertura: volta vazia.
+    function situacaoDaAgenda() {
+        const abre = dataNovasVagasISO();
+        const hoje = hojeISO();
+        const proxima = abre > hoje ? abre : "";
+        if ((DISPONIBILIDADE_PUBLICA.totalVagasRestantes || 0) > 0) return { tipo: "tem", abre: proxima };
+        const publicou = DIAS_DISPONIVEIS.length > 0;
+        if (abre === hoje && (!publicou || antesDasOito(abre))) return { tipo: "hoje", abre };
+        return { tipo: publicou ? "cheia" : "fechada", abre: proxima };
+    }
+
+    function antesDasOito(dataISO) {
+        return agoraServidorMs() < Date.parse(`${dataISO}T08:00:00-03:00`);
+    }
+
+    function htmlDiasComVaga(dias, nestaSemana) {
+        const total = dias.reduce((soma, dia) => soma + dia.vagas, 0);
+        return `<ul>${dias.map(dia => {
+            const data = nestaSemana ? `dia ${diaEMes(dia.dataISO).split(" ")[0]}` : diaEMes(dia.dataISO);
+            const quanto = total === 1
+                ? `às ${dia.horarios.find(item => item.disponivel).hora.replace(":", "h").replace("h00", "h")}`
+                : `${dia.vagas} ${dia.vagas === 1 ? "vaga" : "vagas"}`;
+            return `<li><span>${dataFalada(dia.dataISO, { weekday: "long" })}, ${data}</span> <strong>${quanto}</strong></li>`;
+        }).join("")}</ul>`;
+    }
+
+    function htmlProximaAbertura(abre) {
+        if (!abre) return '<p class="abre">A data da próxima abertura ainda não foi marcada.</p>';
+        const faltam = Math.round((Date.parse(abre) - Date.parse(hojeISO())) / 86400000);
+        return `<p class="abre">Próximas vagas em ${diaEMes(abre)}:</p>
+            <div class="quando">
+                <span class="folha" aria-hidden="true"><i>${dataFalada(abre, { month: "short" }).replace(".", "")}</i><b>${Number(abre.slice(8))}</b></span>
+                <p><strong>${dataFalada(abre, { weekday: "long" })},<br>às 8h da manhã</strong> ${faltam === 1 ? "É amanhã." : `Faltam ${faltam} dias.`}</p>
+            </div>`;
+    }
+
+    function htmlDaVaga({ tipo, abre }, tela) {
+        const domingo = fimDaSemanaISO();
+        if (tipo === "tem") {
+            const dias = DIAS_DISPONIVEIS.map(dia => disponibilidadeDia(dia)).filter(dia => dia.vagas > 0);
+            const nestaSemana = dias.every(dia => dia.dataISO <= domingo);
+            const resposta = `<h2 class="resposta">Tem ${DISPONIBILIDADE_PUBLICA.totalVagasRestantes === 1 ? "1 vaga" : "vaga"}${nestaSemana ? " nesta semana" : ""}</h2>`;
+            if (tela === "escolher") return `${resposta}<p class="abre">Escolha o dia e a hora abaixo.</p>`;
+            return `${resposta}${htmlDiasComVaga(dias, nestaSemana)}<p>Preencha os dados abaixo. Depois você escolhe o dia e a hora.</p>`;
+        }
+        if (tipo === "hoje") {
+            // Os minutos entram depois, por escreverQuantoFalta.
+            return `<h2 class="resposta">As vagas abrem hoje${antesDasOito(abre) ? ", às 8h da manhã" : ""}</h2>
+                <p class="abre"><span id="quanto-falta" aria-live="off"></span>${tela === "escolher" ? "Espere" : "Deixe os dados preenchidos abaixo e espere"} nesta tela: as vagas aparecem sozinhas.</p>`;
+        }
+        const daSemana = DIAS_DISPONIVEIS.every(dia => dia <= domingo) ? " desta semana" : "";
+        const nota = tipo === "cheia" ? "Se alguém cancelar, a vaga volta a aparecer nesta tela."
+            : (abre ? "Até lá, a Câmara não faz RG." : "Quando for marcada, a data aparece nesta tela.");
+        const digitou = tela === "dados" && CAMPOS_DADOS_AGENDAMENTO.some(id => document.getElementById(id).value.trim());
+        return `<h2 class="resposta">${tipo === "cheia" ? `As vagas${daSemana} acabaram` : "Agora não tem vaga"}</h2>
+            ${htmlProximaAbertura(abre)}
+            <p>${nota}</p>
+            ${digitou ? '<p class="guardado">O que você digitou fica guardado enquanto esta página estiver aberta.</p>' : ""}
+            ${abre ? '<button type="button" onclick="lembrarAbertura()">Pôr lembrete no celular</button>' : ""}
+            <div class="outra">
+                <p><strong>Não pode esperar?</strong> A ${SECRETARIA_AGENDA_RG.nome} também faz RG. Vá até lá para se informar.</p>
+                <p>${SECRETARIA_AGENDA_RG.endereco}<br>${SECRETARIA_AGENDA_RG.horario}<br><a href="${SECRETARIA_AGENDA_RG.ligar}" aria-label="Telefone ${SECRETARIA_AGENDA_RG.telefone}">${SECRETARIA_AGENDA_RG.telefone}</a></p>
+            </div>`;
+    }
+
+    // Na duvida (rede lenta, erro) o formulario aparece: esconder e so com certeza.
+    function mostrarFormulario() {
+        document.getElementById("sistema-agendamento").classList.remove("sem-formulario", "sem-vaga");
+    }
+
+    let cartaoDesenhado = "";
+    let situacaoAnunciada = "";
+    function desenharVaga() {
         const banner = document.getElementById("banner-vagas");
+        const sistema = document.getElementById("sistema-agendamento");
+        try {
+            const tela = telaDoAgendamento();
+            const situacao = situacaoDaAgenda();
+            const { tipo, abre } = situacao;
+            const semVaga = tipo === "cheia" || tipo === "fechada";
+            // Confirmando ou ja agendado, a pergunta nao e mais se tem vaga.
+            const mostrar = tela === "dados" || tela === "escolher";
+            banner.className = "banner-vagas";
+            banner.style.display = mostrar ? "flex" : "none";
+            const html = mostrar ? `<div class="agora ${tipo}">${htmlDaVaga(situacao, tela)}</div>` : "";
+            if (html && (html !== cartaoDesenhado || !banner.querySelector(".agora"))) {
+                // Na disputa das 8h a contagem muda a cada 2 segundos. O leitor de tela
+                // so interrompe quando muda a situacao, nao o numero de vagas.
+                const anuncio = `${tipo} ${tela} ${abre}`;
+                banner.setAttribute("aria-live", anuncio === situacaoAnunciada ? "off" : "polite");
+                situacaoAnunciada = anuncio;
+                banner.innerHTML = html;
+                cartaoDesenhado = html;
+            }
+            if (tipo === "hoje") escreverQuantoFalta(Date.parse(`${abre}T08:00:00-03:00`) - agoraServidorMs());
+
+            const esconder = semVaga && tela === "dados";
+            // As vagas acabaram enquanto a pessoa preenchia: leva ate o aviso.
+            const acabouAgora = esconder && !sistema.classList.contains("sem-formulario") && !sistema.classList.contains("consultando");
+            sistema.classList.toggle("tem-vaga", tipo === "tem");
+            sistema.classList.toggle("sem-vaga", semVaga);
+            sistema.classList.toggle("sem-formulario", esconder);
+            if (acabouAgora) window.scrollTo(0, 0);
+        } catch (e) {
+            console.warn("Nao foi possivel desenhar a situacao das vagas:", e);
+            banner.style.display = "none";
+            mostrarFormulario();
+        }
+    }
+
+    // So na ultima hora, e so quando o minuto muda.
+    function escreverQuantoFalta(faltaMs) {
+        const campo = document.getElementById("quanto-falta");
+        if (!campo) return;
+        const minutos = Math.ceil(faltaMs / 60000);
+        const texto = minutos < 1 || minutos > 60 ? "" : (minutos === 1 ? "Falta 1 minuto. " : `Faltam ${minutos} minutos. `);
+        if (campo.textContent !== texto) campo.textContent = texto;
+    }
+
+    function lembrarAbertura() {
+        const { abre } = situacaoDaAgenda();
+        if (!abre) return;
+        const semana = dataFalada(abre, { weekday: "long" });
+        // Sem acento, como na agenda do atendimento: calendario antigo troca as letras.
+        baixarArquivo(`Vagas_RG_${abre}.ics`, [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//Camara Itanhandu//Agendamento CIN//PT-BR",
+            "BEGIN:VEVENT",
+            `UID:abertura-${abre}@agendamento-cin-itanhandu`,
+            `DTSTAMP:${new Date(agoraServidorMs()).toISOString().replace(/[-:]/g, "").split(".")[0]}Z`,
+            `DTSTART:${dataHoraICS(abre, "07:50")}`,
+            `DTEND:${dataHoraICS(abre, "08:20")}`,
+            "SUMMARY:Vagas do RG: abrem hoje 8h",
+            "DESCRIPTION:Entre no site antes das 8h: https://cin.itanhandu.cam.mg.gov.br",
+            "URL:https://cin.itanhandu.cam.mg.gov.br/",
+            "BEGIN:VALARM",
+            "ACTION:DISPLAY",
+            "DESCRIPTION:Vagas do RG: abrem hoje 8h",
+            "TRIGGER:PT0S",
+            "END:VALARM",
+            "END:VEVENT",
+            "END:VCALENDAR"
+        ].join("\r\n"), "text/calendar;charset=utf-8");
+        medir("lembrete_vaga");
+        modal({
+            icone: '<i class="fa-regular fa-bell" style="color:var(--primary);"></i>',
+            titulo: "Lembrete no celular",
+            destaque: `${semana.charAt(0).toUpperCase()}${semana.slice(1)}, ${diaEMes(abre)}, às 8h da manhã`,
+            mensagem: "Abra o arquivo que baixou e toque em Salvar. O celular avisa às 7h50.\n\nSe nada baixou, anote essa data.",
+            botoes: [{ texto: "Entendi", classe: "primario" }]
+        });
+    }
+
+    // Quantas visitas veem cada situacao e quantas poem o lembrete (GA4). Vai so o
+    // nome do evento, uma vez por pagina aberta: nenhum dado da pessoa.
+    const EVENTO_DA_SITUACAO = { tem: "vaga_disponivel", hoje: "vaga_abre_hoje", cheia: "vaga_acabou", fechada: "vaga_fechada" };
+    const EVENTOS_MEDIDOS = new Set();
+    function medir(evento) {
+        if (EVENTOS_MEDIDOS.has(evento) || document.visibilityState === "hidden") return;
+        EVENTOS_MEDIDOS.add(evento);
+        try { firebase.analytics().logEvent(evento); } catch (e) { /* sem Analytics, segue */ }
+    }
+
+    async function atualizarBannerVagas({ iniciarAbertura = true } = {}) {
         const etapaSelecao = document.getElementById("etapa-selecao");
         const dadosPessoais = document.getElementById("dados-pessoais");
         const sucessoDocs = document.getElementById("sucesso-docs");
@@ -2596,56 +2739,17 @@
             }
             return;
         }
-        try {
-            const res = Math.max(0, DISPONIBILIDADE_PUBLICA.totalVagasRestantes || 0);
-            banner.style.display = "flex";
-            if (res > 0) { 
-                if (window._contadorInterval) { clearInterval(window._contadorInterval); window._contadorInterval = null; }
-                banner.className = "banner-vagas com-vagas"; 
-                const dadosPessoais = document.getElementById("dados-pessoais");
-                const preenchendoDados = dadosPessoais.style.display === "block"
-                    && dadosPessoais.classList.contains("modo-preencher");
-                const orientacao = preenchendoDados
-                    ? "Preencha seus dados para continuar."
-                    : "Escolha abaixo a data do atendimento.";
-                banner.innerHTML = `
-                    <div class="status-vagas-card">
-                        <span class="status-vagas-icone"><i class="fa-solid fa-check"></i></span>
-                        <div>
-                            <span class="status-vagas-titulo">${res} ${res === 1 ? "vaga disponível" : "vagas disponíveis"}</span>
-                            <span class="status-vagas-sub">${orientacao}</span>
-                        </div>
-                    </div>
-                `; 
-                if (podeControlarCalendario) etapaSelecao.style.display = "block";
-            } else {
-                const existemDatasPublicadas = DIAS_DISPONIVEIS.length > 0;
-                const avisoProximasVagas = existemDatasPublicadas
-                    ? `Próxima abertura:
-                        <strong class="proxima-liberacao">${textoSeguro(DATA_NOVAS_VAGAS)}</strong>`
-                    : (avisoNovasVagasEmBreve()
-                        ? '<strong class="proxima-liberacao">Novas vagas em breve</strong>'
-                        : `A liberação de novos horários ocorrerá em:
-                            <strong class="proxima-liberacao">${textoSeguro(DATA_NOVAS_VAGAS)}</strong>`);
-                banner.className = "banner-vagas sem-vagas";
-                banner.innerHTML = `
-                    <div class="status-vagas-card agenda-fechada">
-                        <span class="status-vagas-icone"><i class="fa-solid ${existemDatasPublicadas ? "fa-calendar-xmark" : "fa-clock"}"></i></span>
-                        <div>
-                            <span class="status-vagas-titulo">${existemDatasPublicadas ? "Vagas preenchidas" : "Agenda fechada"}</span>
-                            <span class="status-vagas-sub">
-                                ${existemDatasPublicadas
-                                    ? "As vagas desta abertura foram preenchidas."
-                                    : "As novas vagas ainda não foram liberadas."}<br>
-                                ${avisoProximasVagas}
-                            </span>
-                            <div id="countdown-container"></div>
-                        </div>
-                    </div>
-                `;
-                if (iniciarAbertura) iniciarContadorRegressivo(DATA_NOVAS_VAGAS);
-            }
-        } catch(e) { banner.style.display = "none"; }
+        desenharVaga();
+        if ((DISPONIBILIDADE_PUBLICA.totalVagasRestantes || 0) > 0) {
+            if (window._contadorInterval) { clearInterval(window._contadorInterval); window._contadorInterval = null; }
+            if (podeControlarCalendario) etapaSelecao.style.display = "block";
+        } else if (iniciarAbertura) {
+            // Depois do cartao: se a hora ja chegou, o contador troca o cartao por
+            // "Liberando vagas".
+            iniciarContadorRegressivo(DATA_NOVAS_VAGAS);
+        }
+        // So a resposta ao vivo conta: a copia local pode ter ate 3 minutos.
+        if (iniciarAbertura) medir(EVENTO_DA_SITUACAO[situacaoDaAgenda().tipo]);
     }
 
     // ---- Fluxo em duas fases: dados antes, horario por ultimo ----
@@ -2776,7 +2880,7 @@
         }
         validarNascimentoAgendamento();
         if (destacarAceitesPendentes()) {
-            aviso("É necessário marcar as caixas de declaração para continuar.");
+            aviso("Marque a caixa “Concordo” para continuar.");
             return;
         }
 
@@ -3389,7 +3493,7 @@
         }
         validarNascimentoAgendamento();
         if (destacarAceitesPendentes()) {
-            aviso("É necessário marcar as caixas de declaração no final do formulário para continuar.");
+            aviso("Marque a caixa “Concordo”, no fim do formulário, para continuar.");
             return;
         }
 
@@ -3827,7 +3931,7 @@
                         const local = lerAgendamentoLocal();
                         if (local && ag.protocolo && local.protocolo === ag.protocolo) esquecerAgendamentoLocal();
                         if (cancelTimerInterval) clearInterval(cancelTimerInterval);
-                        modal({ icone: '<i class="fa-solid fa-circle-check" style="color:var(--success);"></i>', titulo: "Cancelado", mensagem: "Agendamento removido com sucesso.", botoes: [{ texto: "Ok", classe: "sucesso", acao: () => location.reload() }] });
+                        modal({ icone: '<i class="fa-solid fa-circle-check" style="color:var(--success);"></i>', titulo: "Cancelado", mensagem: "Agendamento removido com sucesso.", botoes: [{ texto: "Ok", classe: "sucesso", acao: () => { limparLinkDaTela(); location.reload(); } }] });
                     } catch(e) {
                         btn.disabled = false;
                         btn.innerHTML = btnHtml;
@@ -3892,14 +3996,17 @@
     function mostrarEstadoLiberandoVagas() {
         const banner = document.getElementById("banner-vagas");
         if (!banner) return;
+        // Sem nenhuma resposta do servidor nao da para dizer que as vagas estao abrindo.
+        const abrindo = ESTADO_AGENDA_PUBLICA === "valido";
+        mostrarFormulario();
         banner.style.display = "flex";
         banner.className = "banner-vagas liberando-vagas";
         banner.innerHTML = `
-            <div class="status-vagas-card agenda-fechada" role="status" aria-live="polite">
-                <span class="status-vagas-icone"><i class="fa-solid fa-rotate fa-spin"></i></span>
+            <div class="status-vagas-card agenda-fechada">
+                <span class="status-vagas-icone"><i class="fa-solid fa-rotate fa-spin" aria-hidden="true"></i></span>
                 <div>
-                    <span class="status-vagas-titulo">Liberando vagas</span>
-                    <span class="status-vagas-sub">Liberando vagas, mantenha esta página aberta</span>
+                    <span class="status-vagas-titulo">${abrindo ? "Liberando vagas" : "Vendo se tem vaga"}</span>
+                    <span class="status-vagas-sub">${abrindo ? "Liberando vagas, mantenha esta página aberta" : "A resposta está demorando. Mantenha esta página aberta."}</span>
                     ${HTML_LOADING}
                 </div>
             </div>
@@ -3909,6 +4016,7 @@
     function mostrarErroAtualizacaoAbertura() {
         const banner = document.getElementById("banner-vagas");
         if (!banner) return;
+        mostrarFormulario();
         banner.style.display = "flex";
         banner.className = "banner-vagas erro-agenda";
         banner.innerHTML = `
@@ -4027,56 +4135,20 @@
             if (!DIAS_DISPONIVEIS.length) tentarAtualizarAbertura();
             return;
         }
-        // Estrutura montada uma vez; o intervalo troca so os numeros. Recriar o
-        // innerHTML a cada segundo forcava layout do bloco inteiro sem parar,
-        // e essa tela fica aberta por horas esperando a abertura.
-        let campos = null;
-        let mostrandoDias = null;
-
-        function montarBlocos(el, comDias) {
-            const unidades = comDias ? ['dias', 'horas', 'min', 'seg'] : ['horas', 'min', 'seg'];
-            el.innerHTML = `<div class="countdown-wrap">${unidades.map(u =>
-                `<div class="countdown-bloco"><span class="countdown-num" data-unidade="${u}">00</span><span class="countdown-label">${u}</span></div>`
-            ).join('')}</div>`;
-            campos = {};
-            el.querySelectorAll('.countdown-num').forEach(span => { campos[span.dataset.unidade] = span; });
-            mostrandoDias = comDias;
-        }
-
-        function escreverUnidade(unidade, valor) {
-            const campo = campos[unidade];
-            if (!campo) return;
-            const texto = String(valor).padStart(2, '0');
-            // Horas e dias ficam parados quase o tempo todo: so escreve no DOM
-            // quando o valor realmente muda.
-            if (campo.textContent !== texto) campo.textContent = texto;
-        }
-
-        function atualizar() {
-            const el = document.getElementById('countdown-container');
-            if (!el) { clearInterval(window._contadorInterval); window._contadorInterval = null; campos = null; return; }
-            const diff = alvo - new Date();
-            if (diff <= 0) {
-                clearInterval(window._contadorInterval);
-                window._contadorInterval = null;
-                tentarAtualizarAbertura();
+        // Nao depende de nada na tela: e ele que busca as vagas as 8h, em qualquer
+        // etapa do formulario. No cartao so aparecem os minutos da ultima hora.
+        function conferir() {
+            const falta = alvo - new Date();
+            if (falta > 0) {
+                escreverQuantoFalta(falta);
                 return;
             }
-            const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000);
-            const m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
-            const comDias = d > 0;
-            // Remonta so quando o bloco de dias entra ou sai, ou quando outra
-            // parte da tela redesenhou o container por baixo.
-            if (mostrandoDias !== comDias || !campos || !campos.seg || !el.contains(campos.seg)) {
-                montarBlocos(el, comDias);
-            }
-            if (comDias) escreverUnidade('dias', d);
-            escreverUnidade('horas', h);
-            escreverUnidade('min', m);
-            escreverUnidade('seg', s);
+            clearInterval(window._contadorInterval);
+            window._contadorInterval = null;
+            tentarAtualizarAbertura();
         }
-        atualizar();
-        window._contadorInterval = setInterval(atualizar, 1000);
+        conferir();
+        window._contadorInterval = setInterval(conferir, 1000);
     }
 
     // O navegador suspende os timers de aba oculta, entao o auto-refresh do App
@@ -4142,6 +4214,9 @@
         restaurarDadosAgendamento();
         ativarPersistenciaPorCampo();
         mostrarTelaDados({ moverFoco: false });
+        abrirTelaDoLink();
+        // Rede lenta, como as 8h de uma abertura: quem espera a resposta ja preenche.
+        setTimeout(() => { if (ESTADO_AGENDA_PUBLICA === "desconhecido") mostrarFormulario(); }, 2500);
         await carregarConfig();
         renderDatas();
         atualizarBannerVagas();
@@ -4160,6 +4235,5 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<a class="zap-duvidas" href="https://wa.me/5535984215361?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20o%20RG." target="_blank" rel="noopener noreferrer" aria-label="Tirar dúvidas pelo WhatsApp da CIN, (35) 98421-5361"><svg viewBox="0 0 448 512" width="26" height="26" aria-hidden="true" focusable="false"><path fill="currentColor" d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/></svg><span>Dúvidas? <strong>WhatsApp</strong></span></a>
 </body>
 </html>

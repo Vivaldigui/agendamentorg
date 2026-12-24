@@ -95,7 +95,12 @@ const whatsappCinWebhookUrl = defineString("WHATSAPP_CIN_WEBHOOK_URL", {
   default: "https://camara-itanhandu-n8n.kip816.easypanel.host/webhook/cin-whatsapp-enviar"
 });
 const whatsappCinToken = defineSecret("WHATSAPP_CIN_N8N_TOKEN");
-const servicoWhatsappCin = criarServicoWhatsappCin({ db, FieldValue });
+// Data do aviso de novas vagas (dd/mm/aaaa), a mesma que o site mostra.
+async function lerDataNovasVagas() {
+  const agendaDoc = await AGENDA_REF().get();
+  return avisoNovasVagasAtivo(agendaDoc.exists ? agendaDoc.data() : {});
+}
+const servicoWhatsappCin = criarServicoWhatsappCin({ db, FieldValue, dataNovasVagas: lerDataNovasVagas });
 
 function configWhatsappCin() {
   return {
@@ -161,6 +166,7 @@ exports.cinRoboAgendamento = onRequest({
     agendamentoEstaAtivo,
     horarioFuturo: horarioAgendamentoFuturo,
     hojeISO: hojeSaoPauloISO,
+    dataNovasVagas: lerDataNovasVagas,
     registrar: (dados) => console.log("whatsapp-cin-robo:", JSON.stringify(dados))
   });
   await servico.atender(req, res);

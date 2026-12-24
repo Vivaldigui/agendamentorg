@@ -67,16 +67,13 @@ test("sem o nascimento certo, o aviso nao confirma falta nem data daquele CPF", 
   assert.match(aviso.mensagem, /Confira se o CPF e a data de nascimento estão certos/);
 });
 
-test("nos dois casos o aviso manda para a Secretaria, com telefone, e nao cita outro posto", () => {
+test("nos dois casos o aviso manda ir ate a Secretaria, com endereco e telefone, sem mandar ligar", () => {
   for (const nascimentoConfere of [true, false]) {
     const aviso = abrirAviso({ nascimentoConfere, dataLiberacao: "15/05/2027" });
-    assert.match(aviso.mensagem, /Secretaria de Desenvolvimento Econômico de Itanhandu também agenda/);
-    assert.match(aviso.mensagem, /\(35\) 3361-4523/);
-    assert.doesNotMatch(aviso.texto, /\bUAI\b/);
-    assert.deepEqual(aviso.botoes.map((b) => [b.texto, b.href || ""]), [
-      ["Entendi", ""],
-      ["Ligar para a Secretaria", "tel:+553533614523"]
-    ]);
+    assert.match(aviso.mensagem, /Secretaria de Desenvolvimento Econômico de Itanhandu também faz RG\. Vá até lá para se informar/);
+    assert.match(aviso.mensagem, /Rua Nicolau Scarpa, 332, Centro\nDas 8h às 17h\nTelefone: \(35\) 3361-4523/);
+    assert.doesNotMatch(aviso.texto, /\bUAI\b|\blig(ue|ar)\b/i);
+    assert.deepEqual(aviso.botoes.map((b) => [b.texto, b.href]), [["Entendi", undefined]]);
   }
 });
 
@@ -87,7 +84,7 @@ test("a data sai por extenso e recusa o que nao e data", () => {
   for (const invalida of ["", undefined, "15/13/2027", "2027-05-15"]) assert.equal(dataPorExtenso(invalida), "");
 });
 
-test("botao com href vira link e deixa o aviso aberto; o outro fecha", () => {
+test("o aviso abre com o foco no botao, fecha por ele e comeca do titulo", () => {
   const criar = (tag) => ({
     tag, filhos: [], textContent: "",
     appendChild(filho) { this.filhos.push(filho); },
@@ -108,11 +105,10 @@ test("botao com href vira link e deixa o aviso aberto; o outro fecha", () => {
     `let modalOnDismiss = null, focoAntesDoModal = null; ${extrairFuncao(site, "modal")}; return modal;`
   )(documento, () => false, () => { fechou++; });
 
-  modal({ titulo: "T", destaque: "D", mensagem: "M", botoes: [{ texto: "Entendi" }, { texto: "Ligar", href: "tel:+550" }] });
+  modal({ titulo: "T", destaque: "D", mensagem: "M", botoes: [{ texto: "Entendi" }] });
 
-  const [entendi, ligar] = elementos.get("modal-botoes").filhos;
+  const [entendi] = elementos.get("modal-botoes").filhos;
   assert.deepEqual([entendi.tag, entendi.type, entendi.focado], ["button", "button", true]);
-  assert.deepEqual([ligar.tag, ligar.href, ligar.onclick], ["a", "tel:+550", undefined]);
   entendi.onclick();
   assert.equal(fechou, 1);
   // O destaque entra dentro da mensagem, que e o que o leitor de tela anuncia.
@@ -123,20 +119,26 @@ test("botao com href vira link e deixa o aviso aberto; o outro fecha", () => {
 
 // Quem le o aviso costuma perguntar ao robo em seguida: os tres tem de mandar
 // para o mesmo lugar, com o mesmo telefone.
-test("site, Guia e robo dao o mesmo contato a quem esta bloqueado", () => {
+test("site, Guia e robo mandam ir ao mesmo lugar, com o mesmo telefone", () => {
   const ler = (...partes) => fs.readFileSync(path.join(raiz, ...partes), "utf8").replace(/\r\n/g, "\n");
   const contato = /const SECRETARIA_AGENDA_RG = \{([\s\S]*?)\};/.exec(site)[1];
   const telefone = /telefone: "([^"]+)"/.exec(contato)[1];
-  assert.ok(contato.includes("tel:+55" + telefone.replace(/\D/g, "")), "O botao liga para outro numero.");
+  const endereco = /endereco: "([^"]+)"/.exec(contato)[1];
+  assert.ok(contato.includes("tel:+55" + telefone.replace(/\D/g, "")), "O telefone da tela liga para outro numero.");
 
   const trechos = {
     guia: ler("editorial", "conteudo", "guia", "consultar-ou-cancelar.md").split("## Faltei sem cancelar\n")[1].split("\n## ")[0],
     base: ler("whatsapp", "robo", "conhecimento.md").split("**Faltou e está bloqueado**\n")[1].split("\n\n")[0],
-    respostaPronta: ler("whatsapp", "n8n", "codigo-entrada", "resposta-do-agendamento.js").split("case 'faltou':")[1].split("break;")[0]
+    respostaPronta: ler("whatsapp", "n8n", "codigo-entrada", "resposta-do-agendamento.js").split("case 'faltou':")[1].split("break;")[0],
+    menu: ler("whatsapp", "n8n", "montar-entrada.mjs").split("'O que apareceu na tela?',")[1].split("].join")[0]
   };
   for (const [onde, trecho] of Object.entries(trechos)) {
     assert.match(trecho, /Secretaria de Desenvolvimento Econômico/, onde);
     assert.ok(trecho.includes(telefone), onde + ": telefone diferente do site.");
+    assert.ok(trecho.includes(endereco), onde + ": endereco diferente do site.");
+    // Pedido do responsavel em 23/12/2026: a pessoa vai ate la para se informar.
+    assert.match(trecho, /[Vv](á|ai) até/, onde);
+    assert.doesNotMatch(trecho, /\blig(ue|ar)\b/i, onde);
   }
   assert.doesNotMatch(contato + trechos.guia + trechos.respostaPronta, /UAI/);
   // Desde 23/12/2026 a base inteira indica a Secretaria, nunca um posto de outra cidade.

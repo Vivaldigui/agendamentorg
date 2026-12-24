@@ -129,27 +129,15 @@ test("as 08:00 o aviso programado assume e anuncia a proxima semana", () => {
   assert.equal(avisoNovasVagasAtivo(doc, "2026-08-24T09:30"), "31/08/2026");
 });
 
-test("no site publico, o que a data errada quebra e o contador, nao o texto", () => {
-  const emBreve = new Function(
-    "DATA_NOVAS_VAGAS",
-    "hojeISO",
-    `${extrairFuncao(sitePublico, "avisoNovasVagasEmBreve")}; return avisoNovasVagasEmBreve;`
-  );
+test("no site publico, a data da semana anterior dispara a busca antes da hora", () => {
   const alvo = new Function(
     "desvioParaContador",
     `${extrairFuncao(sitePublico, "alvoContadorNovasVagas")}; return alvoContadorNovasVagas;`
   )(() => 0);
 
-  const hoje = () => "2026-08-24";
   const agoraNaJanela = new Date("2026-08-24T07:55:00-03:00");
 
-  // O texto do banner e o MESMO nos dois casos: na manha da propria abertura
-  // hojeISO() ja alcancou a data, entao "Novas vagas em breve" e o esperado.
-  // Nao e por ai que o defeito aparece.
-  assert.equal(emBreve("17/08/2026", hoje)(), true);
-  assert.equal(emBreve("24/08/2026", hoje)(), true);
-
-  // A diferenca esta no alvo do contador. Com a data da semana anterior o alvo
+  // Com a data da semana anterior o alvo do contador
   // nasce no passado: iniciarContadorRegressivo cai no ramo `alvo <= new Date()`,
   // nao desenha contador nenhum e ainda dispara tentarAtualizarAbertura() as
   // 07:50 -- dez minutos antes da publicacao existir.

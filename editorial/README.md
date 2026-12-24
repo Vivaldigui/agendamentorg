@@ -39,19 +39,9 @@ Não há `predeploy` no `firebase.json`. A saída gerada é versionada para que 
 
 Um slug publicado não muda. Se uma alteração for inevitável, adicione um redirecionamento 301 em `firebase.json` no mesmo commit.
 
-## Bloco futuro da home
+## Links do guia na home
 
-Atualização de 11/09/2026: os dez guias e Sobre foram aprovados pelo responsável em conversa. O bloco abaixo já foi aplicado, com H1 visível, após o atalho de documentos. Privacidade continua em rascunho. Para a publicação deste lote, siga `docs/PUBLICAR-EDITORIAL-CIN.md`; a auditoria e as evidências estão em `docs/AUDITORIA-SEO-CIN.md`.
-
-Aplicar somente quando o pilar, Documentos, Como agendar e Consultar ou cancelar estiverem aprovados. O bloco fica logo após `.atalho-documentos`:
-
-```html
-<nav class="atalhos-guia-cin" aria-label="Orientações sobre a CIN" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px 20px;border-bottom:1px solid #fde68a;background:#fffbeb;">
-  <a href="/cin/" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;color:#003d82;font-weight:800;">Guia da CIN</a>
-  <a href="/cin/documentos/" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;color:#003d82;font-weight:800;">Documentos</a>
-  <a href="/cin/como-agendar/" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;color:#003d82;font-weight:800;">Como agendar</a>
-</nav>
-```
+Ficam no fim de `public/index.html`, em `.links-rodape`. `testes/home.test.mjs` confere que os links para `/cin/`, `/cin/documentos/` e `/cin/como-agendar/` estão lá e que as páginas existem.
 
 ## Pendência da home
 
@@ -62,7 +52,7 @@ A imagem social de 1200 × 630 px foi criada e revisada: `public/assets/cin/guia
 - `[A CONFIRMAR: ...]` é permitido em rascunho e bloqueia conteúdo aprovado.
 - Fato com `status: a_confirmar` em `dados/servico.json` bloqueia conteúdo aprovado que o declare em `fatos`.
 - O HTML é determinístico e usa LF.
-- O guia aceita links externos somente para domínios oficiais permitidos, para o Guia do RG (`guiadorg.com.br`, que recebeu os artigos do antigo blog) ou para fontes declaradas no frontmatter. Link para o Guia do RG vai no meio do texto, onde o artigo aprofunda o assunto; nunca em menu, rodapé ou bloco repetido em todas as páginas. A única exceção, autorizada pela Câmara em 15/10/2026, são os três cards "Tire dúvidas sobre o RG no Guia do RG" logo abaixo da seção "Serviços e informações" da home: ficam em HTML estático entre os marcadores `posts-guiadorg` de `public/index.html` e são atualizados com `npm run posts-guiadorg`, que lê o feed `guiadorg.com.br/feed.xml`. Rode depois de publicar artigo novo no guiadorg e publique o hosting (`npm run posts-guiadorg -- --verificar` diz se a home está atrasada).
+- O guia aceita links externos somente para domínios oficiais permitidos, para o Guia do RG (`guiadorg.com.br`, que recebeu os artigos do antigo blog) ou para fontes declaradas no frontmatter. Link para o Guia do RG vai no meio do texto, onde o artigo aprofunda o assunto; nunca em menu, rodapé ou bloco repetido em todas as páginas. Os três cards de notícias que ficavam na home saíram em 23/12/2026, a pedido do responsável.
 - A FAQ precisa ter o heading exato `## Perguntas frequentes`, de três a seis perguntas em negrito e terminadas por `?`.
 
 - Frontmatter aceita somente delimitadores `---` sem linguagem e YAML seguro. Não há execução do engine JavaScript.

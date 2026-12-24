@@ -12,7 +12,7 @@
   "cancelar": {
     "rotulo": "Consultar ou cancelar",
     "texto": "Não vai poder ir? Cancele e libere a vaga para outra pessoa.",
-    "destino": "/"
+    "destino": "/#cancelar"
   },
   "conferir-documentos": {
     "rotulo": "Conferir documentos",

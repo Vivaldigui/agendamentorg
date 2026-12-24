@@ -93,8 +93,8 @@ test("o Guia ensina a ordem atual do fluxo: dados, dia e horario, confirmacao", 
     return indice;
   };
   const dados = posicao("preencha os dados");
-  const continuar = posicao("Continuar para escolher o dia");
+  const escolher = posicao("Escolher o dia");
   const confirmar = posicao("Confirmar agendamento");
-  assert.ok(dados < continuar && continuar < confirmar, "a ordem ensinada precisa ser dados, Continuar e Confirmar.");
+  assert.ok(dados < escolher && escolher < confirmar, "a ordem ensinada precisa ser dados, Escolher o dia e Confirmar.");
   assert.doesNotMatch(texto, /Escolha a data e o horário que estiverem disponíveis\. Preencha o formulário/);
 });

@@ -12,6 +12,7 @@ const {
   LIMITE_DIARIO,
   FALHAS_PARA_DISJUNTOR,
   varianteDaChave,
+  quandoAbremAsVagas,
   agoraEmSaoPaulo,
   dataPorExtenso,
   horaFalada,
@@ -122,7 +123,7 @@ test("configuracao: modo e segredos", () => {
   assert.equal(validarConfiguracao({ ...CONFIG, modo: "ativo", telefonesTeste: "" }).modo, "ativo");
 });
 
-function ambiente({ resposta = { ok: true, status: 200, corpo: { enviado: true, mensagemId: "wamid.1" } }, agora = AS_8H05 } = {}) {
+function ambiente({ resposta = { ok: true, status: 200, corpo: { enviado: true, mensagemId: "wamid.1" } }, agora = AS_8H05, dataNovasVagas } = {}) {
   const registros = new Map();
   const chamadas = [];
   const pausas = [];
@@ -176,6 +177,7 @@ function ambiente({ resposta = { ok: true, status: 200, corpo: { enviado: true, 
   const servico = criarServicoWhatsappCin({
     db,
     FieldValue,
+    dataNovasVagas,
     fetchImpl,
     logger: { warn() {}, error() {} },
     agora: () => relogio,
@@ -243,6 +245,50 @@ test("rodada: 25 confirmacoes da abertura saem aos poucos, na ordem, sem estoura
   assert.ok(textos.size >= 3, `textos variam (${textos.size} versoes)`);
   for (const c of chamadas) {
     assert.equal((c.corpo.texto.match(/https?:\/\//g) || []).length, 1, "um link so (o de cancelar)");
+  }
+});
+
+test("proximas vagas: a data do site por extenso; vazia quando nao serve", () => {
+  const as = (texto) => Date.parse(`${texto}-03:00`);
+  assert.equal(quandoAbremAsVagas("04/01/2027", as("2026-12-23T21:00:00")), "segunda, 04/01, às 8h");
+  assert.equal(quandoAbremAsVagas("02/12/2026", as("2026-11-30T10:00:00")), "quarta, 02/12, às 8h", "nem sempre e segunda");
+  assert.equal(quandoAbremAsVagas("04/01/2027", as("2027-01-04T07:59:00")), "segunda, 04/01, às 8h");
+  assert.equal(quandoAbremAsVagas("04/01/2027", as("2027-01-04T08:00:00")), "", "a abertura de hoje ja foi");
+  assert.equal(quandoAbremAsVagas("01/06/2026", as("2026-12-23T21:00:00")), "", "data padrao, no passado");
+  for (const invalida of ["", undefined, null, "em breve", "31/02/2027", "2027-01-04"]) {
+    assert.equal(quandoAbremAsVagas(invalida, as("2026-12-23T21:00:00")), "", String(invalida));
+  }
+});
+
+test("cancelamento: a mensagem leva a data certa; sem ela, manda ver no site", async () => {
+  const mensagem = async (dataNovasVagas) => {
+    const { registros, chamadas, servico } = ambiente({ dataNovasVagas });
+    await servico.enfileirar("cancelado_cidadao", "ag1", agendar(registros, "ag1", { status: "cancelado_cidadao", ativo: false }), CONFIG);
+    assert.equal((await servico.processarFila(CONFIG)).enviados, 1);
+    return chamadas[0].corpo.texto;
+  };
+  const cancelado = "Maria, seu RG de sexta, 20/11, às 9h30 foi *cancelado*.\n";
+  const semData = `${cancelado}A data das próximas vagas está no site: https://cin.itanhandu.cam.mg.gov.br`;
+  assert.equal(await mensagem(async () => "30/11/2026"), `${cancelado}Novas vagas: segunda, 30/11, às 8h. https://cin.itanhandu.cam.mg.gov.br`);
+  assert.equal(await mensagem(async () => "01/06/2026"), semData);
+  assert.equal(await mensagem(undefined), semData);
+  assert.equal(await mensagem(async () => { throw new Error("fora do ar"); }), semData, "falha na leitura nao segura o aviso");
+});
+
+test("so o cancelamento le a data das proximas vagas", async () => {
+  let leituras = 0;
+  const { registros, servico } = ambiente({ dataNovasVagas: async () => { leituras += 1; return "30/11/2026"; } });
+  await servico.enfileirar("confirmacao", "ag1", agendar(registros, "ag1", {}), CONFIG);
+  assert.equal((await servico.processarFila(CONFIG)).enviados, 1);
+  assert.equal(leituras, 0);
+});
+
+test("nenhum aviso promete vaga toda segunda, e o link de cancelar abre a tela certa", () => {
+  const site = require("node:fs").readFileSync(require("node:path").join(__dirname, "..", "public", "index.html"), "utf8");
+  assert.equal(LINK_CANCELAR, "https://cin.itanhandu.cam.mg.gov.br/#cancelar");
+  assert.match(site, /location\.hash === "#cancelar"/);
+  for (const tipo of ["confirmacao", "lembrete", "cancelado_camara", "cancelado_cidadao", "avaliacao", "rg_pronto"]) {
+    assert.doesNotMatch(montarMensagem(tipo, AG), /toda segunda/i, tipo);
   }
 });
 

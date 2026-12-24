@@ -61,47 +61,70 @@ test("botoes do modal nao dependem de caber lado a lado no celular", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Nome acessivel das abas
+// Ver meu horario, Cancelar e Voltar
 // ---------------------------------------------------------------------------
 
-test("o topo mantem somente o caminho acessivel para novo agendamento", () => {
-  // Consultar e Cancelar agora ficam apenas nos cards de servicos. O rotulo do
-  // unico controle do topo continua visivel ate nas telas estreitas.
-  assert.doesNotMatch(blocoMedia("(max-width: 400px)"), /\.aba-texto \{ display: none; \}/);
-  const abas = sitePublico.match(/<button class="aba[^"]*" id="aba-[\w-]+"[^>]*>/g) || [];
-  assert.equal(abas.length, 1);
-  assert.match(abas[0], /id="aba-novo"/);
-  assert.doesNotMatch(sitePublico, /id="aba-(?:consultar|cancelar)"/);
-  for (const aba of abas) {
-    assert.match(aba, /aria-label="[^"]+"/, `aba sem aria-label: ${aba}`);
-    assert.match(aba, /aria-pressed="(true|false)"/, `aba sem aria-pressed: ${aba}`);
-    assert.match(aba, /type="button"/);
-  }
-  // Exatamente uma comeca pressionada.
-  assert.equal(abas.filter((a) => /aria-pressed="true"/.test(a)).length, 1);
-
-  // O icone e decorativo: o nome vem do aria-label.
-  const marcacaoAbas = sitePublico.slice(sitePublico.indexOf('<div class="abas">'));
-  const icones = marcacaoAbas.slice(0, marcacaoAbas.indexOf("</div>")).match(/<i class="fa-solid[^>]*>/g) || [];
-  assert.equal(icones.length, 1);
-  for (const icone of icones) assert.match(icone, /aria-hidden="true"/);
-
-  // A simplificacao do topo nao pode remover os dois caminhos pelos cards.
-  const cardConsultar = sitePublico.match(/<button class="servico-card servico-consultar"[^>]*>/)?.[0] || "";
-  const cardCancelar = sitePublico.match(/<button class="servico-card servico-cancelar"[^>]*>/)?.[0] || "";
-  assert.match(cardConsultar, /onclick="abrirAbaConsultar\(\)"/);
-  assert.match(cardCancelar, /onclick="abrirAbaCancelar\(\)"/);
+test("Ver meu horario e Cancelar ficam logo abaixo da resposta", () => {
+  // Os quadrados do fim da pagina sairam em 23/12/2026: esta linha e o caminho
+  // para quem ja marcou. Vem depois do cartao e antes do formulario.
+  const linha = /<div class="ja-marcou" id="ja-marcou">([\s\S]*?)<\/div>/.exec(sitePublico)?.[1] || "";
+  assert.match(linha, /<button type="button" id="ir-consultar" onclick="abrirAbaConsultar\(\)">Ver meu horário<\/button>/);
+  // "Cancelar" sozinho, lido fora da frase, nao diz o que cancela.
+  assert.match(linha, /<button type="button" id="ir-cancelar" aria-label="Cancelar meu horário" onclick="abrirAbaCancelar\(\)">Cancelar<\/button>/);
+  const ordem = ['id="banner-vagas"', 'id="ja-marcou"', 'id="secao-novo"'].map((trecho) => sitePublico.indexOf(trecho));
+  assert.ok(ordem.every((posicao) => posicao > 0));
+  assert.deepEqual([...ordem].sort((a, b) => a - b), ordem);
 });
 
-test("mudarAba mantem o aria-pressed coerente", () => {
-  const mudar = extrairFuncao(sitePublico, "mudarAba");
-  assert.match(mudar, /a\.setAttribute\('aria-pressed', 'false'\)/);
-  assert.match(mudar, /btn\.setAttribute\('aria-pressed', 'true'\)/);
-  // Limpa todas antes de marcar a escolhida.
-  assert.ok(
-    mudar.indexOf("'aria-pressed', 'false'") < mudar.indexOf("'aria-pressed', 'true'"),
-    "o reset precisa vir antes de marcar a aba ativa."
-  );
+test("Voltar so aparece dentro de Consultar e Cancelar", () => {
+  const abas = sitePublico.match(/<button class="aba[^"]*" id="aba-[\w-]+"[^>]*>/g) || [];
+  assert.equal(abas.length, 1);
+  assert.match(abas[0], /id="aba-novo"[^>]*type="button"[^>]*onclick="voltarDaConsulta\(\)"/);
+  // O nome do botao e o proprio texto; a seta e decorativa.
+  const marcacao = sitePublico.slice(sitePublico.indexOf('<div class="abas">'));
+  assert.match(marcacao.slice(0, marcacao.indexOf("</div>")), /<i class="fa-solid fa-arrow-left" aria-hidden="true"><\/i><span class="aba-texto">Voltar<\/span>/);
+  assert.match(sitePublico, /\.abas \{ display: none;/);
+  assert.match(sitePublico, /\.consultando \.abas \{ display: flex; \}/);
+  // O foco volta para o botao que a pessoa tinha tocado.
+  assert.match(extrairFuncao(sitePublico, "voltarDaConsulta"), /"titulo-sucesso" : \(cancelando \? "ir-cancelar" : "ir-consultar"\)/);
+});
+
+test("mudarAba mostra uma secao por vez e avisa a pagina que saiu do agendamento", () => {
+  const criar = () => {
+    const classes = new Set();
+    return { classes, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), toggle: (c, liga) => { if (liga) classes.add(c); else classes.delete(c); } } };
+  };
+  const secoes = { "secao-novo": criar(), "secao-consultar": criar(), "secao-cancelar": criar() };
+  const sistema = criar();
+  let atualizacoes = 0;
+  const mudarAba = new Function("document", "atualizarVisibilidadeAtalhos", `${extrairFuncao(sitePublico, "mudarAba")}; return mudarAba;`)({
+    querySelectorAll: () => Object.values(secoes),
+    getElementById: (id) => secoes[id] || sistema
+  }, () => { atualizacoes++; });
+  const ativas = () => Object.keys(secoes).filter((id) => secoes[id].classes.has("ativa"));
+  mudarAba("cancelar");
+  assert.deepEqual([ativas(), sistema.classes.has("consultando")], [["secao-cancelar"], true]);
+  mudarAba("novo");
+  assert.deepEqual([ativas(), sistema.classes.has("consultando")], [["secao-novo"], false]);
+  assert.equal(atualizacoes, 2);
+});
+
+test("o link da mensagem abre direto em Cancelar e nao prende quem recarrega", () => {
+  const montar = (hash) => {
+    const local = { hash, pathname: "/", search: "" };
+    const chamadas = [];
+    const [abrir, limpar] = new Function("location", "history", "abrirAbaCancelar", "abrirAbaConsultar",
+      `${extrairFuncao(sitePublico, "abrirTelaDoLink")}; ${extrairFuncao(sitePublico, "limparLinkDaTela")}; return [abrirTelaDoLink, limparLinkDaTela];`)(
+      local, { replaceState: (a, b, url) => { chamadas.push(url); local.hash = ""; } }, () => chamadas.push("cancelar"), () => chamadas.push("consultar"));
+    abrir();
+    limpar();
+    return chamadas;
+  };
+  assert.deepEqual(montar("#cancelar"), ["cancelar", "/"]);
+  assert.deepEqual(montar("#consultar"), ["consultar", "/"]);
+  assert.deepEqual(montar(""), []);
+  // Depois de cancelar, o "Ok" recarrega: sem limpar, abriria Cancelar de novo.
+  assert.match(sitePublico, /limparLinkDaTela\(\); location\.reload\(\);/);
 });
 
 // ---------------------------------------------------------------------------
@@ -109,11 +132,13 @@ test("mudarAba mantem o aria-pressed coerente", () => {
 // ---------------------------------------------------------------------------
 
 test("controles tocaveis declaram ao menos 44px de altura", () => {
-  // A grade de servicos substituiu os dois atalhos do topo e usa um alvo ainda
-  // maior. .btn-alterar e .acao-atualizar-agenda so existem em estados que a
-  // varredura inicial nao alcancou (formulario aberto e banner de erro).
+  // .btn-alterar e .acao-atualizar-agenda so existem em estados que a varredura
+  // inicial nao alcancou (formulario aberto e banner de erro).
   const alvos = [
-    /\.servico-card \{[^}]*min-height: 96px;/,
+    /\.agora button \{[^}]*min-height: 50px;/,
+    /\.agora \.outra a \{[^}]*min-height: 44px;/,
+    /\.ja-marcou button \{[^}]*min-height: 44px;/,
+    /\.links-rodape a \{[^}]*min-height: 44px;/,
     /\.aba \{[^}]*min-height: 44px;/,
     /\.modal-btn \{[^}]*min-height: 44px;/,
     /\.btn-alterar \{[^}]*min-height: 44px;/,
@@ -122,7 +147,9 @@ test("controles tocaveis declaram ao menos 44px de altura", () => {
   for (const alvo of alvos) assert.match(sitePublico, alvo);
 
   // touch-action evita o atraso de 300ms e o zoom por duplo toque.
-  assert.match(sitePublico, /\.servico-card \{[^}]*touch-action: manipulation;/);
+  for (const seletor of ["\\.agora button", "\\.ja-marcou button", "\\.aba"]) {
+    assert.match(sitePublico, new RegExp(`${seletor} \\{[^}]*touch-action: manipulation;`));
+  }
 
   // Os controles e os destinos programaticos das transicoes mantem foco visivel.
   assert.match(sitePublico, /\.btn-principal:focus-visible,[\s\S]*?outline: 3px solid #0f172a;/);
@@ -237,53 +264,3 @@ test("Escape usa o caminho de dispensa, sem escolher acao pelo usuario", () => {
   assert.match(fechar, /esconderModalGlobal\(\);/);
 });
 
-// ---------------------------------------------------------------------------
-// Contador regressivo
-// ---------------------------------------------------------------------------
-
-test("o tique do contador nao reconstroi o bloco inteiro", () => {
-  const contador = extrairFuncao(sitePublico, "iniciarContadorRegressivo");
-  const atualizar = extrairFuncao(contador, "atualizar");
-  const montar = extrairFuncao(contador, "montarBlocos");
-
-  // innerHTML so na montagem; o tique de 1s nao pode tocar nele.
-  assert.match(montar, /el\.innerHTML =/);
-  assert.equal(atualizar.includes("innerHTML"), false, "o tique nao pode reconstruir o innerHTML.");
-  assert.match(atualizar, /escreverUnidade\('seg', s\)/);
-  // Remonta apenas quando o bloco de dias entra/sai ou o container foi trocado.
-  assert.match(atualizar, /mostrandoDias !== comDias \|\| !campos \|\| !campos\.seg \|\| !el\.contains\(campos\.seg\)/);
-});
-
-test("escreverUnidade so toca no DOM quando o valor muda", () => {
-  function campoEspiao(valorInicial) {
-    const estado = { valor: valorInicial, escritas: 0 };
-    return {
-      estado,
-      campo: {
-        get textContent() { return estado.valor; },
-        set textContent(v) { estado.escritas++; estado.valor = v; }
-      }
-    };
-  }
-
-  const seg = campoEspiao("07");
-  const horas = campoEspiao("03");
-  const campos = { seg: seg.campo, horas: horas.campo };
-  const escreverUnidade = new Function(
-    "campos",
-    `${extrairFuncao(extrairFuncao(sitePublico, "iniciarContadorRegressivo"), "escreverUnidade")}; return escreverUnidade;`
-  )(campos);
-
-  escreverUnidade("seg", 7);       // mesmo valor apos padStart
-  assert.equal(seg.estado.escritas, 0);
-  escreverUnidade("seg", 8);
-  assert.equal(seg.estado.escritas, 1);
-  assert.equal(seg.estado.valor, "08");
-
-  // Horas ficam paradas durante 3600 tiques seguidos.
-  for (let i = 0; i < 10; i++) escreverUnidade("horas", 3);
-  assert.equal(horas.estado.escritas, 0);
-
-  // Unidade ausente (bloco de dias escondido) nao quebra.
-  assert.doesNotThrow(() => escreverUnidade("dias", 2));
-});

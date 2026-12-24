@@ -69,10 +69,10 @@
       "conferido_em": "2026-09-11"
     },
     "abertura_vagas": {
-      "valor": "segundas-feiras às 8h, para terça a sexta da mesma semana",
+      "valor": "às 8h, normalmente numa segunda-feira, para terça a sexta da mesma semana; há semanas sem abertura, e a data certa da próxima fica na primeira tela do site",
       "status": "verificado",
-      "fonte": "informação operacional fornecida para revisão editorial",
-      "conferido_em": "2026-09-11"
+      "fonte": "public/index.html e agenda publicada entre setembro e dezembro de 2026",
+      "conferido_em": "2026-12-23"
     },
     "vagas_por_semana": {
       "valor": "geralmente 24 vagas por semana; a quantidade pode aumentar, diminuir ou não haver atendimento",
@@ -87,7 +87,7 @@
       "conferido_em": "2026-12-23"
     },
     "bloqueio_falta": {
-      "valor": "a falta sem cancelamento ou aviso prévio bloqueia novo agendamento por 2 meses (eram 6 até 23/12/2026); quem precisar do RG antes pode procurar a Secretaria de Desenvolvimento Econômico de Itanhandu, (35) 3361-4523; quem precisar de revisão deve procurar a Câmara pelo WhatsApp (35) 3504-0397",
+      "valor": "a falta sem cancelamento ou aviso prévio bloqueia novo agendamento por 2 meses (eram 6 até 23/12/2026); quem precisar do RG antes pode ir até a Secretaria de Desenvolvimento Econômico de Itanhandu, que também faz RG: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h, telefone (35) 3361-4523; quem precisar de revisão deve procurar a Câmara pelo WhatsApp (35) 3504-0397",
       "status": "verificado",
       "fonte": "informação operacional do responsável; contato da Secretaria em https://www.itanhandu.mg.gov.br/contatos_itanhandu.html",
       "conferido_em": "2026-12-23"

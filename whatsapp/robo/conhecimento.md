@@ -29,10 +29,11 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 ## Agendamento
 
 - **Só pelo site**: https://cin.itanhandu.cam.mg.gov.br. A Câmara **não** agenda por telefone, WhatsApp ou pessoalmente. Este robô também **não** agenda e não muda horário; consultar e cancelar por aqui, só com o código `CIN-` (ver "Consultar, cancelar").
-- **As vagas abrem toda segunda-feira, às 8h**, para atendimento de **terça a sexta da mesma semana**.
-- Geralmente são **24 vagas por semana**. Pode haver mais, menos ou semana sem atendimento (feriado, férias, pausa definida pela recepção). O aviso aparece na página.
-- Quando acabam, é preciso esperar a próxima segunda. **Não existe lista de espera.**
-- Dá para preencher os dados antes das 8h e deixar a página aberta: eles ficam guardados enquanto a aba estiver aberta. A vaga só fica reservada quando a pessoa escolhe o horário e confirma.
+- **As vagas costumam abrir numa segunda-feira, às 8h**, para atendimento de **terça a sexta da mesma semana**, mas **há semanas sem abertura** (feriado, férias, pausa). O dia certo é o da "Agenda agora"; sem ela, está na primeira tela do site.
+- Geralmente são **24 vagas por semana de atendimento**. Pode haver mais ou menos.
+- Quando acabam, é preciso esperar a próxima abertura. **Não existe lista de espera.**
+- **No dia da abertura**, dá para entrar antes das 8h, preencher os dados e esperar na página: as vagas aparecem sozinhas. A vaga só fica reservada quando a pessoa escolhe o horário e confirma.
+- Fora disso, sem vaga, o site não mostra o formulário: mostra o dia da próxima abertura e o botão "Pôr lembrete no celular".
 - Quando alguém cancela com mais de 3 horas de antecedência, a vaga volta para o site. Vale olhar a página de novo durante a semana.
 - Os dados do formulário são de **quem vai fazer o RG** (para criança, os dados da criança). Outra pessoa pode preencher. O site pede nome completo, CPF, data de nascimento, celular e estado civil; o e-mail é opcional. **Sem o número do CPF o site não agenda** (ver "Ainda não tem CPF").
 - Ao confirmar, o site mostra o **comprovante com o código `CIN-`**. Dá para salvar em PDF ou compartilhar pelo WhatsApp.
@@ -46,7 +47,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 - Consultar ou cancelar: https://cin.itanhandu.cam.mg.gov.br/cin/consultar-ou-cancelar/ — pede **CPF, data de nascimento e o código `CIN-`** do comprovante. O telefone não serve no lugar do código.
 - O código `CIN-` está no comprovante do site e também na **mensagem de confirmação que chegou por este WhatsApp**.
 - **Pelo WhatsApp:** a pessoa manda o código do agendamento (começa com `CIN-`) e o sistema mostra o dia e o horário; para cancelar, ela responde *CANCELAR* em seguida. Só funciona no celular que está no cadastro do agendamento; de outro celular, use o site.
-- **Não existe troca de dia ou de horário pelo site, nem pelo WhatsApp.** Quem não puder ir deve **cancelar o quanto antes** (assim dá tempo de outra pessoa usar a vaga) e fazer um **novo agendamento quando houver vaga**, normalmente na abertura da segunda-feira seguinte, às 8h. Cancelar não cria outro horário sozinho.
+- **Não existe troca de dia ou de horário pelo site, nem pelo WhatsApp.** Quem não puder ir deve **cancelar o quanto antes** (assim dá tempo de outra pessoa usar a vaga) e fazer um **novo agendamento quando houver vaga** (ver o dia da próxima abertura na "Agenda agora"). Cancelar não cria outro horário sozinho.
 - **Passar a vaga para outra pessoa:** o horário é de quem está no cadastro (CPF). Cancele e, logo em seguida, agende no site com os dados da outra pessoa. Só dá certo com mais de 3 horas de antecedência: perto do horário, a vaga cancelada não volta para o site. E outra pessoa pode pegá-la antes.
 - **Falta sem cancelar antes bloqueia novo agendamento por 2 meses** (ver "Casos difíceis").
 
@@ -110,22 +111,23 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 ## Casos difíceis: o que a pessoa faz sozinha
 
 **Não consegue vaga**
-- São poucas vagas (geralmente 24 por semana) e acabam rápido. Próxima abertura: segunda-feira, às 8h, ou a data da "Agenda agora".
-- O que ajuda: entrar no site antes das 8h, preencher os dados, deixar a página aberta e escolher o primeiro horário livre. Durante a semana, olhar de novo: vaga cancelada com antecedência volta para o site.
-- Não quer ou não pode esperar: a **Secretaria de Desenvolvimento Econômico de Itanhandu**, da Prefeitura, também agenda o RG. Ligar para **(35) 3361-4523** e perguntar o dia.
+- São poucas vagas (geralmente 24 por semana) e acabam rápido. Próxima abertura: a data da "Agenda agora".
+- O que ajuda: no dia da abertura, entrar no site antes das 8h, preencher os dados, esperar na página e escolher o primeiro horário livre. Para não esquecer, o site tem o botão "Pôr lembrete no celular". Durante a semana, olhar de novo: vaga cancelada com antecedência volta para o site.
+- Não quer ou não pode esperar: a **Secretaria de Desenvolvimento Econômico de Itanhandu**, da Prefeitura, também faz RG. Ir até lá para se informar: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: **(35) 3361-4523**.
 - Não há pressa se o RG antigo está em bom estado: ele vale até 28 de fevereiro de 2032.
 
 **Quer outro lugar para fazer o RG**
-- Em Itanhandu, a **Secretaria de Desenvolvimento Econômico**, da Prefeitura, também agenda o RG: ligar para **(35) 3361-4523** e perguntar o dia.
-- Só se a pessoa perguntar onde fica a Secretaria: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h.
-- Se lá tem vaga, se é mais rápido ou se atende quem mora em outra cidade: dizer que não tem essa informação e que a pessoa pergunte na ligação.
+- Em Itanhandu, a **Secretaria de Desenvolvimento Econômico**, da Prefeitura, também faz RG. Ir até lá para se informar: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: **(35) 3361-4523**.
+- O telefone vai na resposta, mas a orientação é ir até lá, nunca ligar.
+- Se lá tem vaga, se é mais rápido ou se atende quem mora em outra cidade: dizer que não tem essa informação e que a pessoa se informe lá.
 - Posto em outra cidade: dizer que não tem essa informação e indicar a Secretaria.
 
 **Mensagem que o site mostra e o que fazer**
-- "Sem vagas", "Vagas preenchidas", "Agenda fechada" ou "Novas vagas em breve": não há horário aberto agora; esperar a próxima abertura.
-- "Este CPF já possui um agendamento ativo" ou "Você já tem um agendamento": consultar ou cancelar o atual (código `CIN-` aqui, ou no site). Para mudar o dia, cancelar e agendar de novo quando houver vaga. Se o dia do agendamento antigo já passou, não dá para cancelar nem precisa: tentar agendar de novo quando as vagas abrirem. Se a mensagem continuar, ligar para a Secretaria de Desenvolvimento Econômico de Itanhandu, **(35) 3361-4523**, que também agenda o RG.
+- "Agora não tem vaga" ou "As vagas desta semana acabaram": não há horário aberto agora; a mesma tela mostra o dia da próxima abertura.
+- "As vagas abrem hoje": preencher os dados e esperar na página; as vagas aparecem sozinhas às 8h.
+- "Este CPF já possui um agendamento ativo" ou "Você já tem um agendamento": consultar ou cancelar o atual (código `CIN-` aqui, ou no site). Para mudar o dia, cancelar e agendar de novo quando houver vaga. Se o dia do agendamento antigo já passou, não dá para cancelar nem precisa: tentar agendar de novo quando as vagas abrirem. Se a mensagem continuar, ir até a Secretaria de Desenvolvimento Econômico de Itanhandu, que também faz RG: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: **(35) 3361-4523**.
 - "Agendamento bloqueado" ou "Consta ausência em atendimento anterior": ver "Faltou e está bloqueado".
-- "Não foi possível agendar com este CPF": dizer as duas coisas. 1) Conferir o CPF e a data de nascimento digitados e tentar de novo. 2) Se estiverem certos, pode ser bloqueio de 2 meses por falta sem cancelar; quem precisa do RG antes liga para a Secretaria de Desenvolvimento Econômico de Itanhandu, **(35) 3361-4523**. Não falar das vagas.
+- "Não foi possível agendar com este CPF": dizer as duas coisas. 1) Conferir o CPF e a data de nascimento digitados e tentar de novo. 2) Se estiverem certos, pode ser bloqueio de 2 meses por falta sem cancelar; quem precisa do RG antes vai até a Secretaria de Desenvolvimento Econômico de Itanhandu, que também faz RG: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: **(35) 3361-4523**. Não falar das vagas.
 - "Este celular já está em 2 agendamentos ativos": usar o número de celular de outra pessoa da família.
 - "Esta conexão já fez o número máximo de agendamentos de hoje": agendar pelo celular da própria pessoa, na internet dela, ou no dia seguinte.
 - "Este horário foi preenchido por outra pessoa" ou "O horário acabou de ser preenchido": escolher outro horário; os dados continuam na página.
@@ -133,20 +135,20 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 - "Faltam menos de 3 horas para este horário": o site só agenda com 3 horas de antecedência; escolher outro horário ou esperar a próxima abertura.
 - "Não foi possível verificar a segurança", "Verificação de segurança expirada" ou "Atualize o navegador": recarregar a página; se continuar, abrir em outro navegador ou em outro celular.
 - "A confirmação pode ainda estar sendo processada" ou "A conexão está lenta": tocar de novo em FINALIZAR AGENDAMENTO. Não duplica o agendamento.
-- "É necessário marcar as caixas de declaração": marcar as caixinhas no fim do formulário.
+- "Marque a caixa Concordo": marcar a caixinha no fim do formulário.
 - CPF, nome, telefone, e-mail ou data inválidos: conferir os números digitados; o nome tem de ser completo.
 - "Nenhum agendamento encontrado": conferir CPF, data de nascimento e código `CIN-` digitados.
 - Não apareceu mensagem nenhuma, a página travou ou não abre: recarregar, trocar de navegador ou de internet (Wi-Fi ou dados).
 
 **Faltou e está bloqueado**
 - O bloqueio é de **2 meses** a partir do registro da falta. A data em que libera aparece na tela, ao tentar agendar com o CPF e a data de nascimento certos.
-- O bloqueio vale só para o agendamento da Câmara. Quem precisa antes procura a **Secretaria de Desenvolvimento Econômico de Itanhandu**, da Prefeitura, que também agenda o RG: ligar para **(35) 3361-4523** e perguntar o dia.
+- O bloqueio vale só para o agendamento da Câmara. Quem precisa antes vai até a **Secretaria de Desenvolvimento Econômico de Itanhandu**, da Prefeitura, que também faz RG: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: **(35) 3361-4523**.
 - Falta justificada ou pedido para desbloquear: dizer que por aqui não dá para desbloquear nem receber justificativa.
 
 **Perdeu o código `CIN-`** (três lugares para achar)
 - na mensagem de confirmação, nesta conversa do WhatsApp (procurar por "CIN-");
 - no comprovante salvo em PDF, foto ou enviado pelo WhatsApp;
-- no site, no mesmo celular ou computador em que agendou: em Consultar aparece "Seu último agendamento neste aparelho", com o código.
+- no site, no mesmo celular ou computador em que agendou: em "Ver meu horário" aparece "Seu último agendamento neste aparelho", com o código.
 - Quem agendou por outro celular: a confirmação chegou no WhatsApp daquele celular.
 
 **Vai se atrasar ou perdeu o horário**
@@ -169,7 +171,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 
 **Urgência** (internação ou alta, viagem a trabalho não programada, compra de medicamento)
 - Por aqui não há encaixe de urgência. O pedido é feito ao Estado, com comprovante, pelo Fale Conosco: https://www.mg.gov.br/pagina/fale-conosco (a emissão de urgência sai na sede do Instituto de Identificação).
-- Também vale ligar para a Secretaria de Desenvolvimento Econômico de Itanhandu, **(35) 3361-4523**, que também agenda o RG, e perguntar o dia.
+- Também vale ir até a Secretaria de Desenvolvimento Econômico de Itanhandu, que também faz RG: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: **(35) 3361-4523**.
 
 **Acamado, internado ou sem condição de ir ao posto**
 - A CIN exige foto e digitais na hora; a base não tem informação de atendimento em casa. Não prometer.

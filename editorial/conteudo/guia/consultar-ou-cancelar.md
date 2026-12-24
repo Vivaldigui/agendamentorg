@@ -27,21 +27,21 @@ Use o CPF e a data de nascimento da pessoa agendada. Tenha também o código ini
 
 ## Consultar, passo a passo
 
-Na home, abra a opção de consultar ou cancelar. Preencha CPF, data de nascimento e o código do comprovante. No mesmo celular ou computador em que o agendamento foi feito, o site já preenche o código.
+Na primeira tela do site, ao lado de "Já marcou?", toque em **Ver meu horário**. Preencha CPF, data de nascimento e o código do comprovante. No mesmo celular ou computador em que o agendamento foi feito, o site já preenche o código.
 
 ## Cancelar, passo a passo
 
-Consulte primeiro o agendamento. Confira se o registro exibido é o correto e escolha cancelar. Depois da confirmação, o horário pode voltar à agenda.
+Na primeira tela do site, ao lado de "Já marcou?", toque em **Cancelar**. Preencha CPF, data de nascimento e o código do comprovante. Confira se o horário exibido é o seu e confirme o cancelamento. Depois disso, o horário pode voltar à agenda.
 
 ## Perdi o código do comprovante
 
-O código também está na confirmação que a Câmara envia pelo WhatsApp (35) 98421-5361 logo depois do agendamento. Procure por `CIN-` nessa conversa, no celular informado no cadastro. No aparelho em que o agendamento foi feito, ele aparece ainda na opção de consultar do site. Se não encontrar, peça ajuda à Câmara pelo WhatsApp (35) 3504-0397.
+O código também está na confirmação que a Câmara envia pelo WhatsApp (35) 98421-5361 logo depois do agendamento. Procure por `CIN-` nessa conversa, no celular informado no cadastro. No aparelho em que o agendamento foi feito, ele aparece ainda em **Ver meu horário**, no site. Se não encontrar, peça ajuda à Câmara pelo WhatsApp (35) 3504-0397.
 
 ## Faltei sem cancelar
 
 A falta sem cancelamento ou aviso prévio bloqueia novo agendamento por dois meses. A data em que você pode agendar de novo aparece no site quando tenta agendar com o CPF e a data de nascimento certos.
 
-Se precisar do RG antes, procure a Secretaria de Desenvolvimento Econômico de Itanhandu, que também agenda. O telefone é (35) 3361-4523. Para dúvidas sobre o bloqueio, fale com a Câmara pelo WhatsApp (35) 3504-0397.
+Se precisar do RG antes, a Secretaria de Desenvolvimento Econômico de Itanhandu também faz RG. Vá até lá para se informar. Fica na Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. O telefone é (35) 3361-4523. Para dúvidas sobre o bloqueio, fale com a Câmara pelo WhatsApp (35) 3504-0397.
 
 ## Quero trocar de dia
 

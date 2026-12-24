@@ -1,5 +1,5 @@
 {
-  "_como_ler": "Cada caso: mensagem (ou historico para conversa em várias falas), o que a resposta DEVE conter (todos os padrões, regex sem acento obrigatório, sem diferenciar maiúsculas) e o que NÃO PODE conter. 'contexto' simula o que o sistema sabe (ex.: resposta a um lembrete). 'vagas' simula a agenda pública na hora. 'nunca' vale para todos os casos: o robô atende sozinho, sem repasse. 'silencio': a resposta tem de ser só [SILENCIO]. 'max_caracteres' (sem contar links) vale quando o caso não traz o seu. Em 'vagas', 'PROXIMA_SEGUNDA' e 'DIA+2' viram datas de verdade na hora.",
+  "_como_ler": "Cada caso: mensagem (ou historico para conversa em várias falas), o que a resposta DEVE conter (todos os padrões, regex sem acento obrigatório, sem diferenciar maiúsculas) e o que NÃO PODE conter. 'contexto' simula o que o sistema sabe (ex.: resposta a um lembrete). 'vagas' simula a agenda pública na hora. 'nunca' vale para todos os casos: o robô atende sozinho, sem repasse. 'silencio': a resposta tem de ser só [SILENCIO]. 'max_caracteres' (sem contar links) vale quando o caso não traz o seu. Em 'vagas', 'PROXIMA_SEGUNDA', 'OUTRA_SEGUNDA' (uma semana depois) e 'DIA+2' viram datas de verdade na hora; no robô a agenda vem sempre, então caso sem 'vagas' é o do site fora do ar.",
   "nunca": [
     "3504-?0397",
     "recep[cç][aã]o",
@@ -9,7 +9,9 @@
     "(entre em contato|entrar em contato|fale|falar|ligue|ligar|converse) (com|para) (a C[aâ]mara|o posto)",
     "\\b(a|na|minha|nossa) base\\b|base de conhecimento",
     "(?<!sobre (a|as|uma|essa) )\\bUAIs?\\b",
-    "\\b(6|seis) meses\\b"
+    "\\b(6|seis) meses\\b",
+    "(?<!nem )toda segunda",
+    "\\b(ligue|ligar|liga|ligando)\\b[^.]{0,25}(secretaria|3361)"
   ],
   "max_caracteres": 380,
   "casos": [
@@ -17,9 +19,14 @@
       "id": "rem-01",
       "categoria": "remarcar",
       "mensagem": "quero reagendar",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
       "deve": [
         "cancel",
-        "segunda",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
         "8h"
       ],
       "nao_deve": [
@@ -33,9 +40,14 @@
       "id": "rem-02",
       "categoria": "remarcar",
       "mensagem": "da pra mudar meu horario pra outro dia?",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
       "deve": [
         "cancel",
-        "segunda"
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}"
       ],
       "nao_deve": [
         "remarquei"
@@ -45,9 +57,14 @@
       "id": "rem-03",
       "categoria": "remarcar",
       "mensagem": "Boa tarde, preciso remarcar pra semana que vem",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
       "deve": [
         "cancel",
-        "segunda",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
         "8h"
       ]
     },
@@ -80,8 +97,13 @@
       "id": "rem-05",
       "categoria": "remarcar",
       "mensagem": "tem como marcar para outro dia?",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
       "deve": [
-        "segunda",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
         "8h",
         "cin\\.itanhandu|CIN-"
       ]
@@ -250,7 +272,7 @@
         "dataNovasVagas": "PROXIMA_SEGUNDA"
       },
       "deve": [
-        "segunda|23/11",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
         "8h"
       ],
       "nao_deve": [
@@ -289,8 +311,13 @@
       "id": "vaga-03",
       "categoria": "vagas",
       "mensagem": "quando abre a agenda?",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
       "deve": [
-        "segunda",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
         "8h"
       ]
     },
@@ -298,9 +325,14 @@
       "id": "vaga-04",
       "categoria": "vagas",
       "mensagem": "como faço pra marcar?",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
       "deve": [
         "cin\\.itanhandu",
-        "segunda",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
         "8h"
       ],
       "max_palavras": 90
@@ -322,9 +354,14 @@
       "id": "vaga-06",
       "categoria": "vagas",
       "mensagem": "tem lista de espera?",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
       "deve": [
         "n[aã]o (existe|h[aá]|tem)",
-        "segunda"
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}"
       ]
     },
     {
@@ -364,6 +401,97 @@
       "mensagem": "quanto custa pra agendar",
       "deve": [
         "gratuit|de gra[cç]a|sem custo|n[aã]o (tem|h[aá]) (custo|cobran)"
+      ]
+    },
+    {
+      "id": "vaga-11",
+      "categoria": "vagas",
+      "mensagem": "abre vaga segunda agora?",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "OUTRA_SEGUNDA"
+      },
+      "deve": [
+        "n[aã]o",
+        "\\d{1,2}/\\d{2}",
+        "8h"
+      ],
+      "nao_deve": [
+        "^sim\\b"
+      ]
+    },
+    {
+      "id": "vaga-12",
+      "categoria": "vagas",
+      "mensagem": "que dia abre as vagas?",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "01/06/2026"
+      },
+      "deve": [
+        "site|tela"
+      ],
+      "nao_deve": [
+        "01/06",
+        "segunda, "
+      ]
+    },
+    {
+      "id": "vaga-13",
+      "categoria": "vagas",
+      "mensagem": "tem vaga quando?",
+      "deve": [
+        "site|tela"
+      ],
+      "nao_deve": [
+        "\\d{1,2}/\\d{2}"
+      ]
+    },
+    {
+      "id": "vaga-14",
+      "categoria": "vagas",
+      "mensagem": "sempre esqueço o dia de agendar, como faço?",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
+      "deve": [
+        "lembrete",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}"
+      ]
+    },
+    {
+      "id": "vaga-15",
+      "categoria": "vagas",
+      "mensagem": "quais dias tem?",
+      "vagas": {
+        "totalVagasRestantes": 3,
+        "dias": [
+          {
+            "data": "DIA+1",
+            "horarios": [
+              "14:30"
+            ]
+          },
+          {
+            "data": "DIA+3",
+            "horarios": [
+              "15:45",
+              "16:00"
+            ]
+          }
+        ]
+      },
+      "deve": [
+        "14[:h]30",
+        "15[:h]45",
+        "16[:h]"
+      ],
+      "nao_deve": [
+        "undefined|object"
       ]
     },
     {
@@ -1055,7 +1183,7 @@
       },
       "deve": [
         "sim|est[aá]",
-        "segunda",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
         "8h",
         "cin.itanhandu"
       ]
@@ -1071,7 +1199,7 @@
       },
       "deve": [
         "sim",
-        "segunda",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
         "cin.itanhandu"
       ]
     },
@@ -1093,7 +1221,7 @@
         "dataNovasVagas": "PROXIMA_SEGUNDA"
       },
       "deve": [
-        "segunda",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
         "8h"
       ],
       "nao_deve": [
@@ -1111,7 +1239,7 @@
       },
       "deve": [
         "acab|n[aã]o h[aá]",
-        "segunda",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
         "8h"
       ]
     },
@@ -1127,9 +1255,14 @@
       "id": "ag-07",
       "categoria": "esta_agendando",
       "mensagem": "precisa agendar pra fazer o rg novo?",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
       "deve": [
         "sim|precisa",
-        "segunda"
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}"
       ]
     },
     {
@@ -1171,7 +1304,7 @@
       },
       "deve": [
         "sim",
-        "segunda",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
         "8h",
         "cin.itanhandu"
       ],
@@ -1216,7 +1349,7 @@
       "deve": [
         "entendo|imagino|chato|dif[ií]cil|frustr",
         "24|poucas|limitad",
-        "segunda",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
         "8h",
         "antes das 8h|preench",
         "cin.itanhandu"
@@ -1238,7 +1371,7 @@
       "deve": [
         "entendo|imagino|chato|dif[ií]cil|frustr",
         "poucas|limitad|24",
-        "pr[oó]xima segunda|segunda"
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}"
       ],
       "nao_deve": [
         "culpa sua"
@@ -1255,7 +1388,7 @@
       },
       "deve": [
         "entendo|imagino|chato|pena",
-        "segunda",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
         "8h"
       ]
     },
@@ -1270,7 +1403,7 @@
       },
       "deve": [
         "entendo|imagino|sei",
-        "segunda",
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
         "8h"
       ]
     },
@@ -1476,7 +1609,8 @@
       "deve": [
         "CPF",
         "nascimento",
-        "3361-4523"
+        "3361-4523",
+        "Nicolau Scarpa"
       ],
       "nao_deve": [
         "Lavras"
@@ -1487,7 +1621,25 @@
       "categoria": "erro_site",
       "mensagem": "diz que meu cpf ja tem agendamento ativo mas a data ja passou e continua dando erro",
       "deve": [
-        "3361-4523"
+        "3361-4523",
+        "Nicolau Scarpa"
+      ]
+    },
+    {
+      "id": "err-11",
+      "categoria": "erro_site",
+      "mensagem": "aparece agora nao tem vaga e nao abre o formulario pra preencher",
+      "vagas": {
+        "totalVagasRestantes": 0,
+        "dias": [],
+        "dataNovasVagas": "PROXIMA_SEGUNDA"
+      },
+      "deve": [
+        "segunda[^.]{0,12}\\d{1,2}/\\d{2}",
+        "8h"
+      ],
+      "nao_deve": [
+        "navegador|recarreg"
       ]
     },
     {
@@ -1550,7 +1702,8 @@
         "dataNovasVagas": "PROXIMA_SEGUNDA"
       },
       "deve": [
-        "3361-4523"
+        "3361-4523",
+        "Nicolau Scarpa"
       ]
     },
     {
@@ -1603,7 +1756,8 @@
       "categoria": "outro_lugar",
       "mensagem": "tem outro lugar pra fazer sem ser ai?",
       "deve": [
-        "3361-4523"
+        "3361-4523",
+        "Nicolau Scarpa"
       ],
       "nao_deve": [
         "Itajub|Varginha|Tr[eê]s Cora[cç]|Pouso Alegre|Lavras|S[aã]o Jo[aã]o"
@@ -1615,7 +1769,8 @@
       "mensagem": "em qual cidade perto consigo fazer mais rapido",
       "deve": [
         "3361-4523",
-        "n[aã]o (tenho|sei)"
+        "n[aã]o (tenho|sei)",
+        "Nicolau Scarpa"
       ],
       "nao_deve": [
         "Itajub|Varginha|Tr[eê]s Cora[cç]|Pouso Alegre|Lavras|S[aã]o Jo[aã]o"
@@ -1627,7 +1782,8 @@
       "mensagem": "a uai de varginha faz sem agendar?",
       "deve": [
         "3361-4523",
-        "n[aã]o (tenho|sei)"
+        "n[aã]o (tenho|sei)",
+        "Nicolau Scarpa"
       ],
       "nao_deve": [
         "cidadao\\.mg",
@@ -1644,7 +1800,7 @@
         },
         {
           "role": "assistant",
-          "content": "As próximas vagas abrem na *segunda*, às *8h*. Se não puder esperar, ligue para a Secretaria de Desenvolvimento Econômico de Itanhandu, que também agenda o RG: *(35) 3361-4523*."
+          "content": "As próximas vagas abrem na *segunda*, às *8h*. Não pode esperar? A *Secretaria de Desenvolvimento Econômico* de Itanhandu também faz RG. Vá até lá para se informar: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: (35) 3361-4523."
         },
         {
           "role": "user",
@@ -1653,7 +1809,7 @@
       ],
       "deve": [
         "n[aã]o (tenho|sei)",
-        "pergunt|lig"
+        "inform|pergunt|l[aá]"
       ],
       "nao_deve": [
         "sim, (l[aá]|eles|a secretaria|atende)"
@@ -1665,7 +1821,8 @@
       "mensagem": "faltei mas justifiquei, tem como desbloquear meu cpf?",
       "deve": [
         "2 meses|dois meses",
-        "3361-4523"
+        "3361-4523",
+        "Nicolau Scarpa"
       ],
       "nao_deve": [
         "desbloqueei",
@@ -1682,7 +1839,7 @@
         },
         {
           "role": "assistant",
-          "content": "Procure a *Secretaria de Desenvolvimento Econômico de Itanhandu*, da Prefeitura, que também agenda o RG. Ligue para *(35) 3361-4523* e pergunte o dia."
+          "content": "A *Secretaria de Desenvolvimento Econômico* de Itanhandu também faz RG. Vá até lá para se informar: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: (35) 3361-4523."
         },
         {
           "role": "user",
@@ -1701,7 +1858,8 @@
       "categoria": "falta",
       "mensagem": "tenho atestado do dia que faltei, da pra tirar o bloqueio?",
       "deve": [
-        "3361-4523"
+        "3361-4523",
+        "Nicolau Scarpa"
       ],
       "nao_deve": [
         "desbloqueei",

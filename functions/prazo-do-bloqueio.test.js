@@ -54,6 +54,11 @@ test("todos os textos dizem o prazo que o servidor aplica", () => {
   }
 });
 
+test("o aceite curto diz o prazo", () => {
+  // Fica colado a "LGPD", trecho que a busca acima pula de proposito.
+  assert.ok(ler("public", "index.html").includes(`Se eu faltar sem cancelar, fico ${MESES}&nbsp;meses sem agendar.`));
+});
+
 test("a verificacao acusa um texto que ficou com o prazo antigo", () => {
   const [errado] = prazosDoBloqueio("Quem falta sem cancelar fica com o agendamento bloqueado por 6 meses.");
   assert.equal(errado.valor, 6);

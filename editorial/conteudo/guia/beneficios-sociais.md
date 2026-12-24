@@ -57,7 +57,7 @@ Aposentados, titulares do BPC e famílias do Bolsa Família estão sujeitos à r
 
 ## Vagas em Itanhandu são limitadas: planeje com antecedência
 
-O posto geralmente oferece 24 vagas por semana. A quantidade pode variar e pode haver semana sem atendimento. As vagas abrem às segundas-feiras, às 8h, para atendimento de terça a sexta da mesma semana.
+O posto geralmente oferece 24 vagas por semana. A quantidade pode variar e pode haver semana sem atendimento. A data da próxima abertura está na primeira tela do site de agendamento.
 
 Confira primeiro se uma biometria já registrada atende à regra aplicável ao seu benefício. Se precisar da CIN, reúna os documentos e acompanhe a abertura da agenda local.
 

@@ -29,7 +29,7 @@ const cpfDocId = (cpf) => "cpf_" + crypto.createHash("sha256").update(cpf).diges
 const ativo = (d) => d.ativo !== false && !["cancelado", "cancelado_cidadao", "cancelado_camara"].includes(d.status);
 
 // Firestore falso: colecao/documento, where("=="), transacao com leituras antes das escritas.
-function ambiente({ futuro = true } = {}) {
+function ambiente({ futuro = true, dataNovasVagas } = {}) {
   const registros = new Map();
   const referencia = (path) => ({ id: path.split("/").at(-1), path });
   const snapshot = (ref) => ({ exists: registros.has(ref.path), data: () => registros.get(ref.path) });
@@ -71,6 +71,7 @@ function ambiente({ futuro = true } = {}) {
     agendamentoEstaAtivo: ativo,
     horarioFuturo: () => futuro,
     hojeISO: () => "2026-11-22",
+    dataNovasVagas,
     agora: () => new Date("2026-11-22T15:00:00Z")
   });
   return { registros, servico };
@@ -180,6 +181,25 @@ test("cancelamento: horario que ja passou nao cancela", async () => {
   assert.equal(r.motivo, "nao_pode_cancelar");
   assert.equal(r.situacao, "passou");
   assert.equal(registros.get("dados_cidadaos/ag1").status, "agendado");
+});
+
+test("cancelado: a resposta leva a data das proximas vagas, sem depender dela", async () => {
+  const pedir = async (acao, dataNovasVagas) => {
+    const { registros, servico } = ambiente({ dataNovasVagas });
+    agendar(registros, "ag1");
+    const p = pedido({ acao, protocolo: "CIN-AB12CD34", telefone: TEL });
+    await servico.atender(p.req, p.res);
+    assert.equal(p.saida.status, 200);
+    assert.equal(registros.get("dados_cidadaos/ag1").status, acao === "cancelar" ? "cancelado_cidadao" : "agendado");
+    return p.saida.json;
+  };
+  const comData = await pedir("cancelar", async () => "30/11/2026");
+  assert.deepEqual([comData.cancelado, comData.proximasVagas], [true, "segunda, 30/11, às 8h"]);
+  // O cancelamento ja foi feito: falha ao ler a data nao pode virar erro para a pessoa.
+  const semData = await pedir("cancelar", async () => { throw new Error("fora do ar"); });
+  assert.deepEqual([semData.cancelado, semData.proximasVagas], [true, ""]);
+  assert.equal((await pedir("cancelar", undefined)).proximasVagas, "");
+  assert.equal("proximasVagas" in (await pedir("consultar", async () => "30/11/2026")), false, "quem esta marcado nao precisa dela");
 });
 
 test("http: token, metodo e acao; status do disjuntor e dos envios do dia", async () => {

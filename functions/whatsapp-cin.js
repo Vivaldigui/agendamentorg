@@ -30,7 +30,8 @@ const COLECAO_AVALIACAO_DESTINATARIOS = "whatsapp_avaliacao_destinatarios";
 const LINK_AVALIACAO_PADRAO = "https://g.page/r/CfugOJBgujYPEBM/review";
 const SITE = "https://cin.itanhandu.cam.mg.gov.br";
 const LINK_DOCUMENTOS = `${SITE}/cin/dia-do-atendimento/`;
-const LINK_CANCELAR = `${SITE}/cin/consultar-ou-cancelar/`;
+// Abre o site ja na tela de cancelar (abrirTelaDoLink, em public/index.html).
+const LINK_CANCELAR = `${SITE}/#cancelar`;
 const ENDERECO = "Rua Eng. Paulo Franco da Rosa, 298, Centro";
 const TELEFONE_CAMARA = "(35) 3504-0397";
 const RODAPE = "Para parar os avisos, *SAIR*.";
@@ -121,6 +122,19 @@ function horaFalada(hora) {
   return m[2] === "00" ? `${h}h` : `${h}h${m[2]}`;
 }
 
+// Data do aviso de novas vagas do site ("04/01/2027") como entra na mensagem:
+// "segunda, 04/01, às 8h". Vazia sem data, com data que ja passou ou depois da
+// abertura de hoje: a mensagem entao manda ver a data no site.
+const HORA_ABERTURA_VAGAS = 8;
+function quandoAbremAsVagas(dataBR, ms = Date.now()) {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(dataBR || "").trim());
+  const dataISO = m ? `${m[3]}-${m[2]}-${m[1]}` : "";
+  const hoje = agoraEmSaoPaulo(ms);
+  if (!dataISOValida(dataISO) || dataISO < hoje.dataISO) return "";
+  if (dataISO === hoje.dataISO && hoje.hora >= HORA_ABERTURA_VAGAS) return "";
+  return `${dataPorExtenso(dataISO).replace("-feira", "")}, às ${HORA_ABERTURA_VAGAS}h`;
+}
+
 function primeiroNome(nome) {
   const primeiro = String(nome || "").trim().split(/\s+/)[0] || "";
   if (!primeiro) return "";
@@ -205,7 +219,7 @@ function montarMensagem(tipo, dados, extras = {}) {
     case "cancelado_cidadao":
       return linhas(
         `${comNome(`Seu RG de ${quando} foi *cancelado*.`)}`,
-        `Novas vagas toda segunda, às 8h: ${SITE}`
+        extras.proximasVagas ? `Novas vagas: ${extras.proximasVagas}. ${SITE}` : `A data das próximas vagas está no site: ${SITE}`
       );
     case "rg_pronto":
       return linhas(
@@ -307,6 +321,7 @@ function configuracaoDaFila(config) {
 function criarServicoWhatsappCin({
   db,
   FieldValue,
+  dataNovasVagas = async () => "",
   fetchImpl = fetch,
   logger = console,
   agora = Date.now,
@@ -436,6 +451,16 @@ function criarServicoWhatsappCin({
     });
   }
 
+  // So o aviso de cancelamento usa a data. Sem ela a mensagem sai do mesmo jeito.
+  async function lerProximasVagas() {
+    try {
+      return quandoAbremAsVagas(await dataNovasVagas(), agora());
+    } catch (err) {
+      logger.warn("whatsapp-cin: mensagem sem a data das proximas vagas", { erro: String(err && err.message || err).slice(0, 200) });
+      return "";
+    }
+  }
+
   // Uma rodada da rotina: lembretes do dia (6 h antes) e envio da fila, aos poucos.
   async function processarFila(configBruta) {
     const inicio = agora();
@@ -495,7 +520,11 @@ function criarServicoWhatsappCin({
           chave: fila[i].ref.id,
           tipo: vez.envio.tipo,
           telefone,
-          texto: montarMensagem(vez.envio.tipo, vez.dados, { googleUrl: config.googleUrl, variante: varianteDaChave(fila[i].ref.id) })
+          texto: montarMensagem(vez.envio.tipo, vez.dados, {
+            googleUrl: config.googleUrl,
+            variante: varianteDaChave(fila[i].ref.id),
+            proximasVagas: vez.envio.tipo === "cancelado_cidadao" ? await lerProximasVagas() : ""
+          })
         })
         : { status: "sem_celular" };
       enviouAlgum = true;
@@ -565,6 +594,7 @@ module.exports = {
   LIMITE_DIARIO,
   FALHAS_PARA_DISJUNTOR,
   varianteDaChave,
+  quandoAbremAsVagas,
   COLECAO_ENVIOS,
   COLECAO_AVALIACAO_DESTINATARIOS,
   CONVITE_WHATSAPP_ALCANCOU,

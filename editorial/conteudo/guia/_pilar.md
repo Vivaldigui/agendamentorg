@@ -66,7 +66,7 @@ A Polícia Civil de Minas Gerais emite o documento e o Governo de Minas informa 
 :::
 
 :::local
-A Câmara Municipal sedia e opera o posto em Itanhandu. O agendamento é feito somente pelo site. As vagas abrem às segundas-feiras, às 8h, e o atendimento ocorre de terça a sexta, das 14h às 17h.
+A Câmara Municipal sedia e opera o posto em Itanhandu. O agendamento é feito somente pelo site, que mostra a data da próxima abertura de vagas. O atendimento ocorre de terça a sexta, das 14h às 17h.
 :::
 
 ## Todas as orientações do guia

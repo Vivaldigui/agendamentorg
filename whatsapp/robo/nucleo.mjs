@@ -67,14 +67,29 @@ export function contextoDaConversa(primeiraMensagem) {
     : "A conversa já começou: NÃO se apresente de novo e não cumprimente outra vez; responda direto.";
 }
 
-export function blocoAgenda(vagas) {
+// "2027-01-05" -> "terça, 05/01": o modelo não precisa calcular o dia da semana.
+const SEMANA = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+function diaFalado(iso) {
+  const semana = SEMANA[new Date(`${iso}T12:00:00Z`).getUTCDay()];
+  return semana ? `${semana}, ${iso.slice(8)}/${iso.slice(5, 7)}` : "";
+}
+
+// "vagas" é a resposta de /api/agenda-publica: dias com dataISO e horários
+// { hora, disponivel }, e a próxima abertura em dd/mm/aaaa.
+export function blocoAgenda(vagas, agora = Date.now()) {
   if (!vagas) return "";
   const dias = (vagas.dias || [])
-    .map((d) => `${d.data}: ${(d.horarios || []).join(", ")}`)
+    .map((d) => [diaFalado(d.dataISO), (d.horarios || []).filter((h) => h.disponivel).map((h) => h.hora)])
+    .filter(([dia, horas]) => dia && horas.length)
+    .map(([dia, horas]) => `${dia}: ${horas.join(", ")}`)
     .join("; ");
+  // Data que já passou (ou a de hoje, depois das 8h) não é próxima abertura.
+  const abre = String(vagas.dataNovasVagas || "").split("/").reverse().join("-");
+  const [hoje, hora] = new Date(agora).toLocaleString("sv-SE", { timeZone: "America/Sao_Paulo" }).split(" ");
+  const vale = /^\d{4}-\d{2}-\d{2}$/.test(abre) && (abre > hoje || (abre === hoje && hora < "08:00"));
   return `Agenda agora (consultada no site neste momento): ${Number(vagas.totalVagasRestantes) || 0} vaga(s) restante(s).`
     + (dias ? ` Dias com vaga: ${dias}.` : " Nenhum dia com vaga.")
-    + (vagas.dataNovasVagas ? ` Próxima abertura de vagas: ${vagas.dataNovasVagas}, às 8h.` : "");
+    + (vale ? ` Próxima abertura de vagas: ${diaFalado(abre)}, às 8h.` : " Próxima abertura de vagas: sem data marcada; quando for marcada, aparece no site.");
 }
 
 // Pedido completo à API /v1/messages. "agora" é o instante (ms) da mensagem.
@@ -82,7 +97,7 @@ export function montarPedido({ prompt, conhecimento, mensagens, contexto, vagas,
   const escolhido = modelo || escolherModelo(mensagens);
   const hoje = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "full", timeStyle: "short" })
     .format(new Date(agora || Date.now()));
-  const extras = [`Agora é ${hoje}.`, contexto || "", blocoAgenda(vagas)].filter(Boolean).join("\n");
+  const extras = [`Agora é ${hoje}.`, contexto || "", blocoAgenda(vagas, agora)].filter(Boolean).join("\n");
   const corpo = {
     model: escolhido,
     max_tokens: 1500,

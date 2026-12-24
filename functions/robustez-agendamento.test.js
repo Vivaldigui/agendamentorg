@@ -312,9 +312,11 @@ test("banner so chama agenda fechada quando o estado e valido", () => {
   assert.match(banner, /ESTADO_AGENDA_PUBLICA\s*!==\s*["']valido["']/);
   assert.match(banner, /mostrarErroAtualizacaoAbertura/);
   assert.ok(
-    banner.indexOf("ESTADO_AGENDA_PUBLICA") < banner.indexOf("Agenda fechada"),
-    "o estado tecnico deve ser tratado antes do ramo de agenda fechada"
+    banner.indexOf("ESTADO_AGENDA_PUBLICA") < banner.indexOf("desenharVaga()"),
+    "o estado tecnico deve ser tratado antes de dizer que nao tem vaga"
   );
+  // A troca de tela tambem redesenha o cartao: so com a agenda conhecida.
+  assert.match(extrairFuncao(sitePublico, "atualizarVisibilidadeAtalhos"), /if \(ESTADO_AGENDA_PUBLICA === "valido" && !atualizacaoAberturaEmCurso\) desenharVaga\(\);/);
   assert.doesNotMatch(banner, /etapaSelecao\.style\.display\s*=\s*["']none["']/);
   assert.match(renderDatas, /Não há datas com vagas no momento/);
 });

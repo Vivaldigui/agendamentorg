@@ -20,7 +20,7 @@
 // avisos nao manda a mensagem de cancelamento, que o Cidinho ja deu na conversa.
 
 const crypto = require("node:crypto");
-const { telefoneWhatsApp, dataPorExtenso, horaFalada, primeiroNome } = require("./whatsapp-cin");
+const { telefoneWhatsApp, dataPorExtenso, horaFalada, primeiroNome, quandoAbremAsVagas } = require("./whatsapp-cin");
 
 const ACOES = new Set(["consultar", "cancelar", "status"]);
 
@@ -66,6 +66,7 @@ function criarServicoRoboAgendamento({
   agendamentoEstaAtivo,
   horarioFuturo,
   hojeISO = () => new Date().toISOString().slice(0, 10),
+  dataNovasVagas = async () => "",
   agora = () => new Date(),
   registrar = () => {}
 }) {
@@ -189,6 +190,11 @@ function criarServicoRoboAgendamento({
       const r = acao === "cancelar"
         ? await cancelar({ protocolo, telefone })
         : await consultar({ protocolo, telefone });
+      // "Novas vagas: segunda, 04/01, às 8h". O cancelamento ja esta feito: sem a data,
+      // o Cidinho manda ver no site.
+      if (r.situacao === "cancelado") {
+        r.proximasVagas = await dataNovasVagas().then((data) => quandoAbremAsVagas(data, agora().getTime())).catch(() => "");
+      }
       registrar({ acao, ok: r.ok, motivo: r.motivo || "", situacao: r.situacao || "" });
       res.status(200).json(r);
     } catch (err) {
