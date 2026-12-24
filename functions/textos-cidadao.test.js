@@ -51,6 +51,19 @@ test("o vermelho dos botoes e dos avisos tem contraste AA", () => {
   }
 });
 
+test("todo botao de letra branca tem contraste AA", () => {
+  // O verde #10b981 dava 2,54:1 em "Enviar no WhatsApp", "Abrir conversa" e "Ok".
+  const estilos = /<style[^>]*>([\s\S]*?)<\/style>/.exec(sitePublico)[1];
+  const cor = (valor) => valor.startsWith("#") ? valor : new RegExp(`${valor.slice(4, -1)}: (#[0-9a-fA-F]{6});`).exec(estilos)[1];
+  const botoes = [...estilos.matchAll(/^\s*([^{}@\n]*\bbtn[^{}\n]*)\{([^{}]*)\}/gm)]
+    .filter(([, , regras]) => /(?:^|[\s;])color: (?:white|#fff(?:fff)?);/.test(regras))
+    .map(([, seletor, regras]) => [seletor.trim(), /background: (#[0-9a-fA-F]{6}|var\(--[\w-]+\));/.exec(regras)?.[1]])
+    .filter(([, fundo]) => fundo);
+  assert.ok(botoes.length >= 9, `So ${botoes.length} botoes encontrados: a leitura dos estilos falhou.`);
+  const fracos = botoes.map(([seletor, fundo]) => [seletor, contraste(cor(fundo), "#ffffff")]).filter(([, valor]) => valor < 4.5);
+  assert.deepEqual(fracos.map(([seletor, valor]) => `${seletor} ${valor.toFixed(2)}:1`), []);
+});
+
 test("quem perdeu o codigo encontra o WhatsApp da Camara nos dois formularios", () => {
   for (const id of ["cons-fator", "cancelar-fator"]) {
     const grupo = new RegExp(
