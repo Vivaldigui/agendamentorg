@@ -1,0 +1,1148 @@
+{
+  "id": "CinWhatsConversa",
+  "name": "CIN — conversas do WhatsApp no painel da recepção",
+  "active": false,
+  "nodes": [
+    {
+      "id": "c5000000-0000-4000-8000-000000000001",
+      "name": "Receber pedido",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cin-whatsapp-conversas",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "c5a0f6e2-5b7d-4c11-9a3e-7d2b8e4f1a05"
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000002",
+      "name": "Hash do token",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 1,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "action": "hash",
+        "type": "SHA256",
+        "value": "={{ String($json.headers['x-cin-token'] || '') }}",
+        "dataPropertyName": "tokenHash",
+        "encoding": "hex"
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000003",
+      "name": "Ler pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const HASH_TOKEN = \"ae1a8ec113ed84512e665216213c241ca6f65632bfd9937e92f19ee5c2159e12\";\n// Why Code: confere o token e os campos do pedido num passo so, e devolve o motivo\n// da recusa. So a function conversasWhatsappAdmin chama este fluxo.\n// Constantes (montar-conversas.mjs): HASH_TOKEN\nconst entrada = $input.first().json || {};\nconst corpo = entrada.body || {};\nconst autorizado = entrada.tokenHash === HASH_TOKEN;\nconst acao = String(corpo.acao || '');\nconst chatId = String(corpo.chatId || '');\n// So conversa com pessoa: grupo, status e canal ficam de fora.\nconst chatValido = /^\\d{8,20}@(c\\.us|lid)$/.test(chatId);\nconst texto = typeof corpo.texto === 'string' ? corpo.texto.replace(/\\r\\n?/g, '\\n').trim() : '';\nconst inteiro = (valor, minimo, maximo, padrao) => {\n  const n = Math.trunc(Number(valor));\n  return Number.isFinite(n) ? Math.min(maximo, Math.max(minimo, n)) : padrao;\n};\nlet motivo = '';\nif (!autorizado) motivo = 'nao_autorizado';\nelse if (!['conversas', 'mensagens', 'enviar', 'retomar'].includes(acao)) motivo = 'acao_invalida';\nelse if (acao !== 'conversas' && !chatValido) motivo = 'conversa_invalida';\nelse if (acao === 'enviar' && (!texto || texto.length > 1500)) motivo = 'texto_invalido';\nconst lista = acao === 'conversas';\nreturn [{ json: {\n  valido: !motivo,\n  motivo,\n  codigo: motivo === 'nao_autorizado' ? 401 : 400,\n  acao,\n  grupo: lista ? 'lista' : 'conversa',\n  chatId: lista ? '' : chatId,\n  ehLid: !lista && chatId.endsWith('@lid'),\n  texto: acao === 'enviar' ? texto : '',\n  limite: inteiro(corpo.limite, 1, lista ? 50 : 100, lista ? 30 : 50),\n  pulo: inteiro(corpo.pulo, 0, 5000, 0),\n} }];\n"
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000005",
+      "name": "Pedido válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c5000000-0000-4000-8000-000000000004",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "notes": "Confere o hash do cabeçalho X-Cin-Token (o token fica só no Firebase) e os campos.",
+      "notesInFlow": true
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000006",
+      "name": "Recusar pedido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        520
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ erro: $json.motivo }) }}",
+        "options": {
+          "responseCode": "={{ $json.codigo }}"
+        }
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000008",
+      "name": "Lista ou conversa?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c5000000-0000-4000-8000-000000000007",
+              "leftValue": "={{ $json.grupo }}",
+              "rightValue": "lista",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000009",
+      "name": "Buscar conversas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://camara-itanhandu_waha-cin:3000/api/cin/chats/overview",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "={{ $('Ler pedido').first().json.limite }}"
+            },
+            {
+              "name": "offset",
+              "value": "={{ $('Ler pedido').first().json.pulo }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CinWahaKey000001",
+          "name": "WAHA da CIN"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000010",
+      "name": "Montar conversas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        -60
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Comum a \"Montar conversas\" e \"Montar mensagens\" (montar-conversas.mjs junta este trecho aos dois).\n// Formato conferido no WAHA da CIN (GOWS) em 29/12/2026: timestamp em segundos, o texto em\n// body, source \"api\" no que saiu pelo sistema e \"app\" no resto, e o tipo de midia so em\n// _data.Message (com downloadMedia=false o campo media vem vazio).\nconst TIPOS_DE_MIDIA = [\n  ['imageMessage', 'foto'], ['videoMessage', 'vídeo'], ['ptvMessage', 'vídeo'],\n  ['audioMessage', 'áudio'], ['documentMessage', 'documento'], ['documentWithCaptionMessage', 'documento'],\n  ['stickerMessage', 'figurinha'], ['lottieStickerMessage', 'figurinha'],\n  ['locationMessage', 'localização'], ['liveLocationMessage', 'localização'],\n  ['contactMessage', 'contato'], ['contactsArrayMessage', 'contato'],\n  ['pollCreationMessage', 'enquete'], ['pollCreationMessageV2', 'enquete'], ['pollCreationMessageV3', 'enquete'],\n];\nconst tipoDaMensagem = (m) => {\n  const bruto = ((m && m._data) || {}).Message || {};\n  for (const [chave, nome] of TIPOS_DE_MIDIA) if (bruto[chave]) return nome;\n  const mime = String(((m && m.media) || {}).mimetype || '').toLowerCase();\n  if (mime === 'image/webp') return 'figurinha';\n  if (mime.startsWith('image/')) return 'foto';\n  if (mime.startsWith('video/')) return 'vídeo';\n  if (mime.startsWith('audio/')) return 'áudio';\n  if (mime) return 'documento';\n  if (m && m.hasMedia === true) return 'mídia';\n  return 'texto';\n};\n// Quem escreveu: a pessoa, o celular do proprio numero, ou o sistema (robo, avisos e painel).\nconst origemDaMensagem = (m) => (m && m.fromMe === true ? (m.source === 'app' ? 'celular' : 'sistema') : 'pessoa');\n// Mesma regra de telefone.js (fluxo de entrada): 55 + DDD + nono digito, ou vazio.\nconst telefoneDoChat = (id) => {\n  let d = String(id || '').split('@')[0].replace(/\\D/g, '');\n  if (d.length > 11 && d.startsWith('55')) d = d.slice(2);\n  if (d.length === 10 && /^[6-9]/.test(d.slice(2))) d = d.slice(0, 2) + '9' + d.slice(2);\n  return /^[1-9]{2}9\\d{8}$/.test(d) ? '55' + d : '';\n};\nconst milissegundos = (t) => {\n  const n = Number(t);\n  if (!Number.isFinite(n) || n <= 0) return 0;\n  return n < 100000000000 ? Math.round(n * 1000) : Math.round(n);\n};\n// Uma linha so, para a lista: sem quebras e sem os asteriscos e sublinhados do WhatsApp.\nconst emUmaLinha = (texto, limite) => String(texto || '').replace(/\\s+/g, ' ').replace(/[*_~`]/g, '').trim().slice(0, limite);\n// Why Code: resume a lista de conversas do WAHA para o painel: so conversa com pessoa,\n// com o nome, o telefone e uma linha da ultima mensagem. A foto do perfil nao vai.\n// Funcoes: comum.js\nconst pedido = $('Ler pedido').first().json;\nconst recebidas = $input.all().map((i) => i.json || {}).filter((c) => c.id);\nconst conversas = recebidas\n  .filter((c) => /@(c\\.us|lid)$/.test(String(c.id)))\n  .map((c) => {\n    const u = c.lastMessage || {};\n    const tipo = tipoDaMensagem(u);\n    const quando = milissegundos(u.timestamp || (c._chat || {}).conversationTimestamp);\n    const linha = emUmaLinha(u.body, 140);\n    return {\n      id: String(c.id),\n      nome: emUmaLinha(c.name, 80),\n      telefone: telefoneDoChat(c.id),\n      quando,\n      ultima: quando ? {\n        texto: tipo === 'texto' ? linha : ('[' + tipo + ']' + (linha ? ' ' + linha : '')),\n        origem: origemDaMensagem(u),\n      } : null,\n    };\n  });\nreturn [{ json: { conversas, temMais: recebidas.length >= pedido.limite } }];\n"
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000011",
+      "name": "Responder conversas",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        -60
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000013",
+      "name": "É LID?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        400
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c5000000-0000-4000-8000-000000000012",
+              "leftValue": "={{ $('Ler pedido').first().json.ehLid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000014",
+      "name": "Telefone do LID",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        320
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'http://camara-itanhandu_waha-cin:3000/api/cin/lids/' + encodeURIComponent($('Ler pedido').first().json.chatId) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CinWahaKey000001",
+          "name": "WAHA da CIN"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000015",
+      "name": "Chave da conversa",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        400
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Comum a \"Montar conversas\" e \"Montar mensagens\" (montar-conversas.mjs junta este trecho aos dois).\n// Formato conferido no WAHA da CIN (GOWS) em 29/12/2026: timestamp em segundos, o texto em\n// body, source \"api\" no que saiu pelo sistema e \"app\" no resto, e o tipo de midia so em\n// _data.Message (com downloadMedia=false o campo media vem vazio).\nconst TIPOS_DE_MIDIA = [\n  ['imageMessage', 'foto'], ['videoMessage', 'vídeo'], ['ptvMessage', 'vídeo'],\n  ['audioMessage', 'áudio'], ['documentMessage', 'documento'], ['documentWithCaptionMessage', 'documento'],\n  ['stickerMessage', 'figurinha'], ['lottieStickerMessage', 'figurinha'],\n  ['locationMessage', 'localização'], ['liveLocationMessage', 'localização'],\n  ['contactMessage', 'contato'], ['contactsArrayMessage', 'contato'],\n  ['pollCreationMessage', 'enquete'], ['pollCreationMessageV2', 'enquete'], ['pollCreationMessageV3', 'enquete'],\n];\nconst tipoDaMensagem = (m) => {\n  const bruto = ((m && m._data) || {}).Message || {};\n  for (const [chave, nome] of TIPOS_DE_MIDIA) if (bruto[chave]) return nome;\n  const mime = String(((m && m.media) || {}).mimetype || '').toLowerCase();\n  if (mime === 'image/webp') return 'figurinha';\n  if (mime.startsWith('image/')) return 'foto';\n  if (mime.startsWith('video/')) return 'vídeo';\n  if (mime.startsWith('audio/')) return 'áudio';\n  if (mime) return 'documento';\n  if (m && m.hasMedia === true) return 'mídia';\n  return 'texto';\n};\n// Quem escreveu: a pessoa, o celular do proprio numero, ou o sistema (robo, avisos e painel).\nconst origemDaMensagem = (m) => (m && m.fromMe === true ? (m.source === 'app' ? 'celular' : 'sistema') : 'pessoa');\n// Mesma regra de telefone.js (fluxo de entrada): 55 + DDD + nono digito, ou vazio.\nconst telefoneDoChat = (id) => {\n  let d = String(id || '').split('@')[0].replace(/\\D/g, '');\n  if (d.length > 11 && d.startsWith('55')) d = d.slice(2);\n  if (d.length === 10 && /^[6-9]/.test(d.slice(2))) d = d.slice(0, 2) + '9' + d.slice(2);\n  return /^[1-9]{2}9\\d{8}$/.test(d) ? '55' + d : '';\n};\nconst milissegundos = (t) => {\n  const n = Number(t);\n  if (!Number.isFinite(n) || n <= 0) return 0;\n  return n < 100000000000 ? Math.round(n * 1000) : Math.round(n);\n};\n// Uma linha so, para a lista: sem quebras e sem os asteriscos e sublinhados do WhatsApp.\nconst emUmaLinha = (texto, limite) => String(texto || '').replace(/\\s+/g, ' ').replace(/[*_~`]/g, '').trim().slice(0, limite);\n// Why Code: a mesma chave que o fluxo de entrada usa nas tabelas do robo (telefone.js): o\n// telefone com 55 e nono digito, ou \"chat_\" + o chat quando nao ha celular brasileiro.\n// Sem a mesma chave, a pausa gravada daqui nao seguraria o robo.\n// Funcoes: comum.js\nconst pedido = $('Ler pedido').first().json;\nconst lid = pedido.ehLid && $('Telefone do LID').isExecuted ? ($('Telefone do LID').first().json || {}) : {};\nconst origem = pedido.ehLid ? String(lid.pn || lid.phoneNumber || '') : pedido.chatId;\nconst telefone = telefoneDoChat(origem);\nreturn [{ json: { ...pedido, telefone, conversa: telefone || ('chat_' + pedido.chatId) } }];\n"
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000018",
+      "name": "Qual ação?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1760,
+        400
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c5000000-0000-4000-8000-000000000016",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "mensagens",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "mensagens"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c5000000-0000-4000-8000-000000000017",
+                    "leftValue": "={{ $json.acao }}",
+                    "rightValue": "enviar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "enviar"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "retomar"
+        }
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000019",
+      "name": "Pausa da conversa",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        200
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "cin_cidinho_pausa"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chave",
+              "condition": "eq",
+              "keyValue": "={{ $('Chave da conversa').first().json.conversa }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 5,
+        "orderBy": true,
+        "orderByColumn": "createdAt",
+        "orderByDirection": "DESC"
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000020",
+      "name": "Na lista de saída",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        200
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "cin_whatsapp_saida"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telefone",
+              "keyValue": "={{ $('Chave da conversa').first().json.telefone || 'sem-telefone' }}"
+            }
+          ]
+        },
+        "returnAll": false,
+        "limit": 1
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000021",
+      "name": "Buscar mensagens",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        200
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'http://camara-itanhandu_waha-cin:3000/api/cin/chats/' + encodeURIComponent($('Chave da conversa').first().json.chatId) + '/messages' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "={{ $('Chave da conversa').first().json.limite }}"
+            },
+            {
+              "name": "offset",
+              "value": "={{ $('Chave da conversa').first().json.pulo }}"
+            },
+            {
+              "name": "downloadMedia",
+              "value": "false"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CinWahaKey000001",
+          "name": "WAHA da CIN"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000022",
+      "name": "Montar mensagens",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        140
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Comum a \"Montar conversas\" e \"Montar mensagens\" (montar-conversas.mjs junta este trecho aos dois).\n// Formato conferido no WAHA da CIN (GOWS) em 29/12/2026: timestamp em segundos, o texto em\n// body, source \"api\" no que saiu pelo sistema e \"app\" no resto, e o tipo de midia so em\n// _data.Message (com downloadMedia=false o campo media vem vazio).\nconst TIPOS_DE_MIDIA = [\n  ['imageMessage', 'foto'], ['videoMessage', 'vídeo'], ['ptvMessage', 'vídeo'],\n  ['audioMessage', 'áudio'], ['documentMessage', 'documento'], ['documentWithCaptionMessage', 'documento'],\n  ['stickerMessage', 'figurinha'], ['lottieStickerMessage', 'figurinha'],\n  ['locationMessage', 'localização'], ['liveLocationMessage', 'localização'],\n  ['contactMessage', 'contato'], ['contactsArrayMessage', 'contato'],\n  ['pollCreationMessage', 'enquete'], ['pollCreationMessageV2', 'enquete'], ['pollCreationMessageV3', 'enquete'],\n];\nconst tipoDaMensagem = (m) => {\n  const bruto = ((m && m._data) || {}).Message || {};\n  for (const [chave, nome] of TIPOS_DE_MIDIA) if (bruto[chave]) return nome;\n  const mime = String(((m && m.media) || {}).mimetype || '').toLowerCase();\n  if (mime === 'image/webp') return 'figurinha';\n  if (mime.startsWith('image/')) return 'foto';\n  if (mime.startsWith('video/')) return 'vídeo';\n  if (mime.startsWith('audio/')) return 'áudio';\n  if (mime) return 'documento';\n  if (m && m.hasMedia === true) return 'mídia';\n  return 'texto';\n};\n// Quem escreveu: a pessoa, o celular do proprio numero, ou o sistema (robo, avisos e painel).\nconst origemDaMensagem = (m) => (m && m.fromMe === true ? (m.source === 'app' ? 'celular' : 'sistema') : 'pessoa');\n// Mesma regra de telefone.js (fluxo de entrada): 55 + DDD + nono digito, ou vazio.\nconst telefoneDoChat = (id) => {\n  let d = String(id || '').split('@')[0].replace(/\\D/g, '');\n  if (d.length > 11 && d.startsWith('55')) d = d.slice(2);\n  if (d.length === 10 && /^[6-9]/.test(d.slice(2))) d = d.slice(0, 2) + '9' + d.slice(2);\n  return /^[1-9]{2}9\\d{8}$/.test(d) ? '55' + d : '';\n};\nconst milissegundos = (t) => {\n  const n = Number(t);\n  if (!Number.isFinite(n) || n <= 0) return 0;\n  return n < 100000000000 ? Math.round(n * 1000) : Math.round(n);\n};\n// Uma linha so, para a lista: sem quebras e sem os asteriscos e sublinhados do WhatsApp.\nconst emUmaLinha = (texto, limite) => String(texto || '').replace(/\\s+/g, ' ').replace(/[*_~`]/g, '').trim().slice(0, limite);\n// Why Code: resume as mensagens de uma conversa para o painel, da mais antiga para a mais\n// nova, e diz se o robo esta em pausa nela e se a pessoa pediu para sair dos avisos.\n// Midia nao e baixada: vai so a marca ([foto], [áudio]) e a legenda.\n// Funcoes: comum.js\nconst c = $('Chave da conversa').first().json;\nconst recebidas = $input.all().map((i) => i.json || {}).filter((m) => m.id && m.timestamp);\nconst mensagens = recebidas\n  .map((m) => {\n    const tipo = tipoDaMensagem(m);\n    const origem = origemDaMensagem(m);\n    return {\n      id: String(m.id),\n      quando: milissegundos(m.timestamp),\n      origem,\n      tipo,\n      texto: String(m.body || '').slice(0, 4000),\n      situacao: origem === 'pessoa' ? '' : String(m.ackName || '').toLowerCase(),\n    };\n  })\n  // Reacao, mensagem apagada e aviso interno do WhatsApp chegam sem texto e sem midia.\n  .filter((m) => m.quando && (m.texto || m.tipo !== 'texto'))\n  .sort((a, b) => a.quando - b.quando);\n// \"ate\" volta como ISO ou como \"AAAA-MM-DD hh:mm:ss\" (UTC, sem o Z): os dois viram UTC.\nconst fimDaPausa = (valor) => {\n  const a = String(valor || '');\n  if (!a) return 0;\n  const t = new Date(/[zZ]$|[+-]\\d\\d:?\\d\\d$/.test(a) ? a : a.replace(' ', 'T') + 'Z').getTime();\n  return Number.isFinite(t) ? t : 0;\n};\nconst pausas = $('Pausa da conversa').isExecuted ? $('Pausa da conversa').all().map((i) => fimDaPausa((i.json || {}).ate)) : [];\nconst ate = Math.max(0, ...pausas);\nconst saiu = $('Na lista de saída').isExecuted && $('Na lista de saída').all().some((i) => i.json && i.json.telefone);\nreturn [{ json: {\n  mensagens,\n  temMais: recebidas.length >= c.limite,\n  telefone: c.telefone,\n  pausadoAte: ate > Date.now() ? new Date(ate).toISOString() : '',\n  saiu: Boolean(c.telefone) && saiu,\n} }];\n"
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000023",
+      "name": "Responder mensagens",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2860,
+        140
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000024",
+      "name": "Tem histórico?",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        480
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ 'http://camara-itanhandu_waha-cin:3000/api/cin/chats/' + encodeURIComponent($('Chave da conversa').first().json.chatId) + '/messages' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "1"
+            },
+            {
+              "name": "downloadMedia",
+              "value": "false"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CinWahaKey000001",
+          "name": "WAHA da CIN"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000026",
+      "name": "Conversa existe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        420
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c5000000-0000-4000-8000-000000000025",
+              "leftValue": "={{ Boolean($json.id) && Boolean($json.timestamp) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000027",
+      "name": "Sem conversa",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        620
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ erro: 'sem_conversa' }) }}",
+        "options": {
+          "responseCode": 409
+        }
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000030",
+      "name": "Campos da pausa",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2420,
+        420
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c5000000-0000-4000-8000-000000000028",
+              "name": "chave",
+              "value": "={{ $('Chave da conversa').first().json.conversa }}",
+              "type": "string"
+            },
+            {
+              "id": "c5000000-0000-4000-8000-000000000029",
+              "name": "ate",
+              "value": "={{ new Date(Date.now() + 24 * 3600 * 1000).toISOString() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000031",
+      "name": "Registrar pausa",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        420
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "cin_cidinho_pausa"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000032",
+      "name": "Marcar como lida",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        420
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://camara-itanhandu_waha-cin:3000/api/sendSeen",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session: 'cin', chatId: $('Chave da conversa').first().json.chatId }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CinWahaKey000001",
+          "name": "WAHA da CIN"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000033",
+      "name": "Enviar resposta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        420
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://camara-itanhandu_waha-cin:3000/api/sendText",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session: 'cin', chatId: $('Chave da conversa').first().json.chatId, text: $('Chave da conversa').first().json.texto, linkPreview: false }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CinWahaKey000001",
+          "name": "WAHA da CIN"
+        }
+      },
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000034",
+      "name": "Responder enviado",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3300,
+        360
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ enviado: true, mensagemId: ($json.id && typeof $json.id === 'object' ? ($json.id._serialized || $json.id.id || '') : ($json.id || ($json.key && $json.key.id) || '')), pausadoAte: $('Registrar pausa').first().json.error ? '' : $('Campos da pausa').first().json.ate }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000035",
+      "name": "Tirar a pausa",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1980,
+        760
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "cin_cidinho_pausa"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "chave",
+              "condition": "eq",
+              "keyValue": "={{ $('Chave da conversa').first().json.conversa }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000036",
+      "name": "Responder retomada",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        700
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000037",
+      "name": "Falha ao retomar",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        860
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ erro: 'tabela' }) }}",
+        "options": {
+          "responseCode": 502
+        }
+      }
+    },
+    {
+      "id": "c5000000-0000-4000-8000-000000000038",
+      "name": "Falha no WAHA",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        3300,
+        760
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ erro: 'waha', detalhe: String(($json.error && ($json.error.message || JSON.stringify($json.error))) || 'sem detalhe').replace(/\\d{5,}/g, '#').slice(0, 160) }) }}",
+        "options": {
+          "responseCode": 502
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receber pedido": {
+      "main": [
+        [
+          {
+            "node": "Hash do token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash do token": {
+      "main": [
+        [
+          {
+            "node": "Ler pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler pedido": {
+      "main": [
+        [
+          {
+            "node": "Pedido válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedido válido?": {
+      "main": [
+        [
+          {
+            "node": "Lista ou conversa?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Recusar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lista ou conversa?": {
+      "main": [
+        [
+          {
+            "node": "Buscar conversas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "É LID?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar conversas": {
+      "main": [
+        [
+          {
+            "node": "Montar conversas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no WAHA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar conversas": {
+      "main": [
+        [
+          {
+            "node": "Responder conversas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É LID?": {
+      "main": [
+        [
+          {
+            "node": "Telefone do LID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chave da conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telefone do LID": {
+      "main": [
+        [
+          {
+            "node": "Chave da conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chave da conversa": {
+      "main": [
+        [
+          {
+            "node": "Qual ação?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qual ação?": {
+      "main": [
+        [
+          {
+            "node": "Pausa da conversa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tem histórico?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Tirar a pausa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pausa da conversa": {
+      "main": [
+        [
+          {
+            "node": "Na lista de saída",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Na lista de saída": {
+      "main": [
+        [
+          {
+            "node": "Buscar mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar mensagens": {
+      "main": [
+        [
+          {
+            "node": "Montar mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no WAHA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar mensagens": {
+      "main": [
+        [
+          {
+            "node": "Responder mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem histórico?": {
+      "main": [
+        [
+          {
+            "node": "Conversa existe?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no WAHA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conversa existe?": {
+      "main": [
+        [
+          {
+            "node": "Campos da pausa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sem conversa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Campos da pausa": {
+      "main": [
+        [
+          {
+            "node": "Registrar pausa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar pausa": {
+      "main": [
+        [
+          {
+            "node": "Marcar como lida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar como lida": {
+      "main": [
+        [
+          {
+            "node": "Enviar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar resposta": {
+      "main": [
+        [
+          {
+            "node": "Responder enviado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha no WAHA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tirar a pausa": {
+      "main": [
+        [
+          {
+            "node": "Responder retomada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Falha ao retomar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "pinData": {},
+  "tags": []
+}
