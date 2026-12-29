@@ -7,6 +7,9 @@
 //      todos os celulares e juntava a abertura inteira numa vaga so;
 //   B. quem perde a vaga recebe, junto com o erro, a agenda lida agora e ve os
 //      horarios ainda livres num aviso com "Agendar as HH:MM";
+//      (desde janeiro de 2027 o toque num horario da grade abre a conferencia em
+//      pagina, no lugar da janela "Confirmar agendamento?"; o aviso de horarios
+//      livres continua marcando com um toque so)
 //   C. nos 5 minutos depois da abertura a grade atualiza a cada 2s, no lugar,
 //      sem esconder a grade de horarios de quem esta escolhendo.
 
@@ -103,7 +106,7 @@ test("B: o conflito marca a vaga, tenta o aviso fresco e cai no fluxo antigo sem
 test("B: o aviso so oferece horarios livres e so agenda com toque explicito", () => {
   const mostrar = extrairFuncao(sitePublico, "mostrarHorariosLivresAgora");
   assert.match(mostrar, /\.filter\(hora => horarioLivreAgora\(dataISO, hora\)\)/);
-  assert.match(mostrar, /texto:\s*`Agendar às \$\{hora\}`/);
+  assert.match(mostrar, /texto:\s*`Agendar às \$\{horaFalada\(hora\)\}`/);
   // A unica chamada de agendamento vive dentro da acao do botao.
   const chamadas = mostrar.match(/selecionarHorarioEConfirmar\(/g) || [];
   assert.equal(chamadas.length, 1);
@@ -117,8 +120,8 @@ test("B: o aviso so oferece horarios livres e so agenda com toque explicito", ()
   assert.match(mostrar, /catch \(erroTela\) \{[\s\S]*?return false;/);
 });
 
-function montarSelecionar({ confirmou }) {
-  const registro = { modais: 0, confirmacoes: 0, estado: {} };
+function montarSelecionar() {
+  const registro = { confirmacoes: 0, estado: {}, resumos: 0 };
   const elementos = {};
   const documento = {
     getElementById: (id) => {
@@ -127,7 +130,7 @@ function montarSelecionar({ confirmou }) {
     }
   };
   const selecionar = new Function(
-    "confirmarModalAsync", "confirmarAgendamento", "document", "window",
+    "escreverResumoDaConferencia", "limparAvisoDeHorario", "confirmarAgendamento", "document", "window",
     "definirModoDados", "atualizarEtapasFluxo", "atualizarVisibilidadeAtalhos",
     "validarNascimentoAgendamento", "focarConteudo", "dataBrTela", "registro",
     `let selecionandoHora = false; let dataSel = null; let horaSel = null;
@@ -137,7 +140,8 @@ function montarSelecionar({ confirmou }) {
        registro.estado = { dataSel, horaSel, selecionandoHora };
      };`
   )(
-    async () => { registro.modais++; return confirmou; },
+    () => { registro.resumos++; },
+    () => {},
     async () => { registro.confirmacoes++; },
     documento,
     { scrollTo: () => {} },
@@ -148,16 +152,18 @@ function montarSelecionar({ confirmou }) {
   return { selecionar, registro, elementos };
 }
 
-test("B: o toque no aviso agenda sem segundo modal; o toque na grade continua pedindo confirmacao", async () => {
-  const grade = montarSelecionar({ confirmou: false });
+test("B: o toque no aviso agenda direto; o toque na grade so abre a conferencia", async () => {
+  const grade = montarSelecionar();
   await grade.selecionar("2026-09-29", "14:55");
-  assert.equal(grade.registro.modais, 1);
-  assert.equal(grade.registro.confirmacoes, 0, "sem confirmar, nada e enviado");
-  assert.equal(grade.registro.estado.horaSel, null);
+  assert.equal(grade.registro.confirmacoes, 0, "sem o botao Confirmar agendamento, nada e enviado");
+  assert.equal(grade.registro.resumos, 1, "a conferencia mostra o que vai ser marcado");
+  assert.equal(grade.registro.estado.horaSel, "14:55");
+  assert.equal(grade.elementos["dados-pessoais"].style.display, "block");
+  assert.equal(grade.elementos["etapa-selecao"].style.display, "none");
+  assert.equal(grade.registro.estado.selecionandoHora, false);
 
-  const aviso = montarSelecionar({ confirmou: false });
+  const aviso = montarSelecionar();
   await aviso.selecionar("2026-09-29", "14:55", { jaConfirmado: true });
-  assert.equal(aviso.registro.modais, 0);
   assert.equal(aviso.registro.confirmacoes, 1);
   assert.equal(aviso.registro.estado.dataSel, "2026-09-29");
   assert.equal(aviso.registro.estado.horaSel, "14:55");
@@ -341,17 +347,75 @@ test("C: a atualizacao no lugar nao redesenha nem esconde a grade de horarios", 
   assert.match(noLugar, /join\("\|"\) !== DIAS_DISPONIVEIS\.join\("\|"\)\) \{\s*return false;/);
 });
 
+test("C: a grade na tela e atualizada no lugar; so dias ou horas diferentes pedem redesenho", () => {
+  const noLugar = extrairFuncao(sitePublico, "atualizarGradeNoLugar");
+  // naTela e agenda: as horas de cada dia, como { "2027-01-07": ["14:30", "15:00"] }.
+  const rodar = ({ naTela, agenda, estado = "valido" }) => {
+    const linhas = Object.entries(naTela).map(([data, horas]) => {
+      const botoes = horas.map(hora => ({ dataset: { data, hora } }));
+      return { dataset: { data }, botoes, querySelectorAll: () => botoes };
+    });
+    const documento = { querySelectorAll: seletor => (seletor.includes(".btn-hora") ? linhas.flatMap(l => l.botoes) : linhas) };
+    const tocados = [];
+    const resultado = new Function(
+      "document", "ESTADO_AGENDA_PUBLICA", "DIAS_DISPONIVEIS", "disponibilidadeDia",
+      "preencherBotaoDia", "preencherBotaoHora", "atualizarContadorVagasTopo",
+      `${noLugar}; return atualizarGradeNoLugar();`
+    )(
+      documento, estado, Object.keys(agenda),
+      data => ({ horarios: (agenda[data] || []).map(hora => ({ hora, disponivel: true })) }),
+      () => {}, btn => tocados.push(`${btn.dataset.data} ${btn.dataset.hora}`), () => {}
+    );
+    return { resultado, tocados };
+  };
+  const semana = { "2027-01-07": ["14:30", "15:00"], "2027-01-08": ["14:30", "15:00"] };
+
+  // Mesmos dias e mesmas horas: os botoes que ja estao na tela sao os que recebem o estado novo.
+  const igual = rodar({ naTela: semana, agenda: semana });
+  assert.equal(igual.resultado, true);
+  assert.deepEqual(igual.tocados, ["2027-01-07 14:30", "2027-01-07 15:00", "2027-01-08 14:30", "2027-01-08 15:00"]);
+
+  // Qualquer diferenca de dias ou de horas: nao mexe em nada e devolve false, para quem chama redesenhar.
+  const diferentes = {
+    "um dia saiu da agenda": { naTela: semana, agenda: { "2027-01-07": semana["2027-01-07"] } },
+    "um dia entrou na agenda": { naTela: { "2027-01-07": semana["2027-01-07"] }, agenda: semana },
+    "um dia ganhou um horario": { naTela: semana, agenda: { ...semana, "2027-01-08": ["14:30", "15:00", "15:30"] } },
+    "um dia perdeu um horario": { naTela: semana, agenda: { ...semana, "2027-01-08": ["14:30"] } },
+    "um horario trocou de hora": { naTela: semana, agenda: { ...semana, "2027-01-08": ["14:30", "16:00"] } },
+    "a grade ainda nao tem dias": { naTela: {}, agenda: semana },
+    "a agenda nao e valida": { naTela: semana, agenda: semana, estado: "erro" }
+  };
+  for (const [nome, caso] of Object.entries(diferentes)) {
+    const r = rodar(caso);
+    assert.equal(r.resultado, false, nome);
+    assert.deepEqual(r.tocados, [], nome);
+  }
+});
+
+test("C: desenhar a grade de novo e o ultimo recurso, tambem ao entrar no passo dos horarios", () => {
+  // Ao entrar no passo, a resposta ao vivo chega depois de a grade ja estar na tela. Desenhar
+  // tudo de novo tirava o botao debaixo do dedo e do foco de quem ja estava num horario.
+  const renderDatas = extrairFuncao(sitePublico, "renderDatas");
+  const tenta = renderDatas.indexOf("if (atualizarGradeNoLugar()) return;");
+  assert.ok(tenta > 0, "renderDatas tenta primeiro atualizar a grade que esta na tela");
+  assert.ok(renderDatas.indexOf("if (!DIAS_DISPONIVEIS.length)") < tenta, "sem dias, o aviso entra antes dessa tentativa");
+  assert.ok(tenta < renderDatas.indexOf('grade.innerHTML = "";'), "a grade so e apagada se nao deu para atualizar no lugar");
+  // Todos os dias ficam na mesma tela: ninguem redesenha a parte as horas de um dia.
+  assert.doesNotMatch(extrairFuncao(sitePublico, "revalidarSlotsOcupadosConfirmados"), /renderHoras\(/);
+  assert.equal((sitePublico.match(/renderHoras\(/g) || []).length, 2, "renderHoras: a definicao e a chamada de dentro de renderDatas");
+});
+
 test("C: o site guarda o fim da janela vindo do servidor e ignora formato estranho", () => {
   const aplicar = extrairFuncao(sitePublico, "aplicarConfigAgendaPublica");
   const executar = (cfg) => new Function(
     "cfg", "configAgendaPublicaValida", "normalizarListaHorariosPublica", "normalizarDisponibilidadePublica",
-    "datasAtivas", "normalizarAvisoPopup", "DATA_NOVAS_VAGAS_PADRAO",
-    `let HORARIOS, DISPONIBILIDADE_PUBLICA, DIAS_DISPONIVEIS, DATA_NOVAS_VAGAS, AVISO_POPUP, ESTADO_AGENDA_PUBLICA;
+    "datasAtivas", "normalizarAvisoPopup", "DATA_NOVAS_VAGAS_PADRAO", "normalizarProximaAbertura",
+    `let HORARIOS, DISPONIBILIDADE_PUBLICA, DIAS_DISPONIVEIS, DATA_NOVAS_VAGAS, AVISO_POPUP, PROXIMA_ABERTURA, ESTADO_AGENDA_PUBLICA;
      let ATUALIZACAO_RAPIDA_ATE = "sentinela";
      ${aplicar}
      aplicarConfigAgendaPublica(cfg);
      return ATUALIZACAO_RAPIDA_ATE;`
-  )(cfg, () => true, () => [], () => ({ porData: {} }), () => [], () => null, "data a definir");
+  )(cfg, () => true, () => [], () => ({ porData: {} }), () => [], () => null, "data a definir", () => null);
   assert.equal(executar({ atualizacaoRapidaAte: "2026-09-28T08:05" }), "2026-09-28T08:05");
   assert.equal(executar({ atualizacaoRapidaAte: "" }), "");
   assert.equal(executar({}), "", "servidor antigo, sem o campo: sem atualizacao rapida");

@@ -275,8 +275,9 @@ test("o atalho e chamado ao abrir a aba de cancelamento", () => {
 test("o protocolo acompanha o comprovante em PDF e a mensagem de WhatsApp", () => {
   // Sao os dois lugares onde a pessoa de fato guarda o comprovante. Sem o
   // codigo ali, exigir o segundo fator depois vira barreira para o dono.
-  assert.match(sitePublico, /\$\{ag\.protocolo \? linhaComprovante\("Protocolo", ag\.protocolo\) : ""\}/);
-  assert.match(extrairFuncao(sitePublico, "mensagemConfirmacao"), /Protocolo: \$\{ag\.protocolo\}/);
+  // Desde janeiro de 2027 os dois usam o nome que a busca pede: "Código do comprovante".
+  assert.match(sitePublico, /\$\{ag\.protocolo \? linhaComprovante\("Código do comprovante", ag\.protocolo\) : ""\}/);
+  assert.match(extrairFuncao(sitePublico, "mensagemConfirmacao"), /Código do comprovante: \$\{ag\.protocolo\}/);
 });
 
 test("quem tem protocolo ve o codigo, e a guarda do bypass nao voltou", () => {

@@ -2042,7 +2042,7 @@ async function fazerLogin() {
     }
     const htmlOriginal = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ENTRANDO...';
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Entrando…';
     try {
         await auth.signInWithEmailAndPassword(email, senha);
     } catch (e) {

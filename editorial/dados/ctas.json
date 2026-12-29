@@ -1,27 +1,27 @@
 {
   "agendar-com-documentos": {
-    "rotulo": "Agendar atendimento",
-    "texto": "Já conferiu os documentos? Faça seu agendamento para o atendimento da CIN na Câmara Municipal de Itanhandu.",
+    "rotulo": "Ver se tem vaga",
+    "texto": "Já conferiu os documentos? Veja se tem vaga e marque o seu horário na Câmara Municipal de Itanhandu.",
     "destino": "/"
   },
   "ver-datas": {
-    "texto": "Escolha um horário disponível para seu atendimento.",
-    "rotulo": "Ver datas disponíveis",
+    "texto": "Veja se tem vaga para o RG e marque o seu horário.",
+    "rotulo": "Ver se tem vaga",
     "destino": "/"
   },
   "cancelar": {
-    "rotulo": "Consultar ou cancelar",
+    "rotulo": "Cancelar meu horário",
     "texto": "Não vai poder ir? Cancele e libere a vaga para outra pessoa.",
     "destino": "/#cancelar"
   },
   "conferir-documentos": {
-    "rotulo": "Conferir documentos",
+    "rotulo": "Ver o que levar",
     "texto": "Antes de agendar, confira a lista de documentos.",
     "destino": "/cin/documentos/"
   },
   "vizinhos": {
-    "rotulo": "Agendar em Itanhandu",
-    "texto": "Conferiu os documentos? Agende o atendimento na Câmara de Itanhandu.",
+    "rotulo": "Ver se tem vaga",
+    "texto": "Conferiu os documentos? Veja se tem vaga na Câmara de Itanhandu.",
     "destino": "/"
   },
   "guia-cin": {

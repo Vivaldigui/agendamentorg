@@ -6,6 +6,14 @@
 // o maior risco: quem acabou de marcar a ultima vaga precisa continuar vendo o
 // codigo.
 //
+// Desde a reformulacao de janeiro de 2027 a resposta e um texto com a data em
+// letra grande, no lugar do cartao com folhinha, e a tela sem vaga diz quantas
+// vagas a proxima abertura traz e para quais dias. A resposta e a primeira tela
+// ("inicio"): o formulario saiu dela e virou o passo 1, que comeca pelo botao
+// "Marcar meu horario" (com vaga) ou "Adiantar meus dados" (dia da abertura e
+// agenda demorando). Sem vaga o botao some, pela mesma classe sem-formulario
+// que antes escondia o formulario.
+//
 // O bloco real do site e executado aqui com uma pagina de mentira.
 
 const test = require("node:test");
@@ -48,7 +56,8 @@ function elemento() {
 }
 
 // dias: { "2027-01-07": { "15:45": 1, "16:00": 0 } }
-function montar({ agora, abre = "data a definir", dias = {}, estado = "valido", largura = 390 }) {
+// esperaDeVerdade: usa as telas reais de "Liberando vagas" e de erro da agenda, no lugar dos contadores.
+function montar({ agora, abre = "data a definir", dias = {}, estado = "valido", largura = 390, esperaDeVerdade = false }) {
   const elementos = new Map();
   const pegar = (id) => { if (!elementos.has(id)) elementos.set(id, elemento()); return elementos.get(id); };
   const registro = { rolagens: 0, eventos: [], arquivos: [], janelas: [], contador: [], liberando: 0, erros: 0 };
@@ -58,6 +67,7 @@ function montar({ agora, abre = "data a definir", dias = {}, estado = "valido", 
     let DATA_NOVAS_VAGAS = estadoInicial.abre;
     let DISPONIBILIDADE_PUBLICA = { porData: {}, totalVagasRestantes: 0 };
     let DIAS_DISPONIVEIS = [];
+    let PROXIMA_ABERTURA = null;
     let atualizacaoAberturaEmCurso = null;
     const CAMPOS_DADOS_AGENDAMENTO = ["inp-nome", "inp-cpf"];
     const document = { getElementById: pegar, visibilityState: "visible" };
@@ -73,14 +83,22 @@ function montar({ agora, abre = "data a definir", dias = {}, estado = "valido", 
     const baixarArquivo = (nome, texto, tipo) => registro.arquivos.push({ nome, texto, tipo });
     const modal = (opcoes) => registro.janelas.push(opcoes);
     const iniciarContadorRegressivo = (data) => registro.contador.push(data);
-    const mostrarEstadoLiberandoVagas = () => { registro.liberando++; };
-    const mostrarErroAtualizacaoAbertura = () => { registro.erros++; };
+    ${esperaDeVerdade
+      ? `const HTML_LOADING = ""; const renderDatas = () => {};
+         ${extrairFuncao("mostrarEstadoLiberandoVagas")}
+         ${extrairFuncao("mostrarErroAtualizacaoAbertura")}`
+      : `const mostrarEstadoLiberandoVagas = () => { registro.liberando++; };
+         const mostrarErroAtualizacaoAbertura = () => { registro.erros++; };`}
     ${extrairFuncao("dataHoraICS")}
     ${extrairFuncao("telaDoAgendamento")}
     ${bloco}
     ${extrairFuncao("atualizarBannerVagas")}
     return {
       situacaoDaAgenda, fimDaSemanaISO, diaEMes, desenharVaga, escreverQuantoFalta, lembrarAbertura, medir, mostrarFormulario, atualizarBannerVagas,
+      mostrarEstadoLiberandoVagas, mostrarErroAtualizacaoAbertura,
+      normalizarProximaAbertura, intervaloDeDias,
+      // O que o servidor manda em proximaAbertura, como chega ao site.
+      proxima(valor) { PROXIMA_ABERTURA = normalizarProximaAbertura(valor); },
       agenda(dias) {
         const porData = {};
         for (const [dataISO, horas] of Object.entries(dias)) {
@@ -94,31 +112,34 @@ function montar({ agora, abre = "data a definir", dias = {}, estado = "valido", 
     };
   `)(relogio, registro, pegar, { estado, abre, largura });
   api.agenda(dias);
-  pegar("dados-pessoais").style.display = "block";
-  // Como a pagina nasce: sem o formulario, ate saber.
+  // Como a pagina nasce: na primeira tela e sem o botao de comecar, ate saber.
   pegar("sistema-agendamento").className = "sem-formulario sem-vaga";
   const sistema = pegar("sistema-agendamento");
   return {
     ...api, registro, relogio, pegar,
     texto: () => pegar("banner-vagas").innerHTML.replace(/<br>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
+    // "Da para comecar": o botao da primeira tela nao esta escondido.
     formulario: () => !sistema.classes.has("sem-formulario"),
+    botao: () => pegar("btn-comecar").textContent,
     tela(nome) {
       pegar("sucesso-docs").style.display = nome === "sucesso" ? "block" : "none";
       pegar("dados-pessoais").style.display = nome === "dados" || nome === "confirmar" ? "block" : "none";
       pegar("dados-pessoais").className = nome === "confirmar" ? "modo-confirmar" : "";
+      pegar("etapa-selecao").style.display = nome === "escolher" ? "block" : "none";
     }
   };
 }
 
 const LOTADO = { "2027-01-06": { "14:30": 0 }, "2027-01-07": { "15:45": 0 } };
 
-test("sem vaga: diz a data da proxima e esconde o formulario", () => {
+test("sem vaga: diz a data da proxima e nao oferece comecar", () => {
   const p = montar({ agora: "2026-12-23T20:00", abre: "04/01/2027" });
   p.desenharVaga();
   const texto = p.texto();
-  assert.match(texto, /^Agora não tem vaga Próximas vagas em 4 de janeiro:/);
-  assert.match(texto, /segunda-feira, às 8h da manhã Faltam 12 dias\./);
+  assert.match(texto, /^Agora não tem vaga\. As próximas abrem segunda, 4 de janeiro, às 8h Faltam 12 dias\./);
   assert.match(texto, /Até lá, a Câmara não faz RG\./);
+  // A data e a parte grande da resposta: e ela que a pessoa procura.
+  assert.match(p.pegar("banner-vagas").innerHTML, /<span class="data">segunda, 4 de janeiro, às\u00a08h<\/span>/);
   assert.match(texto, /Pôr lembrete no celular/);
   // Pedido do responsavel em 23/12/2026: o cartao fica so com a data e o lembrete.
   assert.doesNotMatch(texto, /Secretaria|Não pode esperar|\(35\)/);
@@ -128,63 +149,68 @@ test("sem vaga: diz a data da proxima e esconde o formulario", () => {
 test("semana lotada: diz que acabou e que a vaga cancelada volta para a tela", () => {
   const p = montar({ agora: "2027-01-05T11:00", abre: "11/01/2027", dias: LOTADO });
   p.desenharVaga();
-  assert.match(p.texto(), /^As vagas desta semana acabaram Próximas vagas em 11 de janeiro:/);
-  assert.match(p.texto(), /Faltam 6 dias\./);
-  assert.match(p.texto(), /Se alguém cancelar, a vaga volta a aparecer nesta tela\./);
+  assert.match(p.texto(), /^As vagas desta semana acabaram\. As próximas abrem segunda, 11 de janeiro, às 8h Faltam 6 dias\. Se alguém cancelar, a vaga volta a aparecer nesta tela\./);
   assert.equal(p.formulario(), false);
   // Dias da semana que vem, ja lotados: "desta semana" seria mentira.
   const depois = montar({ agora: "2026-12-30T11:00", dias: LOTADO });
   depois.desenharVaga();
-  assert.match(depois.texto(), /^As vagas acabaram A data da próxima abertura ainda não foi marcada\./);
+  assert.match(depois.texto(), /^As vagas acabaram A data da próxima abertura ainda não foi marcada\. Se alguém cancelar, a vaga volta a aparecer nesta tela\./);
 });
 
-test("com vaga: lista os dias e mostra o formulario", () => {
+test("com vaga: lista os dias e oferece marcar", () => {
   const dias = { "2027-01-05": { "15:45": 0 }, "2027-01-06": { "14:30": 1, "14:45": 2 }, "2027-01-08": { "15:00": 1 } };
   const p = montar({ agora: "2027-01-05T11:00", abre: "11/01/2027", dias });
   p.desenharVaga();
-  assert.match(p.texto(), /^Tem vaga nesta semana quarta-feira, dia 6 3 vagas sexta-feira, dia 8 1 vaga Preencha os dados abaixo\./);
-  assert.doesNotMatch(p.texto(), /terça-feira/, "dia lotado nao entra na lista");
+  assert.equal(p.texto(), "Tem vaga nesta semana quarta, 6 de janeiro 3 vagas sexta, 8 de janeiro 1 vaga");
+  assert.doesNotMatch(p.texto(), /terça/, "dia lotado nao entra na lista");
   assert.equal(p.formulario(), true);
+  assert.equal(p.botao(), "Marcar meu horário");
   assert.ok(p.pegar("sistema-agendamento").classes.has("tem-vaga"));
 
-  p.tela("escolher");
+  // Nos passos a pergunta nao e mais se tem vaga: a resposta sai da tela.
+  for (const tela of ["dados", "escolher", "confirmar"]) {
+    p.tela(tela);
+    p.desenharVaga();
+    assert.equal(p.pegar("banner-vagas").style.display, "none", tela);
+    assert.equal(p.texto(), "", tela);
+  }
+  // De volta a primeira tela ela e desenhada de novo.
+  p.tela("inicio");
   p.desenharVaga();
-  assert.equal(p.texto(), "Tem vaga nesta semana Escolha o dia e a hora abaixo.");
+  assert.match(p.texto(), /^Tem vaga nesta semana/);
+  assert.equal(p.pegar("banner-vagas").style.display, "flex");
 });
 
 test("uma vaga so: ja diz a hora", () => {
   const p = montar({ agora: "2027-01-05T11:00", dias: { "2027-01-07": { "15:45": 1 } } });
   p.desenharVaga();
-  assert.match(p.texto(), /^Tem 1 vaga nesta semana quinta-feira, dia 7 às 15h45/);
+  assert.match(p.texto(), /^Tem 1 vaga nesta semana quinta, 7 de janeiro às 15h45/);
   const cheia = montar({ agora: "2027-01-05T11:00", dias: { "2027-01-07": { "15:00": 1 } } });
   cheia.desenharVaga();
-  assert.match(cheia.texto(), /às 15h Preencha/);
+  assert.match(cheia.texto(), /às 15h$/);
 });
 
 test("vaga fora desta semana leva a data completa", () => {
   const p = montar({ agora: "2027-01-28T11:00", dias: { "2027-01-29": { "14:30": 1 }, "2027-02-01": { "14:30": 1 } } });
   p.desenharVaga();
-  assert.match(p.texto(), /^Tem vaga sexta-feira, 29 de janeiro 1 vaga segunda-feira, 1º de fevereiro 1 vaga/);
+  assert.match(p.texto(), /^Tem vaga sexta, 29 de janeiro 1 vaga segunda, 1º de fevereiro 1 vaga/);
   // A semana vai ate domingo, e o proprio domingo ainda e dela.
   assert.equal(montar({ agora: "2027-01-04T10:00" }).fimDaSemanaISO(), "2027-01-10");
   assert.equal(montar({ agora: "2027-01-10T10:00" }).fimDaSemanaISO(), "2027-01-10");
 });
 
-test("dia da abertura: antes das 8h diz a hora, e o formulario fica aberto", () => {
+test("dia da abertura: antes das 8h diz a hora, e a pessoa ja pode adiantar os dados", () => {
   const p = montar({ agora: "2027-01-04T07:35", abre: "04/01/2027" });
   p.desenharVaga();
-  assert.equal(p.texto(), "As vagas abrem hoje, às 8h da manhã Deixe os dados preenchidos abaixo e espere nesta tela: as vagas aparecem sozinhas.");
+  assert.equal(p.texto(), "As vagas abrem hoje, às 8h da manhã Adiante seus dados agora: quando as vagas abrirem, os dias aparecem sozinhos, sem atualizar a página.");
   assert.equal(p.pegar("quanto-falta").textContent, "Faltam 25 minutos. ");
   assert.equal(p.formulario(), true);
-  p.tela("escolher");
-  p.desenharVaga();
-  assert.match(p.texto(), /Espere nesta tela: as vagas aparecem sozinhas\./);
+  assert.equal(p.botao(), "Adiantar meus dados");
 
   // Passou das 8h e nada chegou: continua "hoje", sem prometer uma hora que passou.
   p.relogio.iso = "2027-01-04T08:06";
-  p.tela("dados");
   p.desenharVaga();
-  assert.match(p.texto(), /^As vagas abrem hoje Deixe os dados/);
+  assert.match(p.texto(), /^As vagas abrem hoje Adiante seus dados/);
   assert.equal(p.pegar("quanto-falta").textContent, "");
 });
 
@@ -200,7 +226,7 @@ test("data que ja passou nao e proxima abertura", () => {
   // Vespera: "Faltam 1 dias" nao existe.
   const vespera = montar({ agora: "2027-01-31T20:00", abre: "01/02/2027" });
   vespera.desenharVaga();
-  assert.match(vespera.texto(), /Próximas vagas em 1º de fevereiro:.*É amanhã\./);
+  assert.match(vespera.texto(), /As próximas abrem segunda, 1º de fevereiro, às 8h É amanhã\./);
 });
 
 test("quem marcou a ultima vaga continua vendo o codigo", () => {
@@ -210,28 +236,41 @@ test("quem marcou a ultima vaga continua vendo o codigo", () => {
   p.tela("sucesso");
   p.agenda(LOTADO);
   p.desenharVaga();
-  assert.equal(p.formulario(), true, "a tela do codigo fica dentro do bloco que o cartao esconde");
+  assert.equal(p.formulario(), true, "a tela do codigo fica dentro do bloco que a classe sem-formulario esconde");
   assert.equal(p.pegar("banner-vagas").style.display, "none");
+  assert.equal(p.pegar("sucesso-docs").style.display, "block");
   assert.equal(p.registro.rolagens, 0);
-  // O mesmo vale para quem esta escolhendo ou confirmando quando a vaga acaba.
+  // O mesmo vale para quem esta escolhendo ou confirmando quando a vaga acaba:
+  // ninguem e tirado da tela em que esta.
   for (const tela of ["escolher", "confirmar"]) {
     p.tela(tela);
     p.desenharVaga();
     assert.equal(p.formulario(), true, tela);
+    assert.equal(p.registro.rolagens, 0, tela);
   }
+  assert.equal(p.pegar("dados-pessoais").style.display, "block", "a conferencia continua na tela");
 });
 
-test("as vagas acabam enquanto a pessoa digita: avisa, leva ao topo e guarda os dados", () => {
+test("as vagas acabam enquanto a pessoa digita: volta para a resposta, leva ao topo e guarda os dados", () => {
   const p = montar({ agora: "2027-01-05T11:00", abre: "11/01/2027", dias: { "2027-01-07": { "15:45": 1 } } });
+  p.desenharVaga();
+  // A pessoa tocou em "Marcar meu horario" e esta no passo 1.
+  p.tela("dados");
+  p.pegar("sistema-agendamento").classList.toggle("em-passo", true);
   p.desenharVaga();
   p.pegar("inp-nome").value = "Maria de Teste";
   p.agenda(LOTADO);
   p.desenharVaga();
+  assert.equal(p.pegar("dados-pessoais").style.display, "none", "o passo 1 sai da tela");
+  assert.equal(p.pegar("sistema-agendamento").classes.has("em-passo"), false, "volta a primeira tela");
+  assert.equal(p.pegar("banner-vagas").style.display, "flex");
+  assert.match(p.texto(), /^As vagas desta semana acabaram\./);
   assert.match(p.texto(), /O que você digitou fica guardado enquanto esta página estiver aberta\./);
   assert.equal(p.formulario(), false);
   assert.equal(p.registro.rolagens, 1);
   p.desenharVaga();
   assert.equal(p.registro.rolagens, 1, "so rola quando a situacao muda");
+  assert.equal(p.pegar("inp-nome").value, "Maria de Teste");
 });
 
 test("o leitor de tela e avisado da situacao, nao de cada vaga que sai", () => {
@@ -260,6 +299,24 @@ test("na duvida o formulario aparece", async () => {
   await p.atualizarBannerVagas();
   assert.equal(p.registro.erros, 1);
   assert.deepEqual(p.registro.eventos, []);
+});
+
+test("depois de Liberando vagas ou do erro da agenda, a resposta volta mesmo quando a situacao e a mesma", () => {
+  // As duas telas de espera sao escritas no lugar da resposta, com a mesma
+  // classe dela. desenharVaga so redesenha quando o texto muda: sem esquecer o
+  // que tinha desenhado, a pagina ficava presa em "Liberando vagas" sempre que
+  // a agenda voltava igual (reformulacao de janeiro de 2027).
+  for (const espera of ["mostrarEstadoLiberandoVagas", "mostrarErroAtualizacaoAbertura"]) {
+    const p = montar({ agora: "2027-01-04T07:40", abre: "04/01/2027", esperaDeVerdade: true });
+    p.desenharVaga();
+    const antes = p.texto();
+    assert.match(antes, /^As vagas abrem hoje, às 8h da manhã/);
+    p[espera]();
+    assert.match(p.texto(), espera === "mostrarEstadoLiberandoVagas" ? /^Liberando vagas/ : /^Não foi possível atualizar a agenda/);
+    // A agenda volta igual: mesma situacao, mesmo texto de antes.
+    p.desenharVaga();
+    assert.equal(p.texto(), antes, espera);
+  }
 });
 
 test("a pagina nasce com o cartao e sem o formulario, e nao espera para sempre", () => {
@@ -364,8 +421,61 @@ test("os minutos so aparecem na ultima hora e so mudam quando o minuto muda", ()
 
 test("a pagina inicial fica sem os quadrados e sem as noticias, com o essencial em links", () => {
   assert.doesNotMatch(site, /servico-card|posts-guiadorg|guiadorg\.com\.br/);
+  // "Antes de vir": o que levar, como chegar e o WhatsApp das duvidas, em linhas de lista.
   const links = /<nav class="links-rodape" aria-label="Mais informações">([\s\S]*?)<\/nav>/.exec(site)[1];
-  for (const destino of ["/cin/documentos/", "/cin/como-agendar/", "/duvidas.html", "/cin/"]) {
-    assert.ok(links.includes(`href="${destino}"`), destino);
+  assert.match(links, /<h2>Antes de vir<\/h2>/);
+  for (const destino of ["/cin/documentos/", "https://www.google.com/maps/", "https://wa.me/5535984215361"]) {
+    assert.ok(links.includes(`href="${destino}`), destino);
   }
+  // Os outros destinos de sempre continuam na pagina: no topo e no rodape.
+  const marcacao = site.replace(/<script[\s\S]*?<\/script>/g, "");
+  for (const destino of ["/cin/documentos/", "/cin/como-agendar/", "/duvidas.html", "/cin/"]) {
+    assert.ok(marcacao.includes(`href="${destino}"`), destino);
+  }
+  // O WhatsApp deixou de flutuar por cima do conteudo.
+  assert.doesNotMatch(site, /zap-duvidas|position: fixed; right:/);
+});
+
+test("sem vaga, a tela diz quantas vagas a proxima abertura traz e para quais dias", () => {
+  const p = montar({ agora: "2026-12-27T16:00", abre: "04/01/2027" });
+  p.proxima({ dataISO: "2027-01-04", de: "2027-01-04", ate: "2027-01-08", dias: 5, vagas: 50 });
+  p.desenharVaga();
+  assert.match(p.texto(), /Faltam 8 dias\. Serão 50 vagas, para os dias 4 a 8 de janeiro\. Até lá, a Câmara não faz RG\./);
+
+  // Servidor antigo, sem o campo: a frase some e o resto fica igual.
+  const antigo = montar({ agora: "2026-12-27T16:00", abre: "04/01/2027" });
+  antigo.desenharVaga();
+  assert.match(antigo.texto(), /Faltam 8 dias\. Até lá, a Câmara não faz RG\./);
+
+  // O numero e de outra abertura (copia velha no caminho): nao entra na tela.
+  const outra = montar({ agora: "2026-12-27T16:00", abre: "11/01/2027" });
+  outra.proxima({ dataISO: "2027-01-04", de: "2027-01-04", ate: "2027-01-08", vagas: 50 });
+  outra.desenharVaga();
+  assert.doesNotMatch(outra.texto(), /Serão|Será/);
+
+  // Semana lotada: a frase que importa e a da vaga cancelada.
+  const lotada = montar({ agora: "2027-01-05T11:00", abre: "11/01/2027", dias: LOTADO });
+  lotada.proxima({ dataISO: "2027-01-11", de: "2027-01-11", ate: "2027-01-15", vagas: 50 });
+  lotada.desenharVaga();
+  assert.doesNotMatch(lotada.texto(), /Serão/);
+});
+
+test("a frase das vagas que abrem concorda em numero e atravessa o mes", () => {
+  const p = montar({ agora: "2027-01-20T10:00", abre: "25/01/2027" });
+  p.proxima({ dataISO: "2027-01-25", de: "2027-01-29", ate: "2027-02-02", vagas: 20 });
+  p.desenharVaga();
+  assert.match(p.texto(), /Serão 20 vagas, para os dias 29 de janeiro a 2 de fevereiro\./);
+  p.proxima({ dataISO: "2027-01-25", de: "2027-01-27", ate: "2027-01-27", vagas: 1 });
+  p.desenharVaga();
+  assert.match(p.texto(), /Será 1 vaga, para o dia 27 de janeiro\./);
+  assert.equal(p.intervaloDeDias("2027-02-01", "2027-02-05"), "1º a 5 de fevereiro");
+});
+
+test("proximaAbertura com formato estranho e ignorada", () => {
+  const p = montar({ agora: "2026-12-27T16:00", abre: "04/01/2027" });
+  const boa = { dataISO: "2027-01-04", de: "2027-01-04", ate: "2027-01-08", vagas: 50 };
+  assert.deepEqual(p.normalizarProximaAbertura({ ...boa, dias: 5, sobra: "x" }), boa);
+  const ruins = [null, undefined, "50", [], {}, { ...boa, vagas: 0 }, { ...boa, vagas: "50" }, { ...boa, vagas: 2.5 }, { ...boa, vagas: 99999 },
+    { ...boa, dataISO: "04/01/2027" }, { ...boa, de: "2027-01-09" }, { ...boa, ate: "<b>" }];
+  for (const ruim of ruins) assert.equal(p.normalizarProximaAbertura(ruim), null, JSON.stringify(ruim));
 });

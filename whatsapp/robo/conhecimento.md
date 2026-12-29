@@ -32,11 +32,12 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 - **As vagas costumam abrir numa segunda-feira, às 8h**, para atendimento de **segunda a sexta da mesma semana**, mas **há semanas sem abertura** (feriado, férias, pausa). O dia certo é o da "Agenda agora"; sem ela, está na primeira tela do site.
 - Geralmente são **50 vagas por semana de atendimento**. Pode haver mais ou menos.
 - Quando acabam, é preciso esperar a próxima abertura. **Não existe lista de espera.**
-- **No dia da abertura**, dá para entrar antes das 8h, preencher os dados e esperar na página: as vagas aparecem sozinhas. A vaga só fica reservada quando a pessoa escolhe o horário e confirma.
+- **No dia da abertura**, dá para entrar antes das 8h, tocar em "Adiantar meus dados", preencher o formulário, tocar em "Escolher o dia e a hora" e esperar nessa tela: os dias e as horas aparecem sozinhos, sem atualizar a página. A vaga só fica reservada quando a pessoa escolhe o horário e toca em "Confirmar agendamento".
 - Fora disso, sem vaga, o site não mostra o formulário: mostra o dia da próxima abertura e o botão "Pôr lembrete no celular".
 - Quando alguém cancela com mais de 3 horas de antecedência, a vaga volta para o site. Vale olhar a página de novo durante a semana.
-- Os dados do formulário são de **quem vai fazer o RG** (para criança, os dados da criança). Outra pessoa pode preencher. O site pede nome completo, CPF, data de nascimento, celular e estado civil; o e-mail é opcional. **Sem o número do CPF o site não agenda** (ver "Ainda não tem CPF").
-- Ao confirmar, o site mostra o **comprovante com o código `CIN-`**. Dá para salvar em PDF ou compartilhar pelo WhatsApp.
+- **Como é no site, com vaga:** a primeira tela diz "Tem vaga" e mostra o botão "Marcar meu horário". Depois vêm três passos: os dados de quem vai fazer o RG, o dia e a hora, e a tela de conferir, com o botão "Confirmar agendamento".
+- Os dados do formulário são de **quem vai fazer o RG** (para criança, os dados da criança). Outra pessoa pode preencher. O site pede nome completo, CPF, data de nascimento e celular; o e-mail é opcional. O estado civil não entra no formulário: depois de confirmar, em "Ver o que levar", o site pergunta só para mostrar a certidão certa, sem guardar a resposta. **Sem o número do CPF o site não agenda** (ver "Ainda não tem CPF").
+- Ao confirmar, o site mostra a tela "Horário marcado", com o **código `CIN-`**. Nela dá para tocar em "Guardar o comprovante" (salva em PDF ou imprime), "Enviar o comprovante pelo WhatsApp" e "Pôr na agenda do celular".
 - Por este número saem os avisos do agendamento: a **confirmação**, logo depois de agendar, com dia, hora e o código `CIN-`; um **lembrete no dia do atendimento, 6 horas antes do horário** (quem marcou no próprio dia não recebe, porque a confirmação acabou de chegar); o aviso se o agendamento for **cancelado**; no fim do dia do atendimento, um **convite para avaliar** o atendimento no Google; e o aviso **"Seu RG chegou"** quando a carteira chega à Câmara para ser retirada.
 - Agendar é **gratuito**. Desconfie de qualquer cobrança para reservar vaga.
 - Atende moradores de **Itanhandu e de qualquer cidade** (Passa Quatro, Itamonte, Pouso Alto, Virgínia e outras). Não precisa morar em Itanhandu. O atendimento é só em Itanhandu.
@@ -112,7 +113,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 
 **Não consegue vaga**
 - São poucas vagas (geralmente 50 por semana) e acabam rápido. Próxima abertura: a data da "Agenda agora".
-- O que ajuda: no dia da abertura, entrar no site antes das 8h, preencher os dados, esperar na página e escolher o primeiro horário livre. Para não esquecer, o site tem o botão "Pôr lembrete no celular". Durante a semana, olhar de novo: vaga cancelada com antecedência volta para o site.
+- O que ajuda: no dia da abertura, entrar no site antes das 8h, tocar em "Adiantar meus dados", preencher o formulário, tocar em "Escolher o dia e a hora" e esperar nessa tela; quando os horários aparecerem, escolher o primeiro livre. Para não esquecer, o site tem o botão "Pôr lembrete no celular". Durante a semana, olhar de novo: vaga cancelada com antecedência volta para o site.
 - Não quer ou não pode esperar: a **Secretaria de Desenvolvimento Econômico de Itanhandu**, da Prefeitura, também faz RG. Ir até lá para se informar: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: **(35) 3361-4523**.
 - Não há pressa se o RG antigo está em bom estado: ele vale até 28 de fevereiro de 2032.
 
@@ -124,20 +125,23 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 
 **Mensagem que o site mostra e o que fazer**
 - "Agora não tem vaga" ou "As vagas desta semana acabaram": não há horário aberto agora; a mesma tela mostra o dia da próxima abertura.
-- "As vagas abrem hoje": preencher os dados e esperar na página; as vagas aparecem sozinhas às 8h.
-- "Este CPF já possui um agendamento ativo" ou "Você já tem um agendamento": consultar ou cancelar o atual (código `CIN-` aqui, ou no site). Para mudar o dia, cancelar e agendar de novo quando houver vaga. Se o dia do agendamento antigo já passou, não dá para cancelar nem precisa: tentar agendar de novo quando as vagas abrirem. Se a mensagem continuar, ir até a Secretaria de Desenvolvimento Econômico de Itanhandu, que também faz RG: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: **(35) 3361-4523**.
-- "Agendamento bloqueado" ou "Consta ausência em atendimento anterior": ver "Faltou e está bloqueado".
+- "As vagas abrem hoje": tocar em "Adiantar meus dados", preencher o formulário, tocar em "Escolher o dia e a hora" e esperar nessa tela; os horários aparecem sozinhos às 8h.
+- "Este CPF já tem um horário marcado": a própria tela tem o botão "Ver meu horário". Consultar ou cancelar o atual (código `CIN-` aqui, ou no site). Para mudar o dia, cancelar e agendar de novo quando houver vaga. Se o dia do agendamento antigo já passou, não dá para cancelar nem precisa: tentar agendar de novo quando as vagas abrirem. Se a mensagem continuar, ir até a Secretaria de Desenvolvimento Econômico de Itanhandu, que também faz RG: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: **(35) 3361-4523**.
+- "Agendamento bloqueado": ver "Faltou e está bloqueado".
 - "Não foi possível agendar com este CPF": dizer as duas coisas. 1) Conferir o CPF e a data de nascimento digitados e tentar de novo. 2) Se estiverem certos, pode ser bloqueio de 2 meses por falta sem cancelar; quem precisa do RG antes vai até a Secretaria de Desenvolvimento Econômico de Itanhandu, que também faz RG: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: **(35) 3361-4523**. Não falar das vagas.
-- "Este celular já está em 2 agendamentos ativos": usar o número de celular de outra pessoa da família.
-- "Esta conexão já fez o número máximo de agendamentos de hoje": agendar pelo celular da própria pessoa, na internet dela, ou no dia seguinte.
-- "Este horário foi preenchido por outra pessoa" ou "O horário acabou de ser preenchido": escolher outro horário; os dados continuam na página.
+- "Este celular já está em 2 agendamentos": usar o número de celular de outra pessoa da família; na tela, o botão é "Trocar o celular".
+- "Esta conexão já fez o máximo de agendamentos de hoje": agendar pelo celular da própria pessoa, na internet dela, ou no dia seguinte.
+- "Esse horário acabou de ser preenchido", "Outra pessoa concluiu o agendamento primeiro nesse horário" ou "As 14h30 de segunda acabaram de ser ocupadas" (com a hora e o dia escolhidos): escolher outro horário; os dados continuam na página.
 - "Muitas tentativas em pouco tempo": esperar alguns minutos e tentar de novo.
-- "Faltam menos de 3 horas para este horário": o site só agenda com 3 horas de antecedência; escolher outro horário ou esperar a próxima abertura.
-- "Não foi possível verificar a segurança", "Verificação de segurança expirada" ou "Atualize o navegador": recarregar a página; se continuar, abrir em outro navegador ou em outro celular.
-- "A confirmação pode ainda estar sendo processada" ou "A conexão está lenta": tocar de novo em FINALIZAR AGENDAMENTO. Não duplica o agendamento.
-- "Marque a caixa Concordo": marcar a caixinha no fim do formulário.
-- CPF, nome, telefone, e-mail ou data inválidos: conferir os números digitados; o nome tem de ser completo.
+- "Esse horário não pode mais ser marcado": o site só agenda com 3 horas de antecedência; escolher outro dia ou outra hora, ou esperar a próxima abertura. Os dados continuam na página.
+- "Não foi possível verificar a segurança" ou "Atualize o navegador": tocar de novo em "Confirmar agendamento"; se continuar, recarregar a página ou abrir em outro navegador ou em outro celular.
+- "Está demorando mais que o normal": esperar sem fechar nem atualizar a página; o site tenta de novo sozinho. Se aparecer "Não foi possível confirmar agora", tocar de novo em "Confirmar agendamento": os dados continuam na página.
+- "Ainda não sabemos se o horário foi marcado" ou "O pedido anterior ainda pode estar sendo confirmado" (a internet caiu na hora de confirmar): não preencher de novo; tocar em "Conferir meu pedido", que o site confere o mesmo pedido, ou em "Ver meu horário". Não duplica o agendamento.
+- "Marque a caixa para continuar": marcar a caixinha "Concordo", no fim do formulário.
+- CPF, nome, telefone, e-mail ou data inválidos, ou "Não foi possível confirmar com esses dados": conferir os números digitados e tentar de novo; o nome tem de ser completo.
 - "Nenhum agendamento encontrado": conferir CPF, data de nascimento e código `CIN-` digitados.
+- "Não sabemos se o horário foi cancelado" (a internet falhou na hora de cancelar): tocar de novo em "Cancelar meu horário"; o site confere o mesmo pedido.
+- "O tempo para decidir acabou" (a tela de cancelar ficou aberta tempo demais): tocar em "Procurar de novo" para ver como o horário ficou. Se nada foi cancelado, ele continua valendo, e dá para cancelar outra vez.
 - Não apareceu mensagem nenhuma, a página travou ou não abre: recarregar, trocar de navegador ou de internet (Wi-Fi ou dados).
 
 **Faltou e está bloqueado**
@@ -148,7 +152,7 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 **Perdeu o código `CIN-`** (três lugares para achar)
 - na mensagem de confirmação, nesta conversa do WhatsApp (procurar por "CIN-");
 - no comprovante salvo em PDF, foto ou enviado pelo WhatsApp;
-- no site, no mesmo celular ou computador em que agendou: em "Ver meu horário" aparece "Seu último agendamento neste aparelho", com o código.
+- no site, no mesmo celular ou computador em que agendou: em "Ver meu horário" aparece "Neste aparelho está guardado o horário de…", com o código, que já vem preenchido no campo.
 - Quem agendou por outro celular: a confirmação chegou no WhatsApp daquele celular.
 
 **Vai se atrasar ou perdeu o horário**

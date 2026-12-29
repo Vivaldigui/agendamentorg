@@ -65,12 +65,15 @@ test("botoes do modal nao dependem de caber lado a lado no celular", () => {
 // ---------------------------------------------------------------------------
 
 test("Ver meu horario e Cancelar ficam logo abaixo da resposta", () => {
-  // Os quadrados do fim da pagina sairam em 23/12/2026: esta linha e o caminho
-  // para quem ja marcou. Vem depois do cartao e antes do formulario.
+  // Os quadrados do fim da pagina sairam em 23/12/2026: este grupo e o caminho
+  // para quem ja marcou. Vem depois da resposta e antes do formulario. Desde a
+  // reformulacao de janeiro de 2027 sao duas linhas de lista, com o titulo
+  // "Ja marcou?"; a seta de cada linha e desenhada no estilo, fora do nome.
   const linha = /<div class="ja-marcou" id="ja-marcou">([\s\S]*?)<\/div>/.exec(sitePublico)?.[1] || "";
+  assert.match(linha, /<h2>Já marcou\?<\/h2>/);
   assert.match(linha, /<button type="button" id="ir-consultar" onclick="abrirAbaConsultar\(\)">Ver meu horário<\/button>/);
-  // "Cancelar" sozinho, lido fora da frase, nao diz o que cancela.
-  assert.match(linha, /<button type="button" id="ir-cancelar" aria-label="Cancelar meu horário" onclick="abrirAbaCancelar\(\)">Cancelar<\/button>/);
+  // "Cancelar" sozinho, lido fora da frase, nao diz o que cancela: o botao diz por extenso.
+  assert.match(linha, /<button type="button" id="ir-cancelar" onclick="abrirAbaCancelar\(\)">Cancelar meu horário<\/button>/);
   const ordem = ['id="banner-vagas"', 'id="ja-marcou"', 'id="secao-novo"'].map((trecho) => sitePublico.indexOf(trecho));
   assert.ok(ordem.every((posicao) => posicao > 0));
   assert.deepEqual([...ordem].sort((a, b) => a - b), ordem);
@@ -82,7 +85,8 @@ test("Voltar so aparece dentro de Consultar e Cancelar", () => {
   assert.match(abas[0], /id="aba-novo"[^>]*type="button"[^>]*onclick="voltarDaConsulta\(\)"/);
   // O nome do botao e o proprio texto; a seta e decorativa.
   const marcacao = sitePublico.slice(sitePublico.indexOf('<div class="abas">'));
-  assert.match(marcacao.slice(0, marcacao.indexOf("</div>")), /<i class="fa-solid fa-arrow-left" aria-hidden="true"><\/i><span class="aba-texto">Voltar<\/span>/);
+  // E a mesma seta do Voltar dos passos.
+  assert.match(marcacao.slice(0, marcacao.indexOf("</div>")), /<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-volta"\/><\/svg><span class="aba-texto">Voltar<\/span>/);
   assert.match(sitePublico, /\.abas \{ display: none;/);
   assert.match(sitePublico, /\.consultando \.abas \{ display: flex; \}/);
   // O foco volta para o botao que a pessoa tinha tocado.
@@ -94,7 +98,7 @@ test("mudarAba mostra uma secao por vez e avisa a pagina que saiu do agendamento
     const classes = new Set();
     return { classes, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), toggle: (c, liga) => { if (liga) classes.add(c); else classes.delete(c); } } };
   };
-  const secoes = { "secao-novo": criar(), "secao-consultar": criar(), "secao-cancelar": criar() };
+  const secoes = { "secao-novo": criar(), "secao-consultar": criar(), "secao-cancelar": criar(), "secao-recusa": criar() };
   const sistema = criar();
   let atualizacoes = 0;
   const mudarAba = new Function("document", "atualizarVisibilidadeAtalhos", `${extrairFuncao(sitePublico, "mudarAba")}; return mudarAba;`)({
@@ -104,9 +108,12 @@ test("mudarAba mostra uma secao por vez e avisa a pagina que saiu do agendamento
   const ativas = () => Object.keys(secoes).filter((id) => secoes[id].classes.has("ativa"));
   mudarAba("cancelar");
   assert.deepEqual([ativas(), sistema.classes.has("consultando")], [["secao-cancelar"], true]);
+  // A recusa nao tem Voltar: os caminhos sao os botoes dela.
+  mudarAba("recusa");
+  assert.deepEqual([ativas(), sistema.classes.has("consultando"), sistema.classes.has("sem-volta")], [["secao-recusa"], true, true]);
   mudarAba("novo");
-  assert.deepEqual([ativas(), sistema.classes.has("consultando")], [["secao-novo"], false]);
-  assert.equal(atualizacoes, 2);
+  assert.deepEqual([ativas(), sistema.classes.has("consultando"), sistema.classes.has("sem-volta")], [["secao-novo"], false, false]);
+  assert.equal(atualizacoes, 3);
 });
 
 test("o link da mensagem abre direto em Cancelar e nao prende quem recarrega", () => {
@@ -134,17 +141,12 @@ test("o link da mensagem abre direto em Cancelar e nao prende quem recarrega", (
 test("controles tocaveis declaram ao menos 44px de altura", () => {
   // .btn-alterar e .acao-atualizar-agenda so existem em estados que a varredura
   // inicial nao alcancou (formulario aberto e banner de erro).
-  const alvos = [
-    /\.agora button \{[^}]*min-height: 50px;/,
-    /\.agora \.outra a \{[^}]*min-height: 44px;/,
-    /\.ja-marcou button \{[^}]*min-height: 44px;/,
-    /\.links-rodape a \{[^}]*min-height: 44px;/,
-    /\.aba \{[^}]*min-height: 44px;/,
-    /\.modal-btn \{[^}]*min-height: 44px;/,
-    /\.btn-alterar \{[^}]*min-height: 44px;/,
-    /\.acao-atualizar-agenda \{[^}]*min-height: 44px;/
-  ];
-  for (const alvo of alvos) assert.match(sitePublico, alvo);
+  const alvos = ["\\.agora button", "\\.agora \\.outra a", "\\.ja-marcou button", "\\.links-rodape a", "\\.aba", "\\.modal-btn", "\\.btn-alterar", "\\.acao-atualizar-agenda"];
+  for (const alvo of alvos) {
+    const regra = new RegExp(`${alvo} \\{[^}]*min-height: (\\d+)px;`).exec(sitePublico);
+    assert.ok(regra, `${alvo}: altura minima nao declarada.`);
+    assert.ok(Number(regra[1]) >= 44, `${alvo}: ${regra[1]}px, abaixo dos 44px.`);
+  }
 
   // touch-action evita o atraso de 300ms e o zoom por duplo toque.
   for (const seletor of ["\\.agora button", "\\.ja-marcou button", "\\.aba"]) {
@@ -152,26 +154,30 @@ test("controles tocaveis declaram ao menos 44px de altura", () => {
   }
 
   // Os controles e os destinos programaticos das transicoes mantem foco visivel.
-  assert.match(sitePublico, /\.btn-principal:focus-visible,[\s\S]*?outline: 3px solid #0f172a;/);
-  for (const id of ["titulo-escolher-dia", "titulo-escolher-horario", "resumo-confirmacao", "titulo-sucesso"]) {
+  assert.match(sitePublico, /\.btn-principal:focus-visible,[\s\S]*?outline: 3px solid var\(--tinta\);/);
+  assert.match(sitePublico, /--tinta: #161B33;/);
+  // A escolha do dia e da hora virou uma tela so (janeiro de 2027): o titulo
+  // "Horarios em..." deixou de existir. Entraram os titulos do passo 1 e de
+  // "O que levar".
+  for (const id of ["titulo-dados", "titulo-escolher-dia", "resumo-confirmacao", "titulo-sucesso", "titulo-levar"]) {
     assert.match(sitePublico, new RegExp(`id="${id}"[^>]*tabindex="-1"`));
   }
   assert.match(extrairFuncao(sitePublico, "mostrarTelaDados"), /focarConteudo\("inp-nome"\)/);
   assert.match(extrairFuncao(sitePublico, "avancarParaDatas"), /focarConteudo\("titulo-escolher-dia"\)/);
   assert.match(extrairFuncao(sitePublico, "selecionarHorarioEConfirmar"), /focarConteudo\("resumo-confirmacao"\)/);
 
-  // Branco sobre #047857 = 5,48:1; o antigo #10b981 dava apenas 2,54:1.
+  // Branco sobre #0E6245 = 7,2:1; o antigo #10b981 dava apenas 2,54:1.
   const luminancia = (hex) => {
     const canais = hex.match(/[0-9a-f]{2}/gi).map((parte) => parseInt(parte, 16) / 255)
       .map((valor) => valor <= 0.04045 ? valor / 12.92 : ((valor + 0.055) / 1.055) ** 2.4);
     return 0.2126 * canais[0] + 0.7152 * canais[1] + 0.0722 * canais[2];
   };
-  const contrasteComBranco = 1.05 / (luminancia("047857") + 0.05);
+  const contrasteComBranco = 1.05 / (luminancia("0E6245") + 0.05);
   assert.ok(contrasteComBranco >= 4.5, `contraste insuficiente: ${contrasteComBranco.toFixed(2)}:1`);
   // O verde saiu do antigo atalho "Primeiro horario livre" (removido em
   // 28/09/2026) e ficou nos botoes "Agendar as HH:MM" do aviso de horario
   // preenchido.
-  assert.match(sitePublico, /\.modal-btn\.livre-agora \{[^}]*background: #047857;[^}]*color: white;/);
+  assert.match(sitePublico, /\.modal-btn\.livre-agora \{[^}]*background: #0E6245;[^}]*color: white;/);
 });
 
 // ---------------------------------------------------------------------------
@@ -190,28 +196,21 @@ test("a barra de carregamento anima transform, nao left", () => {
 
 test("quem pede menos movimento nao recebe animacao infinita", () => {
   const reduzido = blocoMedia("(prefers-reduced-motion: reduce)");
-  for (const seletor of [".loading-bar", ".skeleton-card", ".skeleton-hora", ".confetti-piece", ".ripple-wave"]) {
+  // As animacoes que restam: a barra de espera e a entrada do aviso de vagas.
+  const animados = [...sitePublico.slice(0, sitePublico.indexOf("</style>")).matchAll(/^\s*(\.[\w-]+)[^{}\n]*\{[^{}\n]*animation:/gm)].map((achado) => achado[1]);
+  assert.ok(animados.includes(".loading-bar"), `a leitura dos estilos falhou: ${animados.join(", ")}`);
+  for (const seletor of animados) {
     assert.ok(reduzido.includes(seletor), `${seletor} deveria estar coberto por prefers-reduced-motion.`);
   }
   assert.match(reduzido, /animation: none !important;/);
 });
 
-test("confete e ripple nem chegam a ser criados com movimento reduzido", () => {
-  // So o CSS nao basta: os dois elementos sao removidos no evento animationend,
-  // e com animation: none esse evento nunca dispara. Ficariam para sempre no
-  // DOM — 90 divs fixas no caso do confete.
-  assert.match(sitePublico, /el\.addEventListener\('animationend', \(\) => el\.remove\(\)\)/);
-  assert.match(sitePublico, /r\.addEventListener\('animationend', \(\) => r\.remove\(\)\)/);
-
-  const reduzido = extrairFuncao(sitePublico, "movimentoReduzido");
-  assert.match(reduzido, /matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches/);
-  // Navegador sem matchMedia nao pode quebrar a tela de sucesso.
-  assert.match(reduzido, /typeof window\.matchMedia === "function"/);
-
-  const confete = extrairFuncao(sitePublico, "dispararConfete");
-  assert.match(confete, /^\s*function dispararConfete\(\) \{\s*\n\s*if \(movimentoReduzido\(\)\) return;/);
-  const ripple = extrairFuncao(sitePublico, "inicializarRipple");
-  assert.match(ripple, /if \(movimentoReduzido\(\)\) return;/);
+test("confete, ondinha e brilho de espera sairam do site", () => {
+  // Ficavam na tela de sucesso e nos botoes. Saiu tudo em janeiro de 2027: nada
+  // decorativo se mexe, entao nada fica preso na pagina de quem pede menos
+  // movimento.
+  assert.doesNotMatch(sitePublico, /confett|ripple|skeleton|success-bounce/i);
+  assert.doesNotMatch(sitePublico, /function (dispararConfete|inicializarRipple|movimentoReduzido)\(/);
 });
 
 // ---------------------------------------------------------------------------

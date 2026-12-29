@@ -41,6 +41,7 @@ const {
   parametrosLeituraPublicaValidos
 } = require("./agenda-cache-publica");
 const { avisoPopupPublico } = require("./aviso-popup");
+const { proximaAberturaPublica } = require("./proxima-abertura");
 const {
   TIPO_LIMITE_TELEFONE,
   TIPO_LIMITE_ORIGEM,
@@ -1199,6 +1200,9 @@ async function carregarDisponibilidadePublica() {
       dias,
       horarios: agenda.horarios,
       dataNovasVagas: agenda.dataNovasVagas,
+      // Quantas vagas a proxima abertura traz e para quais dias (null quando o
+      // servidor nao tem como saber). So para o texto da tela sem vaga.
+      proximaAbertura: proximaAberturaPublica(agenda, hoje),
       avisoPopup: agenda.avisoPopup,
       servidorEm: agora,
       totalVagasRestantes: dias.reduce((total, dia) => total + dia.vagas, 0),

@@ -41,7 +41,8 @@ test("a ajuda dos campos tem contraste AA sobre branco", () => {
 test("o vermelho dos botoes e dos avisos tem contraste AA", () => {
   // Era #ef4444: 3,76:1 com a letra branca de "Localizar Agendamento".
   const cor = (nome) => new RegExp(`--${nome}: (#[0-9a-fA-F]{6});`).exec(sitePublico)[1];
-  for (const botao of ["btn-principal.vermelho", "btn-acao-sucesso.vermelho", "modal-btn.perigo"]) {
+  // Os botoes da tela antiga de consulta (.btn-acao-sucesso) sairam em janeiro de 2027.
+  for (const botao of ["btn-principal.vermelho", "modal-btn.perigo"]) {
     assert.ok(sitePublico.includes(`.${botao} { background: var(--danger); color: white; }`), botao);
   }
   const pares = [["danger", "#ffffff"], ["danger-dark", "#ffffff"], ["danger-dark", cor("danger-light")]];
@@ -59,7 +60,8 @@ test("todo botao de letra branca tem contraste AA", () => {
     .filter(([, , regras]) => /(?:^|[\s;])color: (?:white|#fff(?:fff)?);/.test(regras))
     .map(([, seletor, regras]) => [seletor.trim(), /background: (#[0-9a-fA-F]{6}|var\(--[\w-]+\));/.exec(regras)?.[1]])
     .filter(([, fundo]) => fundo);
-  assert.ok(botoes.length >= 9, `So ${botoes.length} botoes encontrados: a leitura dos estilos falhou.`);
+  // Eram 10 ate janeiro de 2027, com os tres da tela antiga de consulta.
+  assert.ok(botoes.length >= 7, `So ${botoes.length} botoes encontrados: a leitura dos estilos falhou.`);
   const fracos = botoes.map(([seletor, fundo]) => [seletor, contraste(cor(fundo), "#ffffff")]).filter(([, valor]) => valor < 4.5);
   assert.deepEqual(fracos.map(([seletor, valor]) => `${seletor} ${valor.toFixed(2)}:1`), []);
 });
@@ -76,7 +78,8 @@ test("quem perdeu o codigo encontra o WhatsApp da Camara nos dois formularios", 
   }
   // O link fica dentro de texto pequeno: sem altura minima, vira alvo de toque
   // dificil justamente para quem tem menos pratica com o celular.
-  assert.match(sitePublico, /\.ajuda-codigo-perdido a \{[^}]*min-height: 44px;/);
+  const altura = /\.ajuda-codigo-perdido a \{[^}]*min-height: (\d+)px;/.exec(sitePublico);
+  assert.ok(altura && Number(altura[1]) >= 44, "o link de codigo perdido precisa de ao menos 44px de altura.");
 });
 
 test("Perdi o horario orienta pelo WhatsApp e avisa do bloqueio, igual no texto e no schema", () => {

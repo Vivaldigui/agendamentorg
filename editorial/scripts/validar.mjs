@@ -51,7 +51,7 @@ export function validarDocumento(documento, contexto) {
     erro(arquivo, "slug", "use letras minúsculas, números e hífens");
   }
   if (pilar && !["", "cin"].includes(dados.slug)) erro(arquivo, "slug", "o pilar usa slug vazio ou cin");
-  if (dados.tipo === "institucional" && !["sobre", "privacidade"].includes(dados.slug)) erro(arquivo, "slug", "institucionais permitidos: sobre ou privacidade");
+  if (dados.tipo === "institucional" && !["sobre", "privacidade", "acessibilidade"].includes(dados.slug)) erro(arquivo, "slug", "institucionais permitidos: sobre, privacidade ou acessibilidade");
 
   for (const campo of ["titulo", "titulo_seo", "descricao", "resposta"]) texto(dados, arquivo, campo);
   if (dados.titulo_seo.length > 60) erro(arquivo, "titulo_seo", "máximo de 60 caracteres");
@@ -97,7 +97,7 @@ export function validarDocumento(documento, contexto) {
   const fontes = new Set(dados.fontes.map((fonte) => new URL(fonte.url).href));
   for (const link of linksMarkdown(corpo)) {
     if (link.startsWith("/")) {
-      if (!/^\/$|^\/avisos\/$|^\/sobre\/$|^\/privacidade\/$|^\/cin\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?$/.test(link)) {
+      if (!/^\/$|^\/avisos\/$|^\/sobre\/$|^\/privacidade\/$|^\/acessibilidade\/$|^\/cin\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)?$/.test(link)) {
         erro(arquivo, "corpo", `link interno fora do formato permitido: ${link}`);
       }
       continue;

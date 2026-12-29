@@ -88,7 +88,7 @@ test("rate limit fresco ignora prefixos x-forwarded-for fornecidos pelo cliente"
   assert.match(fingerprint, /ipOrigemConfiavel\(request\)/);
 });
 
-test("toque no horario pede confirmacao e so entao inicia a criacao transacional", async () => {
+test("toque no horario abre a conferencia, e so o botao dela inicia a criacao transacional", async () => {
   const verificar = extrairFuncao(sitePublico, "verificarDisponibilidadeSlotAtual");
   const renderHoras = extrairFuncao(sitePublico, "renderHoras");
   const selecionar = extrairFuncao(sitePublico, "selecionarHorarioEConfirmar");
@@ -97,21 +97,27 @@ test("toque no horario pede confirmacao e so entao inicia a criacao transacional
   // e continua saindo por callable, sem CDN, com App Check garantido.
   assert.match(verificar, /chamarFuncao\(["']verificarDisponibilidadeSlotCidadao["']/);
 
-  // O toque nao faz uma pre-verificacao remota: abre a confirmacao local e so o
-  // aceite explicito segue para a criacao transacional. A contencao continua
-  // dentro de confirmarAgendamento.
+  // O toque nao faz uma pre-verificacao remota nem envia nada: abre a
+  // conferencia (passo 3, em pagina desde janeiro de 2027; antes era a janela
+  // "Confirmar agendamento?"). So o botao "Confirmar agendamento" dessa tela
+  // segue para a criacao transacional. A contencao continua dentro de
+  // confirmarAgendamento.
   assert.match(renderHoras, /selecionarHorarioEConfirmar\(data,\s*h\)/);
   assert.doesNotMatch(renderHoras, /verificarDisponibilidadeSlotAtual\(data,\s*h\)/);
-  assert.match(selecionar, /const\s+confirmou\s*=\s*await\s+confirmarModalAsync\(\{/);
-  assert.match(selecionar, /titulo:\s*["']Confirmar agendamento\?["']/);
-  assert.match(selecionar, /textoConfirmar:\s*["']Confirmar agendamento["']/);
-  assert.match(selecionar, /textoCancelar:\s*["']Voltar["']/);
-  assert.match(selecionar, /classeConfirmar:\s*["']primario["']/);
-  assert.match(selecionar, /if\s*\(!confirmou\)\s*return;/);
-  assert.match(selecionar, /await\s+confirmarAgendamento\(\)/);
+  assert.doesNotMatch(selecionar, /confirmarModalAsync/);
+  assert.match(selecionar, /focarConteudo\("resumo-confirmacao"\)/);
+  // A unica chamada de envio dentro do toque e a do aviso de horarios livres,
+  // onde o botao ja dizia o dia e a hora.
+  assert.equal((selecionar.match(/confirmarAgendamento\(/g) || []).length, 1);
+  assert.match(selecionar, /if\s*\(jaConfirmado\)\s*await\s+confirmarAgendamento\(\);/);
+  assert.match(sitePublico, /<button type="button" class="btn-principal verde" id="btnFinalizar" onclick="confirmarAgendamento\(\)">Confirmar agendamento<\/button>/);
+  assert.match(sitePublico, /O horário só fica reservado depois que você confirma\./);
+  // Toque duplo no botao nao manda dois pedidos: ele trava antes da primeira
+  // chamada ao servidor.
+  const envio = extrairFuncao(sitePublico, "confirmarAgendamento");
   assert.ok(
-    selecionar.indexOf("confirmarModalAsync") < selecionar.indexOf("dataSel = data"),
-    "a escolha so pode alterar o estado depois da confirmacao"
+    envio.indexOf("btn.disabled = true;") !== -1 && envio.indexOf("btn.disabled = true;") < envio.indexOf('await chamarFuncao("criarAgendamentoCidadao"'),
+    "o botao precisa travar antes do envio"
   );
   assert.match(selecionar, /finally\s*\{\s*selecionandoHora\s*=\s*false;/);
   assert.ok(
@@ -137,12 +143,10 @@ test("toque no horario pede confirmacao e so entao inicia a criacao transacional
   const confirmar = extrairFuncao(sitePublico, "confirmarAgendamento");
   assert.match(confirmar, /guardarAgendamentoLocalmente\([^)]+\);[\s\S]*?limparDadosAgendamentoPersistidos\(\);/);
 
-  const confirmarModal = extrairFuncao(sitePublico, "confirmarModalAsync");
-  assert.match(confirmarModal, /classeConfirmar\s*=\s*["']perigo["']/);
-  assert.match(confirmarModal, /classe:\s*classeConfirmar/);
-  assert.match(confirmarModal, /textoCancelar[\s\S]*?resolve\(false\)/);
-  assert.match(confirmarModal, /onDismiss:\s*\(\)\s*=>\s*resolve\(false\)/);
-  assert.match(sitePublico, /Ao tocar em um horário, confira a data e a hora antes de confirmar\./);
+  // A janela de confirmar (confirmarModalAsync) saiu da pagina em janeiro de
+  // 2027: a conferencia, a decisao de cancelar e as recusas viraram paginas.
+  assert.doesNotMatch(sitePublico, /function confirmarModalAsync/);
+  assert.match(sitePublico, /num horário\. Você confere antes de confirmar\./);
 });
 
 test("codigos de erro das callables aceitam o prefixo functions do SDK web", () => {

@@ -11,6 +11,17 @@ export function esc(valor) {
     .replaceAll("'", "&#39;");
 }
 
+// Onde o texto pode e onde não pode mudar de linha. Recebe texto que já passou por esc().
+// - Endereço de e-mail não tem espaço: sem um ponto de quebra depois do "@", ele passa da
+//   largura de um celular pequeno.
+// - Telefone e CEP são o contrário: ficam inteiros, para ninguém ler "98421-" numa linha e
+//   "5361" na outra.
+export function quebravel(html) {
+  return String(html)
+    .replace(/([A-Za-z0-9._%+-]+@)(?=[A-Za-z0-9-]+\.[A-Za-z0-9.-]+)/g, "$1<wbr>")
+    .replace(/\(\d{2}\) \d{4,5}-\d{4}|\b\d{4,5}-\d{4}\b|\b\d{5}-\d{3}\b/g, '<span class="inteiro">$&</span>');
+}
+
 export function semAcentos(valor) {
   return String(valor ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }

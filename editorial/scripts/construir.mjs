@@ -9,7 +9,7 @@ import MarkdownIt from "markdown-it";
 import { pluginContainers } from "./containers.mjs";
 import { extrairFaq } from "./faq.mjs";
 import { validarColecao, validarDocumento } from "./validar.mjs";
-import { caminhoDocumento, gravarTexto, listarMarkdown, slugifyHeading, urlAbsoluta, esc, dataISO } from "./util.mjs";
+import { caminhoDocumento, gravarTexto, listarMarkdown, slugifyHeading, urlAbsoluta, esc, dataISO, quebravel } from "./util.mjs";
 import { renderizarGuia } from "../modelos/guia.mjs";
 import { renderizarPilar } from "../modelos/pilar.mjs";
 import { renderizarAviso } from "../modelos/aviso.mjs";
@@ -21,7 +21,9 @@ import { gerarPendencias } from "./pendencias.mjs";
 const DIRETORIO_ATUAL = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ_EDITORIAL = path.resolve(DIRETORIO_ATUAL, "..");
 const ARQUIVOS_RAIZ = ["404.html", "robots.txt", "sitemap.xml"];
-const DIRETORIOS_GERADOS = ["cin", "avisos", "blog", "sobre", "privacidade"];
+const DIRETORIOS_GERADOS = ["cin", "avisos", "blog", "sobre", "privacidade", "acessibilidade"];
+// Páginas escritas à mão, fora deste gerador, para onde o topo e o rodapé apontam.
+const PAGINAS_DO_SITE = new Set(["/", "/duvidas.html"]);
 
 async function json(arquivo) {
   return JSON.parse(await fs.readFile(arquivo, "utf8"));
@@ -44,6 +46,7 @@ export function criarMarkdown(publicDir) {
     const { largura, altura } = dimensoesImagem(path.join(publicDir, src.replace(/^\/+/, "")));
     return `<img src="${esc(src)}" alt="${esc(tokens[idx].content)}" width="${largura}" height="${altura}" loading="lazy" decoding="async">`;
   };
+  md.renderer.rules.text = (tokens, idx) => quebravel(md.utils.escapeHtml(tokens[idx].content));
   md.renderer.rules.table_open = (tokens, idx) => `<div class="tabela-rolavel"><table><caption>${esc(tokens[idx].meta?.caption ?? "Informações do serviço")}</caption>\n`;
   md.renderer.rules.th_open = () => '<th scope="col">';
   md.renderer.rules.table_close = () => "</table></div>\n";
@@ -161,7 +164,11 @@ export async function construir({ raizEditorial = RAIZ_EDITORIAL, saida, incluir
     cin: documentos.some((item) => item.pilar),
     avisos: documentos.some((item) => item.dados.tipo === "aviso"),
     sobre: documentos.some((item) => item.dados.tipo === "institucional" && item.dados.slug === "sobre"),
-    privacidade: documentos.some((item) => item.dados.tipo === "institucional" && item.dados.slug === "privacidade")
+    privacidade: documentos.some((item) => item.dados.tipo === "institucional" && item.dados.slug === "privacidade"),
+    acessibilidade: documentos.some((item) => item.dados.tipo === "institucional" && item.dados.slug === "acessibilidade"),
+    // Os dois caminhos do guia que o rodapé de todas as páginas oferece.
+    comoAgendar: documentos.some((item) => item.dados.tipo === "guia" && item.dados.slug === "como-agendar"),
+    documentos: documentos.some((item) => item.dados.tipo === "guia" && item.dados.slug === "documentos")
   };
   const gerados = [];
   for (const documento of documentos) {
@@ -189,7 +196,7 @@ export async function construir({ raizEditorial = RAIZ_EDITORIAL, saida, incluir
   }
 
   const tecnicos = [
-    ["/404.html", path.join(destino, "404.html"), renderizarErro404(servico, linksInstitucionais.cin)],
+    ["/404.html", path.join(destino, "404.html"), renderizarErro404(servico, linksInstitucionais)],
     ["/sitemap.xml", path.join(destino, "sitemap.xml"), sitemap(config, documentos.filter((item) => item.dados.status === "aprovado"), avisos.some((item) => item.dados.status === "aprovado"))],
     ["/robots.txt", path.join(destino, "robots.txt"), incluirRascunhos ? "User-agent: *\nDisallow: /" : `User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: ${urlAbsoluta(config.urlBase, "/sitemap.xml")}`]
   ];
@@ -206,7 +213,7 @@ export async function construir({ raizEditorial = RAIZ_EDITORIAL, saida, incluir
   const entradas = new Map(gerados.map((item) => [item.caminho, 0]));
   for (const item of gerados) {
     for (const link of extrairLinksHtml(item.html)) {
-      if (link !== "/" && !entradas.has(link) && !/^\/assets\//.test(link)) throw new Error(`${item.caminho}: link gerado sem destino: ${link}`);
+      if (!PAGINAS_DO_SITE.has(link) && !entradas.has(link) && !/^\/(?:assets|icons)\//.test(link)) throw new Error(`${item.caminho}: link gerado sem destino: ${link}`);
       if (entradas.has(link)) entradas.set(link, entradas.get(link) + 1);
     }
   }

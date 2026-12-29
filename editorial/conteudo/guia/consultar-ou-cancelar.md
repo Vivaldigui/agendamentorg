@@ -7,7 +7,7 @@ titulo_seo: "Consultar ou cancelar agendamento de RG/CIN em Itanhandu"
 descricao: "Use CPF, data de nascimento e o código CIN- do comprovante para consultar ou cancelar. Veja também o que acontece se faltar sem cancelar o horário."
 resposta: "Para consultar ou cancelar um agendamento, informe no site o CPF, a data de nascimento e o código CIN- do comprovante. O mesmo código chega na confirmação enviada pelo WhatsApp logo depois de agendar. O telefone não serve no lugar do código. Se você não puder comparecer, cancele para que o horário volte a ficar disponível para outra pessoa."
 publicado: 2026-09-11
-atualizado: 2026-12-23
+atualizado: 2026-12-28
 conferido: 2026-09-11
 conferido_por: "Responsável pelo projeto — aprovação registrada em conversa; conferência técnica por OpenAI Codex"
 cluster: agendamento
@@ -27,11 +27,11 @@ Use o CPF e a data de nascimento da pessoa agendada. Tenha também o código ini
 
 ## Consultar, passo a passo
 
-Na primeira tela do site, ao lado de "Já marcou?", toque em **Ver meu horário**. Preencha CPF, data de nascimento e o código do comprovante. No mesmo celular ou computador em que o agendamento foi feito, o site já preenche o código.
+Na primeira tela do site, em "Já marcou?", toque em **Ver meu horário**. Preencha CPF, data de nascimento e o código do comprovante e toque em **Procurar meu horário**. No mesmo celular ou computador em que o agendamento foi feito, o site já preenche o código.
 
 ## Cancelar, passo a passo
 
-Na primeira tela do site, ao lado de "Já marcou?", toque em **Cancelar**. Preencha CPF, data de nascimento e o código do comprovante. Confira se o horário exibido é o seu e confirme o cancelamento. Depois disso, o horário pode voltar à agenda.
+Na primeira tela do site, em "Já marcou?", toque em **Cancelar meu horário**. Preencha CPF, data de nascimento e o código do comprovante e toque em **Procurar meu horário**. Confira se o horário exibido é o seu e toque de novo em **Cancelar meu horário**. Se desistir de cancelar, toque em **Ficar com meu horário**. Depois do cancelamento, o horário pode voltar à agenda.
 
 ## Perdi o código do comprovante
 

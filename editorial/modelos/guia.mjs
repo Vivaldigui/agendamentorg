@@ -1,10 +1,13 @@
-import { esc, formatarData, caminhoDocumento } from "../scripts/util.mjs";
+import { esc, quebravel, formatarData, caminhoDocumento } from "../scripts/util.mjs";
 import { paginaBase } from "./base.mjs";
+import { ajudaZapHtml } from "./moldura.mjs";
 import { jsonLdDocumento } from "./jsonld.mjs";
 
 export function datas(dados) {
-  const conferido = dados.conferido ? ` · Informações conferidas em ${formatarData(dados.conferido)}` : "";
-  return `<p class="datas-conteudo">Publicado em ${formatarData(dados.publicado)} · Atualizado em ${formatarData(dados.atualizado)}${conferido}</p>`;
+  const partes = [`Atualizado em ${formatarData(dados.atualizado)}.`];
+  if (dados.conferido) partes.push(`Informações conferidas em ${formatarData(dados.conferido)}.`);
+  partes.push(`Publicado em ${formatarData(dados.publicado)}.`);
+  return `<p class="datas-conteudo">${partes.join(" ")}</p>`;
 }
 
 function ficha(servico) {
@@ -39,34 +42,55 @@ export function fontesHtml(fontes) {
 export function relacionadosHtml(documento, documentos) {
   const relacionados = documento.dados.relacionados.map((slug) => documentos.find((item) => item.dados.slug === slug)).filter(Boolean);
   if (!relacionados.length) return "";
-  return `<section class="relacionados"><h2>Leia também</h2><ul>${relacionados.map((item) => `<li><a href="${caminhoDocumento(item)}">${esc(item.dados.titulo)}</a></li>`).join("")}</ul></section>`;
+  return `<section class="relacionados"><h2>Leia também</h2><ul class="lista">${relacionados.map((item) => `<li><a href="${caminhoDocumento(item)}">${esc(item.dados.titulo)}</a></li>`).join("")}</ul></section>`;
 }
 
-export function renderizarGuia({ documento, documentos, config, servico, ctas, renderizado, faq, md, linksInstitucionais, aposConteudo = "" }) {
+// O próximo passo: uma frase e um botão. No computador, uma cópia fica no quadro da direita.
+export function ctaHtml(cta, noLado = false) {
+  const miolo = `<p>${esc(cta.texto)}</p><a class="botao-guia" href="${esc(cta.destino)}">${esc(cta.rotulo ?? "Ver se tem vaga")}</a>`;
+  return noLado
+    ? `<div class="cta-guia so-pc">${miolo}</div>`
+    : `<aside class="cta-guia" aria-label="Próximo passo">${miolo}</aside>`;
+}
+
+// O corpo de uma página de leitura. No celular, uma coluna na ordem abaixo; no computador,
+// o texto à esquerda e o quadro (índice e próximo passo) à direita.
+export function corpoLeitura({ datasHtml, resposta, indice, cta, conteudo, depois = "" }) {
+  return `${datasHtml}
+        <div class="duas">
+          <p class="resposta-direta">${quebravel(esc(resposta))}</p>
+          <div class="lado">${indiceHtml(indice)}${cta ? ctaHtml(cta, true) : ""}</div>
+          <div class="conteudo-editorial">${conteudo}</div>
+          ${depois}
+        </div>`;
+}
+
+export function renderizarGuia({ documento, documentos, config, servico, ctas, renderizado, faq, md, linksInstitucionais, aposConteudo = "", indiceExtra = [] }) {
   const caminho = caminhoDocumento(documento);
   const cta = ctas[documento.dados.cta];
   const breadcrumb = [{ nome: "Início", caminho: "/" }, { nome: "Guia da CIN", caminho: "/cin/" }];
   if (!documento.pilar) breadcrumb.push({ nome: documento.dados.titulo, caminho });
-  const conteudo = `<article>
-      <h1>${esc(documento.dados.titulo)}</h1>
-      ${datas(documento.dados)}
-      <div class="resposta-direta">${esc(documento.dados.resposta)}</div>
-      ${ficha(servico)}
-      ${indiceHtml(renderizado.indice)}
-      <div class="conteudo-editorial">${renderizado.html}</div>
-      ${aposConteudo}
-      <aside class="cta-guia" aria-label="Próximo passo"><p>${esc(cta.texto)}</p><a class="botao-guia" href="${esc(cta.destino)}">${esc(cta.rotulo ?? "Ver datas disponíveis")}</a></aside>
-      ${faqHtml(faq, md)}
-      ${fontesHtml(documento.dados.fontes)}
-      ${relacionadosHtml(documento, documentos)}
-    </article>`;
+  const corpo = corpoLeitura({
+    datasHtml: datas(documento.dados),
+    resposta: documento.dados.resposta,
+    indice: [...renderizado.indice, ...indiceExtra],
+    cta,
+    conteudo: renderizado.html,
+    depois: `${aposConteudo}
+          ${ctaHtml(cta)}
+          ${faqHtml(faq, md)}
+          ${ajudaZapHtml()}
+          ${ficha(servico)}
+          ${fontesHtml(documento.dados.fontes)}
+          ${relacionadosHtml(documento, documentos)}`
+  });
   return paginaBase({
     config,
     meta: documento.dados,
     caminho,
     jsonld: jsonLdDocumento(documento, config, servico, faq),
     breadcrumb,
-    conteudo,
+    corpo,
     servico,
     linksInstitucionais
   });

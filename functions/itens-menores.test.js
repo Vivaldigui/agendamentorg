@@ -60,13 +60,14 @@ function montarDisponibilidade(vagas, agendamentos, agora = "2026-10-16T10:00") 
   return new Function(
     "db", "carregarAgenda", "agoraSaoPauloInput", "hojeSaoPauloISO", "vagaContaNoSite", "horariosParaData",
     "gradeDetalhadaParaData", "horarioAceitaAgendamento", "fimAtualizacaoRapida", "cacheControlAgendaPublica",
-    "slotRepresentaOcupacaoAtual",
+    "slotRepresentaOcupacaoAtual", "proximaAberturaPublica",
     `${extrairFuncao(backend, "carregarDisponibilidadePublica")}; return carregarDisponibilidadePublica;`
   )(
     db, async () => agenda, () => agora, () => agora.slice(0, 10),
     new Function(`${extrairFuncao(backend, "vagaContaNoSite")}; return vagaContaNoSite;`)(),
     grade.horariosParaData, grade.gradeDetalhadaParaData, montarHorarios(agora).horarioAceitaAgendamento,
-    cache.fimAtualizacaoRapida, cache.cacheControlAgendaPublica, ocupacao
+    cache.fimAtualizacaoRapida, cache.cacheControlAgendaPublica, ocupacao,
+    require("./proxima-abertura").proximaAberturaPublica
   );
 }
 

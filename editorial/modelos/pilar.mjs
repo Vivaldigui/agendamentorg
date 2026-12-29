@@ -13,7 +13,13 @@ export function renderizarPilar(opcoes) {
   const grupos = Object.entries(NOMES_CLUSTER).map(([cluster, nome]) => {
     const itens = filhas.filter((item) => item.dados.cluster === cluster);
     if (!itens.length) return "";
-    return `<section><h3>${esc(nome)}</h3><ul>${itens.map((item) => `<li><a href="${caminhoDocumento(item)}">${esc(item.dados.titulo)}</a></li>`).join("")}</ul></section>`;
+    return `<section><h3>${esc(nome)}</h3><ul class="lista">${itens.map((item) => `<li><a href="${caminhoDocumento(item)}">${esc(item.dados.titulo)}</a></li>`).join("")}</ul></section>`;
   }).filter(Boolean).join("");
-  return renderizarGuia({ ...opcoes, aposConteudo: `<div class="lista-pilar">${grupos}</div>` });
+  if (!grupos) return renderizarGuia(opcoes);
+  // As páginas do guia ganham título próprio e entram em "Nesta página".
+  return renderizarGuia({
+    ...opcoes,
+    aposConteudo: `<section aria-labelledby="paginas-do-guia"><h2 id="paginas-do-guia">Páginas do guia</h2><div class="lista-pilar">${grupos}</div></section>`,
+    indiceExtra: [{ id: "paginas-do-guia", texto: "Páginas do guia" }]
+  });
 }

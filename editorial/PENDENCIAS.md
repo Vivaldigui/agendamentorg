@@ -17,6 +17,16 @@ Nenhuma pendência.
 - Páginas afetadas: `/privacidade/`
 - Campo em servico.json: `fatos.privacidade_base_legal`
 
+### O convite para avaliar o atendimento cabe na declaração única do formulário, que fala em uso dos dados só para o atendimento do RG, ou a Câmara prefere um aceite separado?
+
+- Páginas afetadas: `/privacidade/`
+- Campo em servico.json: definir um fato explícito antes de aprovar
+
+### O prédio tem entrada sem degraus, banheiro acessível e atendimento prioritário? Quem recebe os pedidos de apoio e com quanta antecedência?
+
+- Páginas afetadas: `/acessibilidade/`
+- Campo em servico.json: definir um fato explícito antes de aprovar
+
 ### Quais outros destinatários, condições contratuais e prazos de retenção se aplicam além do Firebase/Google Cloud e reCAPTCHA identificados no código?
 
 - Páginas afetadas: `/privacidade/`
@@ -26,6 +36,11 @@ Nenhuma pendência.
 
 - Páginas afetadas: nenhuma; decisão ou pesquisa futura
 - Campo em servico.json: `fatos.correcao_prazo`
+
+### Quem não consegue usar o site pode marcar o horário de outro jeito? Em quantos dias a Câmara responde a esses avisos?
+
+- Páginas afetadas: `/acessibilidade/`
+- Campo em servico.json: definir um fato explícito antes de aprovar
 
 ## Prefeituras vizinhas
 

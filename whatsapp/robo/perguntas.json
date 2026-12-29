@@ -1603,7 +1603,7 @@
         ]
       },
       "deve": [
-        "FINALIZAR|recarreg|navegador|de novo"
+        "Confirmar agendamento|Conferir meu pedido|recarreg|navegador|de novo|esper"
       ]
     },
     {
@@ -1674,6 +1674,72 @@
       ],
       "nao_deve": [
         "navegador|recarreg"
+      ]
+    },
+    {
+      "id": "err-12",
+      "categoria": "erro_site",
+      "mensagem": "aparece que este cpf ja tem um horario marcado",
+      "deve": [
+        "cancel|consult|Ver meu hor[aá]rio",
+        "CIN-|c[oó]digo|consultar-ou-cancelar"
+      ]
+    },
+    {
+      "id": "err-13",
+      "categoria": "erro_site",
+      "mensagem": "apareceu ainda nao sabemos se o horario foi marcado, e agora?",
+      "vagas": {
+        "totalVagasRestantes": 5,
+        "dias": [
+          {
+            "data": "DIA+1",
+            "horarios": [
+              "14:30",
+              "15:00"
+            ]
+          }
+        ]
+      },
+      "deve": [
+        "Conferir meu pedido|Ver meu hor[aá]rio",
+        "n[aã]o (preench|duplic|precisa)"
+      ]
+    },
+    {
+      "id": "err-14",
+      "categoria": "erro_site",
+      "mensagem": "escolhi a hora e diz que esse horario nao pode mais ser marcado",
+      "vagas": {
+        "totalVagasRestantes": 5,
+        "dias": [
+          {
+            "data": "DIA+1",
+            "horarios": [
+              "14:30",
+              "15:00"
+            ]
+          }
+        ]
+      },
+      "deve": [
+        "3 horas|outr[oa] (dia|hora|hor[aá]rio)"
+      ]
+    },
+    {
+      "id": "err-15",
+      "categoria": "erro_site",
+      "mensagem": "fui cancelar e apareceu nao sabemos se o horario foi cancelado",
+      "deve": [
+        "Cancelar meu hor[aá]rio|de novo|novamente|outra vez"
+      ]
+    },
+    {
+      "id": "err-16",
+      "categoria": "erro_site",
+      "mensagem": "na hora de cancelar diz que o tempo para decidir acabou",
+      "deve": [
+        "Procurar de novo|procur|de novo|novamente|outra vez"
       ]
     },
     {

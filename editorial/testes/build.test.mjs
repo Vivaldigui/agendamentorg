@@ -79,7 +79,12 @@ test("HTML gerado é isolado, acessível e fica dentro do orçamento", async (t)
     assert.match(img, /\bwidth="\d+"/);
     assert.match(img, /\bheight="\d+"/);
   }
-  assert.match(css, /min-height:\s*44px/);
+  // Áreas de toque: toda altura mínima declarada em px tem 44 ou mais. Fica de fora só o que
+  // vale para mouse (pointer: fine), que não é toque.
+  const semMouse = css.replace(/@media[^{]*\(pointer:\s*fine\)[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "");
+  const alturas = [...semMouse.matchAll(/min-height:\s*(\d+(?:\.\d+)?)px/g)].map((item) => Number(item[1]));
+  assert.ok(alturas.length >= 5, "o CSS deixou de declarar as alturas de toque");
+  assert.deepEqual(alturas.filter((px) => px < 44), [], "altura de toque abaixo de 44 px");
   assert.match(css, /prefers-reduced-motion/);
 });
 

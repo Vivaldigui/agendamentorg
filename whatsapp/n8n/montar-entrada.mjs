@@ -158,8 +158,8 @@ const OPCOES_FIXAS = {
   ].join('\n'),
   6: [
     'O que apareceu na tela?',
-    '• *Agora não tem vaga*: a mesma tela mostra o dia em que abrem as próximas. Nesse dia, entre antes das 8h e preencha os dados.',
-    '• *CPF já tem agendamento*: responda *3*.',
+    '• *Agora não tem vaga*: a mesma tela mostra o dia em que abrem as próximas. Nesse dia, entre antes das 8h e toque em *Adiantar meus dados*.',
+    '• *Este CPF já tem um horário marcado*: responda *3*.',
     '• *Agendamento bloqueado*: houve falta; a data de liberação está na tela.',
     '• *Limite do celular*: use o número de outra pessoa da família.',
     'Não pode esperar? A *Secretaria de Desenvolvimento Econômico* também faz RG. Vá até lá para se informar: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h. Telefone: (35) 3361-4523.',

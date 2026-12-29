@@ -16,7 +16,7 @@ export function renderizarIndiceAvisos({ avisos, config, servico, linksInstituci
     caminho: "/avisos/",
     jsonld: jsonLdIndiceAvisos(config, servico),
     breadcrumb: [{ nome: "Início", caminho: "/" }, { nome: "Avisos", caminho: "/avisos/" }],
-    conteudo: `<article><h1>${meta.titulo}</h1><div class="resposta-direta">Mudanças pontuais no atendimento e nas regras da CIN são publicadas aqui com data e fonte.</div><ul>${lista}</ul></article>`,
+    corpo: `<p class="resposta-direta">Mudanças pontuais no atendimento e nas regras da CIN são publicadas aqui com data e fonte.</p><ul class="lista">${lista}</ul>`,
     servico,
     linksInstitucionais
   });

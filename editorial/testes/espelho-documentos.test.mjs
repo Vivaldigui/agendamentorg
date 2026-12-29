@@ -20,18 +20,20 @@ function extrairFuncao(codigo, nome) {
   throw new Error(`Fim da função ${nome} não encontrado`);
 }
 
-test("as quatro superficies da home espelham categorias definidas em servico.json", async () => {
+test("as tres listas de documentos da home espelham categorias definidas em servico.json", async () => {
   const html = await fs.readFile(path.resolve(RAIZ, "..", "public", "index.html"), "utf8");
-  // Desde que os documentos sairam da tela de preenchimento, a lista visivel da
-  // home e a da tela de sucesso (#sucesso-docs).
-  const inicioSucesso = html.indexOf('id="sucesso-docs"');
-  assert.notEqual(inicioSucesso, -1, "tela de sucesso nao encontrada");
-  const inicioChecklist = html.indexOf('<div class="docs-container">', inicioSucesso);
-  assert.notEqual(inicioChecklist, -1, "lista de documentos da tela de sucesso nao encontrada");
+  // Desde janeiro de 2027 a lista visivel da home e a pagina "O que levar"
+  // (#secao-levar), aberta do comprovante e de "Ver meu horario". Ela tomou o
+  // lugar da lista da tela de sucesso e da janela "Documentos necessarios". As
+  // outras duas sao o texto enviado pelo WhatsApp e o comprovante de imprimir.
+  const inicioLevar = html.indexOf('<div class="secao" id="secao-levar">');
+  assert.notEqual(inicioLevar, -1, "pagina O que levar nao encontrada");
+  const inicioChecklist = html.indexOf('<ul class="docs"', inicioLevar);
+  assert.notEqual(inicioChecklist, -1, "lista de documentos de O que levar nao encontrada");
   const fimChecklist = html.indexOf("</ul>", inicioChecklist);
+  assert.equal(html.includes("function abrirDocumentosNecessarios("), false, "a janela de documentos nao deve voltar: a lista e uma so");
   const superficies = [
     html.slice(inicioChecklist, fimChecklist),
-    extrairFuncao(html, "abrirDocumentosNecessarios"),
     extrairFuncao(html, "documentosTexto"),
     extrairFuncao(html, "documentosComprovanteHTML")
   ].map(semAcentos);

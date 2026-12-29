@@ -386,7 +386,8 @@ test("carregarConfig usa metadados HTTP e mantem retorno compativel com o retry"
 });
 
 test("estados de liberacao, lotacao e erro tecnico sao distintos e sem total fixo", () => {
-  assert.match(sitePublico, /Liberando vagas, mantenha esta p[aá]gina aberta/);
+  assert.match(sitePublico, /abrindo \? "Liberando vagas" : "Vendo se tem vaga"/);
+  assert.match(sitePublico, /Mantenha esta p[aá]gina aberta\. Os dias aparecem em instantes\./);
   assert.match(sitePublico, /As vagas\$\{daSemana\} acabaram/);
   assert.match(sitePublico, /N[aã]o foi poss[ií]vel atualizar a agenda/);
   assert.doesNotMatch(sitePublico, /40\s+vagas/i);

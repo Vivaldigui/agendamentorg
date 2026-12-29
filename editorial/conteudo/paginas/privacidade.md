@@ -7,7 +7,7 @@ titulo_seo: "Privacidade no agendamento da CIN em Itanhandu"
 descricao: "Entenda quais dados são usados no agendamento da CIN em Itanhandu, para que servem, por quanto tempo ficam guardados e quais informações ainda serão definidas."
 resposta: "O agendamento usa nome, CPF, data de nascimento, telefone e e-mail opcional para administrar o atendimento. Uma rotina mensal remove identificadores de registros elegíveis com pelo menos seis meses, com exceções descritas abaixo. A Secretaria recebe solicitações pelo e-mail secretaria@itanhandu.cam.mg.gov.br enquanto a Câmara implanta suas rotinas de proteção de dados."
 publicado: 2026-09-11
-atualizado: 2026-10-16
+atualizado: 2026-12-28
 conferido_por: "OpenAI Codex (rascunho não conferido)"
 cluster: regras-e-contexto
 escopos: [local]
@@ -34,7 +34,11 @@ O formulário coleta nome, CPF, data de nascimento e telefone. O e-mail é opcio
 
 Os dados são usados para organizar a agenda do Posto de Identificação, confirmar a ocupação do horário e permitir que a própria pessoa consulte ou cancele o agendamento.
 
-Quem informar e-mail pode, se quiser, marcar uma caixa separada para receber depois do atendimento um convite para avaliar o atendimento da Câmara no Google. Sem essa marcação, o e-mail é usado só para o agendamento. O convite é enviado uma única vez por endereço.
+O telefone informado recebe, pelo WhatsApp da Câmara, os avisos do próprio agendamento: a confirmação, o lembrete do horário, o aviso de cancelamento e o aviso de que o documento está pronto para retirada.
+
+Depois do atendimento, pode chegar um convite para avaliar o atendimento da Câmara no Google, pelo WhatsApp ou pelo e-mail informado. O convite por e-mail é enviado uma única vez por endereço. Desde 15/11/2026 o formulário não tem caixa separada para esse convite: ele e os avisos pelo WhatsApp ficam cobertos pela declaração única do formulário.
+
+[A CONFIRMAR: O convite para avaliar o atendimento cabe na declaração única do formulário, que fala em uso dos dados só para o atendimento do RG, ou a Câmara prefere um aceite separado?]
 
 ## Retenção
 

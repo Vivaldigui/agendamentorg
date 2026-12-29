@@ -43,6 +43,16 @@ Um slug publicado não muda. Se uma alteração for inevitável, adicione um red
 
 Ficam no fim de `public/index.html`, em `.links-rodape`. `testes/home.test.mjs` confere que os links para `/cin/`, `/cin/documentos/` e `/cin/como-agendar/` estão lá e que as páginas existem.
 
+## A mesma cara em todas as páginas
+
+O topo, a faixa do título e o rodapé saem de `modelos/moldura.mjs`; as cores, as letras e as medidas de `estilo/guia.css` repetem as de `public/index.html`. Duas páginas são escritas à mão e copiam essa moldura: a home (`public/index.html`) e as dúvidas (`public/duvidas.html`). `testes/moldura.test.mjs` compara o rodapé e o topo delas com os das páginas geradas e falha quando uma fica para trás.
+
+- O rodapé repete o endereço e o horário dos fatos de `dados/servico.json`; mudou o fato, mude também a home e as dúvidas.
+- `guia.css` tem teto de 15 KB. Toda altura de toque declarada em px tem 44 ou mais; só o que vale para mouse (`pointer: fine`) pode ser menor.
+- Endereço de e-mail ganha um ponto de quebra depois do `@` (`quebravel`, em `scripts/util.mjs`), que só vale em tela com menos de 400 px.
+- Telefone e CEP ficam inteiros na linha: `quebravel` põe cada um dentro de `<span class="inteiro">`. Nas páginas escritas à mão a marca é posta à mão; `testes/moldura.test.mjs` acusa o número que ficar de fora.
+- O ícone de acessibilidade usa a classe `icone-acesso`, não `icone-marca`: um teste da home conta os ícones de marca.
+
 ## Pendência da home
 
 A imagem social de 1200 × 630 px foi criada e revisada: `public/assets/cin/guia-social.png`. A fonte vetorial está em `estilo/guia-social.svg`; o asset é versionado e não precisa ser renderizado no deploy.
@@ -58,7 +68,7 @@ A imagem social de 1200 × 630 px foi criada e revisada: `public/assets/cin/guia
 - Frontmatter aceita somente delimitadores `---` sem linguagem e YAML seguro. Não há execução do engine JavaScript.
 - `verificar` e build em saída alternativa não escrevem `PENDENCIAS.md`; somente o build público normal o atualiza.
 - Preview de rascunhos recebe noindex, robots bloqueado e sitemap sem rascunhos. Nunca copiar a pasta de preview para publicação.
-- Institucionais têm slugs limitados a `sobre` e `privacidade`; links de navegação só aparecem se o destino existe.
+- Institucionais têm slugs limitados a `sobre`, `privacidade` e `acessibilidade`; links de navegação só aparecem se o destino existe.
 - A FAQ continua descritiva e visível, mas não se promete resultado enriquecido: o Google descontinuou esse recurso em maio de 2026.
 
 ## Blog (retirado)
