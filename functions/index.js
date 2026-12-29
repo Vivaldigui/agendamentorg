@@ -9,6 +9,13 @@ const { criarServicoAvaliacao, dataEmSaoPaulo } = require("./avaliacao-google");
 const { criarServicoWhatsappCin, eventoDoAgendamento, limparEnviosAntigos } = require("./whatsapp-cin");
 const { criarServicoRoboAgendamento } = require("./whatsapp-cin-robo");
 const {
+  lerPedido: lerPedidoConversas,
+  criarServicoConversas,
+  agendaDaConversa,
+  criarTetoEmMemoria,
+  conversaNoRegistro
+} = require("./whatsapp-conversas");
+const {
   dataISOValida,
   somarDiasISO,
   segundaDaSemanaISO,
@@ -713,15 +720,24 @@ function mensagemCpfBloqueado(bloqueio) {
 // Mesma regra de isAdmin() em firestore.rules: e-mail presente, VERIFICADO e
 // cadastrado como admin ativo. Sem a verificacao, quem criasse uma conta com
 // um e-mail listado em admins herdaria o acesso.
-async function assertAdmin(request) {
+//
+// exigir.conversas: as conversas do WhatsApp. Todo admin ativo ve, a menos que
+// o cadastro diga conversas: false (docs/CONVERSAS-WHATSAPP-PAINEL.md). A
+// recusa NAO e permission-denied de proposito: no painel esse codigo encerra a
+// sessao como "acesso revogado", e aqui a pessoa continua admin.
+async function assertAdmin(request, exigir = {}) {
   const token = (request.auth && request.auth.token) || {};
   const email = String(token.email || "").trim().toLowerCase();
   if (!email || token.email_verified !== true) {
     throw new HttpsError("permission-denied", "Acesso administrativo negado.");
   }
   const adminDoc = await db.collection("admins").doc(email).get();
-  if (!adminDoc.exists || adminDoc.data().ativo !== true) {
+  const cadastro = adminDoc.exists ? adminDoc.data() || {} : {};
+  if (!adminDoc.exists || cadastro.ativo !== true) {
     throw new HttpsError("permission-denied", "Acesso administrativo negado.");
+  }
+  if (exigir.conversas === true && cadastro.conversas === false) {
+    throw new HttpsError("failed-precondition", "Sem acesso as conversas do WhatsApp.", { motivo: "sem_acesso" });
   }
   return email;
 }
@@ -2547,6 +2563,120 @@ exports.liberarBloqueioAdmin = onCall(callableOptions, async (request) => {
   });
 
   return retorno;
+});
+
+// Conversas do WhatsApp do RG no painel da recepcao ("como um zap web"),
+// pedido do responsavel em 29/12/2026. O painel nao fala com o WhatsApp: chama
+// esta funcao, que confere o admin e repassa ao fluxo CinWhatsConversa do n8n
+// da Camara com o mesmo segredo da fila de avisos. Nada das conversas e
+// gravado no Firestore; logs_admin guarda so quem respondeu, quando, o final
+// do numero e o tamanho. Regras em functions/whatsapp-conversas.js.
+const whatsappCinConversasUrl = defineString("WHATSAPP_CIN_CONVERSAS_URL", {
+  default: "https://camara-itanhandu-n8n.kip816.easypanel.host/webhook/cin-whatsapp-conversas"
+});
+const servicoConversasWhatsapp = criarServicoConversas({
+  aceitarLocal: process.env.FUNCTIONS_EMULATOR === "true"
+});
+// A tela aberta pede a conversa a cada 15 s e a lista a cada 60 s (5 por
+// minuto). 60 por minuto por pessoa da folga para duas abas e cliques.
+const tetoLeituraConversas = criarTetoEmMemoria({ limite: 60, janelaMs: 60 * 1000 });
+const MENSAGENS_CONVERSAS = {
+  sem_conversa: "Este numero ainda nao tem conversa com o RG.",
+  whatsapp: "O WhatsApp do RG nao respondeu.",
+  sem_resposta: "O servidor das mensagens nao respondeu.",
+  configuracao: "As conversas nao estao configuradas no servidor.",
+  muitas: "Muitos pedidos em pouco tempo.",
+  texto_vazio: "Mensagem vazia.",
+  texto_longo: "Mensagem longa demais.",
+  pedido: "Pedido invalido."
+};
+
+exports.conversasWhatsappAdmin = onCall({
+  ...callableOptions,
+  timeoutSeconds: 60,
+  secrets: [whatsappCinToken]
+}, async (request) => {
+  const adminEmail = await assertAdmin(request, { conversas: true });
+  const recusar = (codigo, motivo) => new HttpsError(codigo, MENSAGENS_CONVERSAS[motivo] || MENSAGENS_CONVERSAS.pedido, { motivo });
+
+  let pedido;
+  try {
+    pedido = lerPedidoConversas(request.data);
+  } catch (erro) {
+    throw recusar("invalid-argument", (erro && erro.motivo) || "pedido");
+  }
+
+  const escreve = pedido.acao === "enviar" || pedido.acao === "retomar";
+  if (escreve) {
+    try {
+      await aplicarRateLimitComFingerprint(adminEmail, "conversas_whatsapp_escrita", 30, 5 * 60 * 1000);
+    } catch (erro) {
+      if (erro instanceof HttpsError && erro.code === "resource-exhausted") throw recusar("resource-exhausted", "muitas");
+      throw erro;
+    }
+  } else if (!tetoLeituraConversas(adminEmail)) {
+    throw recusar("resource-exhausted", "muitas");
+  }
+
+  let resposta;
+  try {
+    resposta = await servicoConversasWhatsapp.atender({
+      webhookUrl: whatsappCinConversasUrl.value(),
+      token: whatsappCinToken.value()
+    }, pedido);
+  } catch (erro) {
+    if (!erro || !erro.motivo) throw erro;
+    // Sem telefone e sem texto: o modulo ja corta o que vem do fluxo.
+    console.warn("conversas-whatsapp:", JSON.stringify({
+      acao: pedido.acao,
+      motivo: erro.motivo,
+      erro: String(erro.message || "").slice(0, 200)
+    }));
+    throw recusar(erro.codigo || "unavailable", erro.motivo);
+  }
+
+  // O horario ligado ao celular da conversa, achado como o robo acha. Se a
+  // consulta falhar, a conversa abre do mesmo jeito, sem o quadro.
+  if (pedido.acao === "mensagens" && pedido.comAgenda) {
+    resposta.agenda = null;
+    if (resposta.telefone) {
+      try {
+        const consultaRobo = criarServicoRoboAgendamento({
+          db,
+          hashTokenEsperado: "",
+          cpfDocId,
+          agendamentoEstaAtivo,
+          horarioFuturo: horarioAgendamentoFuturo,
+          hojeISO: hojeSaoPauloISO,
+          dataNovasVagas: lerDataNovasVagas
+        });
+        resposta.agenda = agendaDaConversa(await consultaRobo.consultar({ telefone: resposta.telefone }));
+      } catch (erro) {
+        console.warn("conversas-whatsapp: agenda", String((erro && erro.message) || erro).slice(0, 120));
+      }
+    }
+  }
+
+  // Quem respondeu ou devolveu ao robo fica no registro; o texto, nao. A
+  // mensagem ja saiu: falha ao registrar nao pode virar erro para quem enviou.
+  if (escreve) {
+    try {
+      await db.collection("logs_admin").add({
+        acao: pedido.acao === "enviar" ? "whatsapp_conversa_resposta" : "whatsapp_conversa_devolvida",
+        detalhes: {
+          conversa: conversaNoRegistro(pedido.chatId),
+          ...(pedido.acao === "enviar" ? { tamanho: pedido.texto.length } : {})
+        },
+        adminEmail,
+        criadoEm: FieldValue.serverTimestamp(),
+        criado: new Date().toISOString()
+      });
+    } catch (erro) {
+      console.error("conversas-whatsapp: registro", String((erro && erro.message) || erro).slice(0, 120));
+    }
+  }
+
+  return resposta;
 });
 
 exports.listarLogsAdmin = onCall(callableOptions, async (request) => {

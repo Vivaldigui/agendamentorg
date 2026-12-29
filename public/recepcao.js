@@ -173,6 +173,7 @@ async function validarAdministradorAtivo(user) {
         erro.code = "permission-denied";
         throw erro;
     }
+    return doc.data();
 }
 
 async function encerrarSessaoPorAcessoRevogado(erro) {
@@ -1910,7 +1911,9 @@ function acaoLogLabel(acao) {
         credencial_aviso_whatsapp: "Aviso WhatsApp credencial",
         credencial_entregue: "Credencial entregue",
         credencial_reabrir: "Credencial reaberta",
-        credencial_remover: "Credencial removida"
+        credencial_remover: "Credencial removida",
+        whatsapp_conversa_resposta: "Resposta pelo WhatsApp (painel)",
+        whatsapp_conversa_devolvida: "Conversa devolvida ao robô"
     })[acao] || String(acao || "Ação administrativa").replace(/_/g, " ");
 }
 
@@ -1920,6 +1923,8 @@ function logEhDeHoje(log) {
 }
 
 function nomeCidadaoDoLog(log) {
+    // Conversa do WhatsApp: o registro guarda so o final do numero.
+    if (log.detalhes && typeof log.detalhes.conversa === "string" && log.detalhes.conversa) return log.detalhes.conversa;
     const id = log.agendamentoId || (log.detalhes && log.detalhes.agendamentoId) || "";
     const ag = buscarAgendamentoCache(id);
     return ag ? ag.dados.nome : (id ? `Registro ${id.slice(0, 8)}` : "Configuração do painel");
@@ -1962,8 +1967,9 @@ auth.onAuthStateChanged(async user => {
             const texto = splash.querySelector('span');
             if (texto) texto.textContent = 'Validando acesso administrativo...';
         }
+        let cadastro = {};
         try {
-            await validarAdministradorAtivo(user);
+            cadastro = await validarAdministradorAtivo(user) || {};
         } catch (e) {
             if (splash) splash.style.display = 'none';
             if (e && e.code === "email-nao-verificado") {
@@ -1979,6 +1985,10 @@ auth.onAuthStateChanged(async user => {
             return;
         }
         if (splash) splash.style.display = 'none';
+        // conversas: false no cadastro tira so a aba das conversas do WhatsApp.
+        // Fora da validacao de proposito: um defeito nesta aba nao pode
+        // impedir ninguem de entrar no painel.
+        try { aplicarAcessoConversas(cadastro.conversas !== false); } catch (erro) { console.warn("Aba de conversas indisponivel", erro); }
         esconderVerificacaoEmail();
         document.getElementById('login-screen').style.display='none';
         document.getElementById('painel-screen').style.display='block';
@@ -2020,6 +2030,7 @@ auth.onAuthStateChanged(async user => {
         carregamentoListaEmAndamento = false;
         atualizacaoDiasEmAndamento = false;
         clearInterval(timerAtualizacaoAutomatica);
+        limparTelaDeConversas();
         agendaGestaoCarregada = false;
         definirMutacoesAgendaHabilitadas(false);
         esconderVerificacaoEmail();
@@ -3434,11 +3445,12 @@ async function copiarContatoFila(botao) {
 // eventual (config/relatorios). As credenciais de estacionamento sairam em
 // 16/10/2026. A configuracao saiu da lista para que
 // a tela de operacao nao carregue mais dez blocos numa rolagem so.
-const VISTAS_PAINEL = ["hoje", "lista", "retirada", "config", "relatorios"];
+const VISTAS_PAINEL = ["hoje", "lista", "retirada", "conversas", "config", "relatorios"];
 
 function mostrarVistaPainel(vista) {
     const anterior = vistaPainelAtual;
     vistaPainelAtual = VISTAS_PAINEL.includes(vista) ? vista : "hoje";
+    if (vistaPainelAtual === "conversas" && conversasEstado.semAcesso) vistaPainelAtual = "hoje";
     VISTAS_PAINEL.forEach(nome => {
         const alvo = document.getElementById("vista-" + nome);
         if (alvo) alvo.hidden = vistaPainelAtual !== nome;
@@ -3456,7 +3468,980 @@ function mostrarVistaPainel(vista) {
     if (vistaPainelAtual === "retirada") iniciarRgPronto();
     if (anterior !== vistaPainelAtual) window.scrollTo({ top: 0 });
     atualizarFaixaEstado();
+    // Depois da faixa de estado: a altura da moldura das conversas depende dela.
+    if (vistaPainelAtual === "conversas") iniciarConversas();
+    else if (anterior === "conversas") pararConversas();
 }
+
+// ---- Conversas do WhatsApp ------------------------------------------------
+// O numero do RG no painel, "como um zap web" (pedido de 29/12/2026). O painel
+// nao fala com o WhatsApp: chama a callable conversasWhatsappAdmin, que confere
+// o admin e repassa ao n8n da Camara. So texto: foto, audio e documento
+// aparecem como marca. Quem responde por aqui para o robo naquela conversa por
+// 24 h; "Devolver ao robô" desfaz. Nada das conversas e guardado no navegador.
+// Como funciona e como tirar o acesso de alguem: docs/CONVERSAS-WHATSAPP-PAINEL.md
+//
+// Atualizacao: so com a aba do navegador e esta tela visiveis. Conversa aberta
+// a cada 15 s, lista a cada 60 s. Depois de 10 min sem ninguem mexer, para e
+// avisa; qualquer toque na tela retoma.
+const CONVERSAS_PAGINA = 50;
+const CONVERSAS_LISTA_MS = 60 * 1000;
+const CONVERSAS_ABERTA_MS = 15 * 1000;
+const CONVERSAS_OCIOSO_MS = 10 * 60 * 1000;
+const CONVERSAS_TEXTO_MAXIMO = 1500;
+const CONVERSAS_UMA_COLUNA = "(max-width: 860px)";
+
+function estadoInicialDaConversa() {
+    return {
+        mensagens: [], paginasMensagens: 0, temMaisAntigas: false, carregandoAntigas: false, conversaEm: 0,
+        pausadoAte: "", pausaFalhou: false, saiu: false, agenda: null, erroConversa: "",
+        novasForaDaVista: false, retomando: false, conferirEnvio: null, recadoEnvio: null
+    };
+}
+
+const conversasEstado = {
+    lista: [], temMais: false, paginasLista: 0, listaEm: 0, listaFalhou: false, carregandoLista: false, buscaDaLista: null, erroLista: "",
+    filtro: "",
+    aberta: null, // { id, nome, telefone }
+    geracao: 0, geracaoCarregando: -1, enviando: false, enviandoPara: "", noHistorico: false, rolagemDaLista: 0,
+    ultimoUso: 0, ocioso: false, semAcesso: false, sessao: 0,
+    ...estadoInicialDaConversa()
+};
+const conversasRascunhos = new Map();
+// Envio cujo resultado ficou incerto, por conversa. Fica fora do estado da
+// conversa aberta para sobreviver a troca de conversa: ao reabrir, se a
+// mensagem ja aparece la, o texto sai da caixa em vez de ser enviado de novo.
+const conversasEnviosIncertos = new Map();
+let timerConversas = null;
+
+const HORA_CONVERSA = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" });
+const DIA_ISO_CONVERSA = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" });
+const DIA_CURTO_CONVERSA = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" });
+const DIA_LONGO_CONVERSA = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "long", day: "numeric", month: "long" });
+
+const MIDIA_CONVERSA = {
+    "foto": ["fa-image", "Foto"], "vídeo": ["fa-video", "Vídeo"], "áudio": ["fa-microphone", "Áudio"],
+    "documento": ["fa-file-lines", "Documento"], "figurinha": ["fa-note-sticky", "Figurinha"],
+    "localização": ["fa-location-dot", "Localização"], "contato": ["fa-address-card", "Contato"],
+    "enquete": ["fa-square-poll-vertical", "Enquete"], "mídia": ["fa-paperclip", "Arquivo"]
+};
+const SITUACAO_CONVERSA = {
+    pending: ["fa-clock", "enviando"], server: ["fa-check", "enviada"],
+    device: ["fa-check-double", "entregue"], read: ["fa-check-double", "lida"], played: ["fa-check-double", "ouvida"]
+};
+
+function telefoneConversa(telefone) {
+    const d = String(telefone || "").replace(/\D/g, "");
+    return /^55\d{11}$/.test(d) ? `(${d.slice(2, 4)}) ${d.slice(4, 9)}-${d.slice(9)}` : "";
+}
+
+function tituloConversa(c) {
+    return c.nome || telefoneConversa(c.telefone) || "Número não identificado";
+}
+
+function diaIsoConversa(ms) {
+    return DIA_ISO_CONVERSA.format(new Date(ms));
+}
+
+// Na lista: a hora se foi hoje, "ontem", ou o dia.
+function quandoNaListaConversas(ms) {
+    if (!ms) return "";
+    const dia = diaIsoConversa(ms);
+    if (dia === hojeISO()) return HORA_CONVERSA.format(new Date(ms));
+    if (dia === diaIsoConversa(Date.now() - 86400000)) return "ontem";
+    const curto = DIA_CURTO_CONVERSA.format(new Date(ms));
+    return dia.slice(0, 4) === hojeISO().slice(0, 4) ? curto : `${curto}/${dia.slice(2, 4)}`;
+}
+
+// Entre as mensagens: "Hoje", "Ontem" ou o dia por extenso.
+function diaNaConversa(ms) {
+    const dia = diaIsoConversa(ms);
+    if (dia === hojeISO()) return "Hoje";
+    if (dia === diaIsoConversa(Date.now() - 86400000)) return "Ontem";
+    const longo = DIA_LONGO_CONVERSA.format(new Date(ms));
+    return dia.slice(0, 4) === hojeISO().slice(0, 4) ? longo : `${longo} de ${dia.slice(0, 4)}`;
+}
+
+// *negrito*, _italico_ e ~riscado~ do WhatsApp. O texto e escapado ANTES: o
+// que a pessoa escreveu nunca vira marcacao, e link nao vira link.
+function textoWhatsappHtml(texto) {
+    return textoSeguro(texto)
+        .replace(/(^|[^\w*])\*(\S(?:[^*\n]*\S)?)\*(?![\w*])/g, "$1<strong>$2</strong>")
+        .replace(/(^|[^\w_])_(\S(?:[^_\n]*\S)?)_(?![\w_])/g, "$1<em>$2</em>")
+        .replace(/(^|[^\w~])~(\S(?:[^~\n]*\S)?)~(?![\w~])/g, "$1<s>$2</s>");
+}
+
+// A linha da lista. O servidor manda anexo como "[foto] legenda".
+function previaConversaHtml(texto) {
+    const limpo = String(texto || "").replace(/\s+/g, " ").trim();
+    const marca = /^\[([^\]]{3,12})\]\s?/.exec(limpo);
+    const midia = marca ? MIDIA_CONVERSA[marca[1]] : null;
+    if (!midia) return textoSeguro(limpo || "Sem texto");
+    return `<i class="fa-solid ${midia[0]}" aria-hidden="true"></i> ${midia[1]}${limpo.length > marca[0].length ? ": " + textoSeguro(limpo.slice(marca[0].length)) : ""}`;
+}
+
+function conversaPausada() {
+    const ate = conversasEstado.pausadoAte ? new Date(conversasEstado.pausadoAte).getTime() : 0;
+    return Number.isFinite(ate) && ate > Date.now();
+}
+
+function conversasEmUmaColuna() {
+    return typeof window.matchMedia === "function" && window.matchMedia(CONVERSAS_UMA_COLUNA).matches;
+}
+
+// Com mouse e teclado, Enter envia. No toque, Enter pula linha e o botao envia.
+function teclaEnterEnviaConversa() {
+    return typeof window.matchMedia === "function" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
+
+function noFimDasMensagens(caixa) {
+    return caixa.scrollHeight - caixa.scrollTop - caixa.clientHeight < 80;
+}
+
+async function pedirConversas(dados) {
+    const chamar = functions.httpsCallable("conversasWhatsappAdmin", { timeout: 40000 });
+    const resposta = await chamar(dados);
+    return (resposta && resposta.data) || {};
+}
+
+function motivoErroConversas(erro) {
+    const detalhes = erro && erro.details;
+    return detalhes && typeof detalhes === "object" && typeof detalhes.motivo === "string" ? detalhes.motivo : "";
+}
+
+// A frase para a recepcao. No envio, quando nao da para ter certeza de que a
+// mensagem saiu, a frase diz isso em vez de afirmar que nao saiu.
+function fraseErroConversas(erro, quando) {
+    const motivo = motivoErroConversas(erro);
+    const semInternet = navigator.onLine === false;
+    if (motivo === "sem_acesso") return "Seu cadastro não dá acesso às conversas. Fale com o responsável pelo sistema.";
+    if (motivo === "muitas") return "Muitos pedidos em pouco tempo. Espere um minuto e tente de novo.";
+    if (motivo === "configuracao") return "As conversas ainda não estão ligadas no servidor. Avise o responsável pelo sistema.";
+    if (motivo === "sem_conversa") return "Esta pessoa ainda não tem conversa com o número do RG. Daqui só dá para responder a quem já escreveu.";
+    if (motivo === "texto_vazio") return "Escreva a mensagem antes de enviar.";
+    if (motivo === "texto_longo") return "A mensagem passou de 1.500 letras. Divida em duas.";
+    if (motivo === "pedido") return "O servidor recusou o pedido. Atualize a página e tente de novo.";
+    if (quando === "enviar") {
+        return semInternet
+            ? "Sem internet. Quando a conexão voltar, confira na conversa se a mensagem saiu antes de enviar de novo."
+            : "Não deu para confirmar se a mensagem saiu. Confira a conversa antes de enviar de novo.";
+    }
+    if (semInternet) return "Sem internet. Confira a conexão e tente de novo.";
+    if (quando === "retomar") return "Não foi possível devolver a conversa ao robô agora. Tente de novo em instantes.";
+    if (motivo === "whatsapp") return "O WhatsApp do RG não respondeu. Tente de novo em instantes.";
+    return "Não foi possível carregar agora. Tente de novo em instantes.";
+}
+
+// true quando o erro ja foi tratado: sessao encerrada ou pessoa sem acesso.
+async function falhaDeAcessoConversas(erro) {
+    if (motivoErroConversas(erro) === "sem_acesso") {
+        aplicarAcessoConversas(false);
+        avisoPainel(fraseErroConversas(erro), "erro");
+        return true;
+    }
+    return encerrarSessaoPorAcessoRevogado(erro);
+}
+
+// Cadastro com conversas: false (admins/{email}) nao ve a aba. O servidor
+// confere de novo a cada pedido: esconder a aba e so para nao oferecer o que
+// a pessoa nao pode abrir.
+function aplicarAcessoConversas(liberado) {
+    conversasEstado.semAcesso = !liberado;
+    const botao = document.getElementById("btn-vista-conversas");
+    if (botao) botao.hidden = !liberado;
+    if (liberado) return;
+    const estavaNaTela = vistaPainelAtual === "conversas";
+    limparTelaDeConversas();
+    conversasEstado.semAcesso = true;
+    if (estavaNaTela) mostrarVistaPainel("hoje");
+}
+
+// Ao sair do painel (ou perder o acesso) nada das conversas fica na pagina.
+function limparTelaDeConversas() {
+    pararConversas();
+    const e = conversasEstado;
+    e.geracao += 1;
+    e.sessao += 1;
+    // Conversa aberta no celular deixa a rolagem do historico por conta desta
+    // tela (abrirConversa); ao limpar, ela volta para o navegador.
+    if (e.noHistorico && "scrollRestoration" in history) history.scrollRestoration = "auto";
+    Object.assign(e, {
+        lista: [], temMais: false, paginasLista: 0, listaEm: 0, listaFalhou: false, carregandoLista: false, buscaDaLista: null, erroLista: "",
+        filtro: "", aberta: null, geracaoCarregando: -1, enviando: false, enviandoPara: "", noHistorico: false, rolagemDaLista: 0,
+        ultimoUso: 0, ocioso: false, semAcesso: false
+    }, estadoInicialDaConversa());
+    conversasRascunhos.clear();
+    conversasEnviosIncertos.clear();
+    const busca = document.getElementById("conversas-busca");
+    const campo = document.getElementById("conversa-texto");
+    if (busca) busca.value = "";
+    if (campo) campo.value = "";
+    renderListaConversas();
+    renderConversaAberta();
+    marcarAtualizacaoConversas();
+    anunciarConversas("");
+}
+
+function anunciarConversas(texto) {
+    const alvo = document.getElementById("conversas-anuncio");
+    if (alvo) alvo.textContent = texto;
+}
+
+function marcarAtualizacaoConversas() {
+    const alvo = document.getElementById("conversas-atualizado");
+    if (!alvo) return;
+    const e = conversasEstado;
+    const hora = e.listaEm ? HORA_CONVERSA.format(new Date(e.listaEm)) : "";
+    let texto = hora ? `Atualizado às ${hora}` : "Aguardando atualização";
+    if (e.ocioso) texto = "Atualização pausada";
+    else if (e.listaFalhou) texto = hora ? `Sem atualizar desde ${hora}` : "Não foi possível atualizar";
+    alvo.classList.toggle("falha", e.ocioso || e.listaFalhou);
+    alvo.innerHTML = `<i class="fa-solid fa-rotate" aria-hidden="true"></i> ${textoSeguro(texto)}`;
+}
+
+// A moldura ocupa o que sobra da janela: a medida de cima depende de quantas
+// linhas o cabecalho e a faixa de estado tomam em cada largura.
+function ajustarAlturaConversas() {
+    const moldura = document.getElementById("conversas");
+    if (!moldura || vistaPainelAtual !== "conversas") return;
+    const topo = Math.round(moldura.getBoundingClientRect().top + window.scrollY);
+    moldura.style.setProperty("--conversas-topo", `${topo}px`);
+}
+
+// ---- lista
+
+function conversaCombinaComBusca(c, filtro) {
+    const digitos = filtro.replace(/\D/g, "");
+    const letras = normalizarNomeBusca(filtro);
+    if (digitos.length >= 3 && !letras) return `${c.telefone} ${c.id}`.includes(digitos);
+    return Boolean(letras) && normalizarNomeBusca(c.nome).includes(letras);
+}
+
+function renderListaConversas() {
+    const ul = document.getElementById("conversas-lista");
+    if (!ul) return;
+    const e = conversasEstado;
+    const filtro = e.filtro.trim();
+    const visiveis = filtro ? e.lista.filter(c => conversaCombinaComBusca(c, filtro)) : e.lista;
+    const ativo = document.activeElement && ul.contains(document.activeElement) ? document.activeElement : null;
+    const foco = ativo ? ativo.dataset.id : "";
+    const focoEmMais = Boolean(ativo && ativo.dataset.acao === "conversasMais");
+    const quantasAntes = ul.querySelectorAll(".conversa-item").length;
+    const itens = visiveis.map(c => {
+        const aberta = Boolean(e.aberta && e.aberta.id === c.id);
+        const daPessoa = Boolean(c.ultima && c.ultima.origem === "pessoa");
+        const quem = daPessoa
+            ? '<span class="conversa-item-ponto" aria-hidden="true"></span><span class="sr-only">A última mensagem é da pessoa: </span>'
+            : (c.ultima ? '<span class="conversa-item-quem">Câmara: </span>' : "");
+        return `<li><button type="button" class="conversa-item${aberta ? " aberta" : ""}${daPessoa ? " da-pessoa" : ""}" data-acao="abrir-conversa" data-id="${textoSeguro(c.id)}"${aberta ? ' aria-current="true"' : ""}>
+            <span class="conversa-item-topo"><span class="conversa-item-nome">${textoSeguro(tituloConversa(c))}</span><span class="conversa-item-quando">${textoSeguro(quandoNaListaConversas(c.quando))}</span></span>
+            <span class="conversa-item-previa">${quem}${previaConversaHtml(c.ultima ? c.ultima.texto : "")}</span>
+        </button></li>`;
+    });
+    if (e.erroLista) {
+        itens.unshift(`<li class="conversas-recado recado-erro" role="alert"><span>${textoSeguro(e.erroLista)}</span> <button type="button" class="btn btn-sm btn-secundario" data-acao="carregarConversas">Tentar de novo</button></li>`);
+    }
+    if (!e.lista.length && !e.erroLista) {
+        itens.push(`<li class="conversas-recado">${e.carregandoLista || !e.listaEm ? "Carregando as conversas..." : "Nenhuma conversa ainda. Elas aparecem aqui quando alguém escreve para o número do RG."}</li>`);
+    } else if (filtro && !visiveis.length && e.lista.length) {
+        const total = e.lista.length;
+        itens.push(`<li class="conversas-recado">Nenhuma conversa com “${textoSeguro(filtro)}” entre as ${total} ${total === 1 ? "carregada" : "carregadas"}.${e.temMais ? " Carregue mais para procurar nas antigas." : ""}</li>`);
+    }
+    if (e.temMais && e.lista.length) {
+        itens.push(`<li class="conversas-mais"><button type="button" class="btn btn-secundario" data-acao="conversasMais"${e.carregandoLista ? ' aria-disabled="true"' : ""}>${e.carregandoLista ? "Carregando..." : "Mais conversas"}</button></li>`);
+    }
+    ul.innerHTML = itens.join("");
+    // A lista e redesenhada a cada atualizacao: quem navega pelo teclado nao
+    // perde o lugar. Depois de "Mais conversas", o foco vai para a primeira
+    // das que chegaram.
+    const botoes = [...ul.querySelectorAll(".conversa-item")];
+    let alvo = null;
+    if (foco) alvo = botoes.find(botao => botao.dataset.id === foco);
+    else if (focoEmMais) alvo = botoes.length > quantasAntes ? botoes[quantasAntes] : (ul.querySelector('[data-acao="conversasMais"]') || botoes[botoes.length - 1]);
+    if (alvo) alvo.focus({ preventScroll: true });
+}
+
+// Junta o que chegou ao que ja estava (as paginas de baixo continuam) e
+// reordena pela mensagem mais recente.
+// O que a lista mostra de uma mensagem: uma linha, sem os sinais de
+// formatacao, anexo como "[foto] legenda" (igual ao que o servidor manda).
+function previaDeMensagemConversa(m) {
+    const marca = m.tipo && m.tipo !== "texto" ? `[${m.tipo}] ` : "";
+    return (marca + String(m.texto || "")).replace(/[*_~]/g, "").replace(/\s+/g, " ").trim().slice(0, 160);
+}
+
+// A conversa aberta se atualiza mais vezes que a lista: a linha dela na lista
+// acompanha a ultima mensagem que esta na tela.
+function espelharConversaAbertaNaLista() {
+    const e = conversasEstado;
+    const ultima = e.mensagens[e.mensagens.length - 1];
+    const item = e.aberta && e.lista.find(c => c.id === e.aberta.id);
+    if (!ultima || !item || ultima.quando < item.quando) return;
+    const previa = previaDeMensagemConversa(ultima);
+    if (item.quando === ultima.quando && item.ultima && item.ultima.texto === previa && item.ultima.origem === ultima.origem) return;
+    item.quando = ultima.quando;
+    item.ultima = { texto: previa, origem: ultima.origem };
+    juntarListaConversas([]);
+    renderListaConversas();
+}
+
+function juntarListaConversas(recebidas) {
+    const porId = new Map(conversasEstado.lista.map(c => [c.id, c]));
+    recebidas.forEach(c => porId.set(c.id, c));
+    conversasEstado.lista = [...porId.values()].sort((a, b) => (b.quando - a.quando) || a.id.localeCompare(b.id));
+}
+
+// Uma busca da lista por vez (buscaDaLista). A atualizacao sozinha desiste se
+// ja ha uma no meio. O pedido da pessoa (Atualizar, Mais conversas) espera a
+// que esta no meio acabar e roda em seguida: o clique nao se perde.
+// carregandoLista e so "a pessoa pediu e esta esperando": e o que muda o
+// botao para "Carregando...".
+async function carregarConversas({ silencioso = false, mais = false } = {}) {
+    const e = conversasEstado;
+    if (e.semAcesso) return;
+    // sessao muda quando a tela e limpa (saida do painel, acesso retirado): a
+    // resposta de um pedido antigo nao volta para a tela.
+    const sessao = e.sessao;
+    if (silencioso) {
+        if (e.buscaDaLista) return;
+    } else {
+        if (e.carregandoLista) return;
+        e.carregandoLista = true;
+        registrarUsoConversas();
+        renderListaConversas();
+        if (e.buscaDaLista) await e.buscaDaLista;
+        if (sessao !== e.sessao) return;
+    }
+    const busca = buscarListaDeConversas({ silencioso, mais, sessao });
+    e.buscaDaLista = busca;
+    try {
+        await busca;
+    } finally {
+        if (sessao === e.sessao) {
+            e.buscaDaLista = null;
+            if (!silencioso) e.carregandoLista = false;
+            renderListaConversas();
+            marcarAtualizacaoConversas();
+        }
+    }
+}
+
+// Nunca rejeita: o erro vira estado da tela.
+async function buscarListaDeConversas({ silencioso, mais, sessao }) {
+    const e = conversasEstado;
+    try {
+        const r = await pedirConversas({ acao: "conversas", limite: CONVERSAS_PAGINA, pulo: mais ? e.paginasLista * CONVERSAS_PAGINA : 0 });
+        if (sessao !== e.sessao) return;
+        const recebidas = Array.isArray(r.conversas) ? r.conversas : [];
+        const anterior = new Map(e.lista.map(c => [c.id, c.quando]));
+        juntarListaConversas(recebidas);
+        if (mais) e.paginasLista += 1;
+        else e.paginasLista = Math.max(e.paginasLista, 1);
+        if (mais || e.paginasLista <= 1) e.temMais = r.temMais === true;
+        e.listaEm = Date.now();
+        e.listaFalhou = false;
+        e.erroLista = "";
+        if (silencioso && !mais && anterior.size) {
+            const novas = recebidas.filter(c => c.ultima && c.ultima.origem === "pessoa" && c.quando > (anterior.get(c.id) || 0)
+                && !(e.aberta && e.aberta.id === c.id));
+            if (novas.length) anunciarConversas(novas.length === 1 ? `Mensagem nova de ${tituloConversa(novas[0])}.` : `${novas.length} conversas com mensagem nova.`);
+        }
+    } catch (erro) {
+        if (sessao !== e.sessao || await falhaDeAcessoConversas(erro)) return;
+        e.listaFalhou = true;
+        // Atualizacao sozinha que falha nao cobre a lista ja carregada com um
+        // erro: o aviso fica no "atualizado às".
+        if (!silencioso || !e.lista.length) e.erroLista = fraseErroConversas(erro, "ler");
+    }
+}
+
+function filtrarConversas(campo) {
+    conversasEstado.filtro = String(campo.value || "");
+    renderListaConversas();
+}
+
+// ---- conversa aberta
+
+function mensagemConversaHtml(m) {
+    const nossa = m.origem !== "pessoa";
+    const midia = m.tipo !== "texto" ? (MIDIA_CONVERSA[m.tipo] || MIDIA_CONVERSA["mídia"]) : null;
+    const falhou = nossa && m.situacao === "error";
+    const situacao = nossa && !falhou ? SITUACAO_CONVERSA[m.situacao] : null;
+    const lida = m.situacao === "read" || m.situacao === "played";
+    return `<div class="msg ${nossa ? "msg-nossa" : "msg-pessoa"}${falhou ? " msg-falhou" : ""}">
+        <span class="sr-only">${nossa ? "Câmara:" : "Pessoa:"}</span>
+        ${midia ? `<span class="msg-midia"><i class="fa-solid ${midia[0]}" aria-hidden="true"></i> <strong>${midia[1]}</strong> <small>Só abre no celular do RG.</small></span>` : ""}
+        ${m.texto ? `<span class="msg-texto">${textoWhatsappHtml(m.texto)}</span>` : ""}
+        <span class="msg-rodape">${falhou ? '<span class="msg-nao-enviada"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i> Não enviada</span>' : ""}<time datetime="${new Date(m.quando).toISOString()}">${HORA_CONVERSA.format(new Date(m.quando))}</time>${situacao ? `<i class="fa-solid ${situacao[0]}${lida ? " msg-lida" : ""}" aria-hidden="true"></i><span class="sr-only">${situacao[1]}</span>` : ""}</span>
+    </div>`;
+}
+
+// modo: "fim" (vai para a ultima), "topo" (entraram antigas: a leitura fica
+// onde estava) ou "manter" (chegaram novas: so desce se ja estava no fim).
+function renderMensagensConversa(modo = "manter") {
+    const caixa = document.getElementById("conversa-mensagens");
+    if (!caixa) return;
+    const e = conversasEstado;
+    const noFim = noFimDasMensagens(caixa);
+    const alturaAntes = caixa.scrollHeight;
+    const topoAntes = caixa.scrollTop;
+    const focoNasAntigas = Boolean(document.activeElement && document.activeElement.classList.contains("conversa-antigas"));
+    const partes = [];
+    if (e.temMaisAntigas) {
+        partes.push(`<button type="button" class="btn btn-sm btn-secundario conversa-antigas" data-acao="mensagensAntigas"${e.carregandoAntigas ? " disabled" : ""}>${e.carregandoAntigas ? "Carregando..." : "Mensagens mais antigas"}</button>`);
+    }
+    let dia = "";
+    e.mensagens.forEach(m => {
+        const diaDaMensagem = diaIsoConversa(m.quando);
+        if (diaDaMensagem !== dia) {
+            dia = diaDaMensagem;
+            partes.push(`<p class="msg-dia"><span>${textoSeguro(diaNaConversa(m.quando))}</span></p>`);
+        }
+        partes.push(mensagemConversaHtml(m));
+    });
+    if (!e.mensagens.length) {
+        const recado = e.geracaoCarregando === e.geracao ? "Carregando as mensagens..." : (e.erroConversa ? "" : "Não há mensagens para mostrar nesta conversa.");
+        if (recado) partes.push(`<p class="conversa-recado">${recado}</p>`);
+    }
+    const vaiAoFim = modo === "fim" || (modo === "manter" && noFim);
+    if (vaiAoFim) e.novasForaDaVista = false;
+    if (e.novasForaDaVista) {
+        partes.push('<button type="button" class="btn btn-sm btn-primario conversa-novas" data-acao="irAoFimDaConversa">Mensagem nova <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>');
+    }
+    caixa.innerHTML = partes.join("");
+    if (vaiAoFim) caixa.scrollTop = caixa.scrollHeight;
+    else if (modo === "topo") caixa.scrollTop = topoAntes + (caixa.scrollHeight - alturaAntes);
+    else caixa.scrollTop = topoAntes;
+    if (focoNasAntigas) {
+        const alvo = caixa.querySelector(".conversa-antigas:not([disabled])") || caixa;
+        alvo.focus({ preventScroll: true });
+    }
+}
+
+function fraseAgendaConversa(agenda) {
+    const nome = agenda.primeiroNome ? `, em nome de ${agenda.primeiroNome}` : "";
+    switch (agenda.situacao) {
+        case "agendado": return `Horário marcado: ${agenda.quando}${nome}.${agenda.quantos > 1 ? ` Há ${agenda.quantos} horários marcados com este celular.` : ""}`;
+        case "passou": return `Tinha horário marcado para ${agenda.quando}${nome}. Ainda sem registro de presença ou falta.`;
+        case "atendido": return `Atendimento feito: ${agenda.quando}${nome}.`;
+        case "faltou": return `Faltou ao horário: ${agenda.quando}${nome}.`;
+        case "cancelado": return `Horário cancelado: ${agenda.quando}${nome}.`;
+        case "nenhum": return "Nenhum horário marcado com este celular.";
+        default: return "";
+    }
+}
+
+function ateQuandoPausada() {
+    const fim = new Date(conversasEstado.pausadoAte);
+    const hora = HORA_CONVERSA.format(fim);
+    const dia = diaIsoConversa(fim.getTime());
+    if (dia === hojeISO()) return `hoje às ${hora}`;
+    if (dia === diaIsoConversa(Date.now() + 86400000)) return `amanhã às ${hora}`;
+    return `${DIA_CURTO_CONVERSA.format(fim)} às ${hora}`;
+}
+
+function renderAvisosConversa() {
+    const caixa = document.getElementById("conversa-avisos");
+    if (!caixa) return;
+    const e = conversasEstado;
+    const partes = [];
+    const agenda = e.agenda ? fraseAgendaConversa(e.agenda) : "";
+    if (agenda) partes.push(`<p class="conversa-aviso"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i><span>${textoSeguro(agenda)}</span></p>`);
+    if (e.saiu) partes.push('<p class="conversa-aviso"><i class="fa-solid fa-bell-slash" aria-hidden="true"></i><span>Esta pessoa mandou SAIR: não recebe mais os avisos automáticos.</span></p>');
+    if (conversaPausada()) {
+        partes.push(`<p class="conversa-aviso aviso-pausa"><i class="fa-solid fa-pause" aria-hidden="true"></i><span>O robô não responde nesta conversa até ${textoSeguro(ateQuandoPausada())}.</span><button type="button" class="btn btn-sm btn-secundario" data-acao="retomarRobo"${e.retomando ? " disabled" : ""}>Devolver ao robô</button></p>`);
+    }
+    if (e.pausaFalhou && !conversaPausada()) {
+        partes.push('<p class="conversa-aviso aviso-pausa" role="alert"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>A mensagem foi enviada, mas não deu para parar o robô nesta conversa: ele pode responder também.</span></p>');
+    }
+    if (e.ocioso) {
+        partes.push('<p class="conversa-aviso aviso-pausa"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span>A atualização parou porque a tela ficou sem uso.</span><button type="button" class="btn btn-sm btn-secundario" data-acao="atualizarConversa">Atualizar</button></p>');
+    }
+    if (e.erroConversa) {
+        partes.push(`<p class="conversa-aviso aviso-erro" role="alert"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span>${textoSeguro(e.erroConversa)}</span><button type="button" class="btn btn-sm btn-secundario" data-acao="atualizarConversa">Tentar de novo</button></p>`);
+    }
+    caixa.innerHTML = partes.join("");
+    caixa.hidden = !partes.length;
+}
+
+// O recado embaixo da caixa: o que acontece ao enviar, ou o resultado do
+// ultimo envio (recadoEnvio), que fica ate a pessoa escrever de novo.
+function notaDaConversa() {
+    const nota = document.getElementById("conversa-nota");
+    const campo = document.getElementById("conversa-texto");
+    if (!nota) return;
+    const recado = conversasEstado.recadoEnvio;
+    const erro = Boolean(recado && recado.erro);
+    const sobra = CONVERSAS_TEXTO_MAXIMO - (campo ? campo.value.length : 0);
+    let texto = recado ? recado.texto : "";
+    if (!texto && conversasEstado.enviando) {
+        texto = conversasEstado.aberta && conversasEstado.aberta.id === conversasEstado.enviandoPara
+            ? "Enviando..."
+            : "Terminando de enviar a mensagem da outra conversa...";
+    }
+    if (!texto && sobra <= 200) texto = sobra > 0 ? `Cabem mais ${sobra} letras nesta mensagem.` : "A mensagem chegou ao limite de 1.500 letras.";
+    if (!texto) {
+        texto = conversaPausada() ? "O robô não responde a esta pessoa enquanto a conversa estiver com você." : "Ao enviar, o robô para de responder a esta pessoa por 24 horas.";
+        if (teclaEnterEnviaConversa()) texto += " Enter envia; Shift+Enter pula linha.";
+    }
+    nota.textContent = texto;
+    nota.classList.toggle("erro", erro);
+    if (erro) nota.setAttribute("role", "alert");
+    else nota.removeAttribute("role");
+}
+
+function ajustarCampoConversa(campo) {
+    campo.style.height = "auto";
+    campo.style.height = `${Math.min(campo.scrollHeight + 2, 132)}px`;
+    const e = conversasEstado;
+    if (e.aberta) {
+        if (campo.value) conversasRascunhos.set(e.aberta.id, campo.value);
+        else conversasRascunhos.delete(e.aberta.id);
+    }
+    e.recadoEnvio = null;
+    notaDaConversa();
+}
+
+// Um envio por vez: enquanto ele nao termina, o botao fica desligado em
+// qualquer conversa. O texto so fica preso na conversa que esta enviando;
+// quem trocou de conversa ja pode ir escrevendo para a outra pessoa.
+function travarEnvioConversa() {
+    const e = conversasEstado;
+    const botao = document.getElementById("conversa-enviar");
+    const campo = document.getElementById("conversa-texto");
+    if (botao) botao.disabled = e.enviando;
+    if (campo) campo.readOnly = e.enviando && Boolean(e.aberta) && e.aberta.id === e.enviandoPara;
+}
+
+function renderConversaAberta(modo) {
+    const e = conversasEstado;
+    const vista = document.getElementById("vista-conversas");
+    const aberta = document.getElementById("conversa-aberta");
+    const vazia = document.getElementById("conversa-vazia");
+    if (!vista || !aberta || !vazia) return;
+    vista.classList.toggle("com-conversa", Boolean(e.aberta));
+    aberta.hidden = !e.aberta;
+    vazia.hidden = Boolean(e.aberta);
+    ajustarAlturaConversas();
+    if (!e.aberta) {
+        document.getElementById("conversa-mensagens").innerHTML = "";
+        document.getElementById("conversa-avisos").innerHTML = "";
+        document.getElementById("conversa-nome").textContent = "";
+        document.getElementById("conversa-numero").textContent = "";
+        return;
+    }
+    const titulo = tituloConversa(e.aberta);
+    document.getElementById("conversa-nome").textContent = titulo;
+    document.getElementById("conversa-numero").textContent = e.aberta.nome ? telefoneConversa(e.aberta.telefone) : "";
+    document.getElementById("conversa-mensagens").setAttribute("aria-label", `Mensagens da conversa com ${titulo}`);
+    document.querySelector('label[for="conversa-texto"]').textContent = `Resposta para ${titulo}`;
+    renderAvisosConversa();
+    renderMensagensConversa(modo);
+    travarEnvioConversa();
+    notaDaConversa();
+}
+
+// Junta por id. Devolve quantas mensagens novas da pessoa chegaram.
+function juntarMensagensConversa(recebidas) {
+    const e = conversasEstado;
+    const deVerdade = e.mensagens.filter(m => !m.local);
+    const conhecidas = new Set(deVerdade.map(m => m.id));
+    const porId = new Map(deVerdade.map(m => [m.id, m]));
+    recebidas.forEach(m => porId.set(m.id, m));
+    // A bolha posta na hora do envio sai quando a mensagem de verdade chega
+    // (pelo id que o envio devolveu ou pelo mesmo texto), ou depois de 2 min.
+    const locais = e.mensagens.filter(m => m.local && Date.now() - m.quando < 120000
+        && !recebidas.some(r => r.origem !== "pessoa" && ((m.idReal && r.id === m.idReal) || (r.texto.trim() === m.texto && r.quando >= m.quando - 60000))));
+    e.mensagens = [...porId.values(), ...locais].sort((a, b) => (a.quando - b.quando) || String(a.id).localeCompare(String(b.id)));
+    return recebidas.filter(m => m.origem === "pessoa" && !conhecidas.has(m.id)).length;
+}
+
+// Depois de um envio sem confirmacao: se a mensagem apareceu na conversa, ela
+// saiu. O texto sai da caixa para ninguem mandar duas vezes.
+function conferirEnvioPendente(recebidas) {
+    const e = conversasEstado;
+    const pendente = e.conferirEnvio;
+    if (!pendente) return;
+    const saiu = recebidas.some(r => r.origem !== "pessoa" && r.texto.trim() === pendente.texto && r.quando >= pendente.desde - 60000);
+    const largar = () => {
+        e.conferirEnvio = null;
+        if (e.aberta && conversasEnviosIncertos.get(e.aberta.id) === pendente) conversasEnviosIncertos.delete(e.aberta.id);
+    };
+    if (!saiu) {
+        if (Date.now() - pendente.desde > 120000) largar();
+        return;
+    }
+    largar();
+    const campo = document.getElementById("conversa-texto");
+    if (campo && campo.value.replace(/\r\n?/g, "\n").trim() === pendente.texto) {
+        campo.value = "";
+        ajustarCampoConversa(campo);
+    }
+    pendente.saiu = true;
+}
+
+async function carregarConversaAberta({ comAgenda = false, modo = "manter", silencioso = false } = {}) {
+    const e = conversasEstado;
+    if (!e.aberta || e.semAcesso || e.geracaoCarregando === e.geracao) return;
+    const geracao = e.geracao;
+    const primeira = e.paginasMensagens === 0;
+    const pendente = e.conferirEnvio;
+    e.geracaoCarregando = geracao;
+    if (!silencioso) renderMensagensConversa(modo);
+    try {
+        const r = await pedirConversas({ acao: "mensagens", chatId: e.aberta.id, limite: CONVERSAS_PAGINA, pulo: 0, comAgenda });
+        if (geracao !== e.geracao) return;
+        const recebidas = Array.isArray(r.mensagens) ? r.mensagens : [];
+        const novasDaPessoa = juntarMensagensConversa(recebidas);
+        conferirEnvioPendente(recebidas);
+        if (primeira) {
+            e.paginasMensagens = 1;
+            e.temMaisAntigas = r.temMais === true;
+        }
+        e.pausadoAte = r.pausadoAte || "";
+        if (conversaPausada()) e.pausaFalhou = false;
+        e.saiu = r.saiu === true;
+        if (r.telefone && !e.aberta.telefone) e.aberta.telefone = r.telefone;
+        if (comAgenda) e.agenda = r.agenda || null;
+        e.conversaEm = Date.now();
+        e.erroConversa = "";
+        espelharConversaAbertaNaLista();
+        if (novasDaPessoa && !primeira) {
+            const caixa = document.getElementById("conversa-mensagens");
+            if (caixa && !noFimDasMensagens(caixa) && modo !== "fim") e.novasForaDaVista = true;
+            anunciarConversas(novasDaPessoa === 1 ? `Mensagem nova de ${tituloConversa(e.aberta)}.` : `${novasDaPessoa} mensagens novas de ${tituloConversa(e.aberta)}.`);
+        }
+    } catch (erro) {
+        if (geracao !== e.geracao) return;
+        if (await falhaDeAcessoConversas(erro)) return;
+        // Na atualizacao sozinha, a conversa que ja esta na tela continua la.
+        if (!silencioso || !e.mensagens.length) e.erroConversa = fraseErroConversas(erro, "ler");
+        e.conversaEm = Date.now();
+    } finally {
+        if (e.geracaoCarregando === geracao) e.geracaoCarregando = -1;
+        if (geracao === e.geracao && e.aberta) {
+            if (pendente && pendente.saiu) {
+                e.recadoEnvio = { texto: "A mensagem saiu: ela já aparece na conversa.", erro: false };
+                anunciarConversas("Mensagem enviada.");
+            }
+            renderConversaAberta(modo);
+        }
+    }
+}
+
+function abrirConversa(id) {
+    const e = conversasEstado;
+    const c = e.lista.find(item => item.id === id);
+    if (!c || e.semAcesso) return;
+    registrarUsoConversas();
+    if (e.aberta && e.aberta.id === id) {
+        carregarConversaAberta({ comAgenda: true, modo: "fim" });
+        return;
+    }
+    const rolagem = window.scrollY;
+    const umaColuna = conversasEmUmaColuna();
+    // No celular a conversa cobre a lista: o "voltar" do aparelho volta para
+    // a lista em vez de sair do painel. A entrada no historico entra antes de
+    // a tela mudar, para o navegador guardar a rolagem da lista, nao a da
+    // conversa.
+    if (umaColuna && !e.noHistorico) {
+        // "manual": na volta, quem repoe a rolagem e esta tela. Sozinho, o
+        // navegador rolaria ate a posicao da lista mesmo com outra aba do
+        // painel na frente.
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+        history.pushState({ conversaAberta: true }, "");
+        e.noHistorico = true;
+    }
+    e.geracao += 1;
+    e.aberta = { id: c.id, nome: c.nome, telefone: c.telefone };
+    Object.assign(e, estadoInicialDaConversa());
+    e.conferirEnvio = conversasEnviosIncertos.get(id) || null;
+    const campo = document.getElementById("conversa-texto");
+    // O rascunho e de cada conversa: o texto escrito para uma pessoa nunca
+    // aparece na caixa de outra.
+    campo.value = conversasRascunhos.get(id) || "";
+    renderListaConversas();
+    renderConversaAberta("fim");
+    ajustarCampoConversa(campo);
+    // A lista reaparece depois no mesmo ponto (fecharConversaEVoltarALista).
+    if (umaColuna) {
+        e.rolagemDaLista = rolagem;
+        window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    // Com teclado, o cursor ja fica na resposta. No toque, abrir o teclado do
+    // celular cobriria a conversa: o foco vai para o nome.
+    if (teclaEnterEnviaConversa()) campo.focus({ preventScroll: true });
+    else document.getElementById("conversa-nome").focus({ preventScroll: true });
+    carregarConversaAberta({ comAgenda: true, modo: "fim" });
+}
+
+function fecharConversaAberta() {
+    const e = conversasEstado;
+    if (!e.aberta) return "";
+    const id = e.aberta.id;
+    e.geracao += 1;
+    e.aberta = null;
+    Object.assign(e, estadoInicialDaConversa());
+    renderConversaAberta();
+    return id;
+}
+
+function fecharConversaEVoltarALista() {
+    const id = fecharConversaAberta();
+    renderListaConversas();
+    const umaColuna = conversasEmUmaColuna();
+    const item = [...document.querySelectorAll("#conversas-lista .conversa-item")].find(botao => botao.dataset.id === id);
+    if (item) item.focus({ preventScroll: umaColuna });
+    if (!umaColuna) return;
+    // A lista volta ao ponto em que estava. Uma vez agora e outra no proximo
+    // quadro: ao voltar pelo historico, cada navegador restaura a rolagem por
+    // conta propria num momento diferente (antes ou depois deste ponto).
+    const y = conversasEstado.rolagemDaLista;
+    const rolar = () => {
+        if (!conversasEstado.aberta && vistaPainelAtual === "conversas") window.scrollTo({ top: y, behavior: "instant" });
+    };
+    rolar();
+    requestAnimationFrame(rolar);
+}
+
+// O botao "Conversas" da conversa aberta (so aparece no celular).
+function voltarConversas() {
+    if (conversasEstado.noHistorico) history.back(); // o popstate fecha a conversa
+    else fecharConversaEVoltarALista();
+}
+
+async function carregarMensagensAntigas() {
+    const e = conversasEstado;
+    if (!e.aberta || e.carregandoAntigas || !e.temMaisAntigas) return;
+    const geracao = e.geracao;
+    e.carregandoAntigas = true;
+    renderMensagensConversa("topo");
+    try {
+        // Pula por paginas, nao pelo numero de mensagens na tela: o servidor
+        // descarta reacoes e avisos do sistema depois de cortar a pagina.
+        const r = await pedirConversas({ acao: "mensagens", chatId: e.aberta.id, limite: CONVERSAS_PAGINA, pulo: e.paginasMensagens * CONVERSAS_PAGINA });
+        if (geracao !== e.geracao) return;
+        juntarMensagensConversa(Array.isArray(r.mensagens) ? r.mensagens : []);
+        e.paginasMensagens += 1;
+        e.temMaisAntigas = r.temMais === true;
+        e.erroConversa = "";
+    } catch (erro) {
+        if (geracao !== e.geracao) return;
+        if (await falhaDeAcessoConversas(erro)) return;
+        e.erroConversa = fraseErroConversas(erro, "ler");
+    } finally {
+        if (geracao === e.geracao && e.aberta) {
+            e.carregandoAntigas = false;
+            renderAvisosConversa();
+            renderMensagensConversa("topo");
+        }
+    }
+}
+
+function irAoFimDaConversa() {
+    conversasEstado.novasForaDaVista = false;
+    renderMensagensConversa("fim");
+}
+
+async function enviarConversa() {
+    const e = conversasEstado;
+    const campo = document.getElementById("conversa-texto");
+    if (!e.aberta || e.enviando || !campo) return;
+    registrarUsoConversas();
+    const texto = campo.value.replace(/\r\n?/g, "\n").trim();
+    if (!texto) {
+        e.recadoEnvio = { texto: "Escreva a mensagem antes de enviar.", erro: true };
+        notaDaConversa();
+        campo.focus();
+        return;
+    }
+    const geracao = e.geracao;
+    const id = e.aberta.id;
+    const para = tituloConversa(e.aberta);
+    const inicio = Date.now();
+    e.enviando = true;
+    e.enviandoPara = id;
+    e.conferirEnvio = null;
+    conversasEnviosIncertos.delete(id);
+    e.recadoEnvio = null;
+    travarEnvioConversa();
+    notaDaConversa();
+    let erroDoEnvio = "";
+    let semCerteza = false;
+    let enviada = false;
+    try {
+        const r = await pedirConversas({ acao: "enviar", chatId: id, texto });
+        enviada = true;
+        conversasRascunhos.delete(id);
+        const item = e.lista.find(c => c.id === id);
+        if (item) {
+            item.ultima = { texto: previaDeMensagemConversa({ tipo: "texto", texto }), origem: "sistema" };
+            item.quando = Date.now();
+            juntarListaConversas([]);
+            renderListaConversas();
+        }
+        // So mexe na tela se a conversa aberta ainda e a que recebeu a mensagem.
+        if (geracao === e.geracao) {
+            campo.value = "";
+            ajustarCampoConversa(campo);
+            e.mensagens.push({ id: `local-${Date.now()}`, idReal: r.mensagemId || "", quando: Date.now(), origem: "sistema", tipo: "texto", texto, situacao: "server", local: true });
+            e.pausadoAte = r.pausadoAte || "";
+            e.pausaFalhou = !conversaPausada();
+            anunciarConversas("Mensagem enviada.");
+        }
+    } catch (erro) {
+        if (await falhaDeAcessoConversas(erro)) return;
+        // O texto continua na caixa.
+        erroDoEnvio = fraseErroConversas(erro, "enviar");
+        semCerteza = !["muitas", "configuracao", "sem_conversa", "texto_vazio", "texto_longo", "pedido"].includes(motivoErroConversas(erro));
+    } finally {
+        e.enviando = false;
+        e.enviandoPara = "";
+        const incerto = semCerteza ? { texto, desde: inicio, saiu: false } : null;
+        if (incerto) conversasEnviosIncertos.set(id, incerto);
+        if (geracao === e.geracao && e.aberta) {
+            if (incerto) e.conferirEnvio = incerto;
+            if (erroDoEnvio) e.recadoEnvio = { texto: erroDoEnvio, erro: true };
+            renderConversaAberta("fim");
+            campo.focus({ preventScroll: true });
+            // Confere com o WhatsApp: a mensagem enviada (ou a que talvez tenha
+            // saido, no caso de erro) aparece com a hora e a situacao de verdade.
+            // A tela ja foi ao fim aqui em cima; esta conferencia chega depois
+            // e nao puxa de volta quem subiu para reler a conversa.
+            carregarConversaAberta({ silencioso: true });
+        } else {
+            // A pessoa ja esta em outra conversa: o resultado vem como aviso,
+            // com o nome de quem era a mensagem. Em caso de erro, o texto
+            // continua guardado como rascunho daquela conversa.
+            travarEnvioConversa();
+            notaDaConversa();
+            if (erroDoEnvio) avisoPainel(`${para}: ${erroDoEnvio}`, "erro");
+            else if (enviada) avisoPainel(`Mensagem enviada para ${para}.`, "sucesso");
+        }
+    }
+}
+
+async function retomarRobo() {
+    const e = conversasEstado;
+    if (!e.aberta || e.retomando) return;
+    registrarUsoConversas();
+    const geracao = e.geracao;
+    e.retomando = true;
+    renderAvisosConversa();
+    try {
+        await pedirConversas({ acao: "retomar", chatId: e.aberta.id });
+        if (geracao !== e.geracao) return;
+        e.pausadoAte = "";
+        e.pausaFalhou = false;
+        mostrarToast("O robô voltou a responder nesta conversa.");
+    } catch (erro) {
+        if (geracao !== e.geracao) return;
+        if (await falhaDeAcessoConversas(erro)) return;
+        avisoPainel(fraseErroConversas(erro, "retomar"), "erro");
+    } finally {
+        if (geracao === e.geracao && e.aberta) {
+            e.retomando = false;
+            renderAvisosConversa();
+            notaDaConversa();
+            const campo = document.getElementById("conversa-texto");
+            if (campo && teclaEnterEnviaConversa()) campo.focus({ preventScroll: true });
+        }
+    }
+}
+
+// ---- relogio da tela
+
+function registrarUsoConversas() {
+    const e = conversasEstado;
+    e.ultimoUso = Date.now();
+    if (!e.ocioso) return;
+    e.ocioso = false;
+    marcarAtualizacaoConversas();
+    renderAvisosConversa();
+    passoConversas();
+}
+
+function passoConversas() {
+    const e = conversasEstado;
+    if (vistaPainelAtual !== "conversas" || document.visibilityState !== "visible" || e.semAcesso || !auth.currentUser) return;
+    const agora = Date.now();
+    if (agora - e.ultimoUso > CONVERSAS_OCIOSO_MS) {
+        if (!e.ocioso) {
+            e.ocioso = true;
+            marcarAtualizacaoConversas();
+            renderAvisosConversa();
+        }
+        return;
+    }
+    if (e.aberta && !e.enviando && agora - e.conversaEm >= CONVERSAS_ABERTA_MS) carregarConversaAberta({ silencioso: true });
+    if (agora - e.listaEm >= CONVERSAS_LISTA_MS) carregarConversas({ silencioso: true });
+}
+
+function iniciarConversas() {
+    if (conversasEstado.semAcesso) return;
+    registrarUsoConversas();
+    ajustarAlturaConversas();
+    if (!timerConversas) timerConversas = setInterval(passoConversas, 5000);
+    if (!conversasEstado.listaEm) carregarConversas();
+    else passoConversas();
+}
+
+function pararConversas() {
+    clearInterval(timerConversas);
+    timerConversas = null;
+}
+
+(function ligarTelaDeConversas() {
+    const vista = document.getElementById("vista-conversas");
+    const campo = document.getElementById("conversa-texto");
+    const caixa = document.getElementById("conversa-mensagens");
+    if (!vista || !campo || !caixa) return;
+    ["pointerdown", "keydown", "input", "wheel"].forEach(tipo => vista.addEventListener(tipo, registrarUsoConversas, { passive: true }));
+    campo.addEventListener("keydown", evento => {
+        if (evento.key !== "Enter" || evento.shiftKey || evento.isComposing || !teclaEnterEnviaConversa()) return;
+        evento.preventDefault();
+        enviarConversa();
+    });
+    // Como no WhatsApp: quem clicou nas mensagens e comecou a escrever esta
+    // escrevendo a resposta. O foco muda aqui, antes de o ouvinte de atalhos
+    // do documento rodar: ele ignora tecla em campo de texto, entao a letra
+    // vai para a resposta em vez de abrir um atalho do painel.
+    caixa.addEventListener("keydown", evento => {
+        if (evento.target !== caixa || evento.ctrlKey || evento.altKey || evento.metaKey) return;
+        if (evento.key !== "Dead" && (evento.key.length !== 1 || evento.key === " ")) return;
+        campo.focus({ preventScroll: true });
+    });
+    caixa.addEventListener("scroll", () => {
+        if (conversasEstado.novasForaDaVista && noFimDasMensagens(caixa)) irAoFimDaConversa();
+    }, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") passoConversas();
+    });
+    window.addEventListener("resize", ajustarAlturaConversas, { passive: true });
+    // A moldura ocupa o que sobra da janela abaixo do cabecalho. O cabecalho e
+    // a faixa de estado mudam de altura sem a janela mudar (texto que quebra,
+    // aviso que aparece): a moldura se mede de novo quando isso acontece.
+    if (typeof ResizeObserver === "function") {
+        const observador = new ResizeObserver(ajustarAlturaConversas);
+        [vista.querySelector(".vista-cabecalho"), document.getElementById("faixa-estado")].forEach(el => {
+            if (el) observador.observe(el);
+        });
+    }
+    window.addEventListener("popstate", () => {
+        const e = conversasEstado;
+        if (!e.noHistorico) return;
+        e.noHistorico = false;
+        if ("scrollRestoration" in history) history.scrollRestoration = "auto";
+        if (!e.aberta) return;
+        // Em outra aba do painel, o "voltar" so desfaz a conversa aberta: nao
+        // mexe na rolagem nem no foco da tela que a pessoa esta vendo.
+        if (vistaPainelAtual === "conversas") fecharConversaEVoltarALista();
+        else {
+            fecharConversaAberta();
+            renderListaConversas();
+        }
+    });
+})();
 
 // ---- RG pronto para retirar ---------------------------------------------
 // A carteira chega na Camara com o nome completo na carta. A recepcao busca
@@ -3989,8 +4974,15 @@ function preencherPerfil(user) {
 function atualizarDataTopo() {
     const el = document.getElementById("topbar-data");
     if (!el) return;
-    const texto = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" });
-    el.textContent = texto.charAt(0).toUpperCase() + texto.slice(1);
+    // Forma curta ("Terça, 29/12"): com seis abas no topo, a data por extenso
+    // nao cabe em nenhuma largura. Por extenso fica na dica do mouse.
+    const agora = new Date();
+    const fuso = { timeZone: "America/Sao_Paulo" };
+    const semana = agora.toLocaleDateString("pt-BR", { weekday: "long", ...fuso }).replace("-feira", "");
+    const dia = agora.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", ...fuso });
+    const extenso = agora.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric", ...fuso });
+    el.textContent = `${semana.charAt(0).toUpperCase()}${semana.slice(1)}, ${dia}`;
+    el.title = extenso.charAt(0).toUpperCase() + extenso.slice(1);
 }
 
 function menuPerfilAberto() {
@@ -4062,7 +5054,7 @@ document.addEventListener("keydown", evento => {
     if (tecla === "/") {
         const alvo = vistaPainelAtual === "hoje"
             ? document.getElementById("busca-fila-hoje")
-            : document.getElementById("filtro-busca");
+            : document.getElementById(vistaPainelAtual === "conversas" ? "conversas-busca" : "filtro-busca");
         if (alvo && alvo.offsetParent !== null) {
             evento.preventDefault();
             alvo.focus();
@@ -4895,6 +5887,18 @@ const ACOES_CLIQUE = {
     carregarRgPronto,
     marcarRgPronto: el => alterarRgPronto(el.dataset.id, false),
     desfazerRgPronto: el => alterarRgPronto(el.dataset.id, true),
+
+    // Conversas do WhatsApp
+    carregarConversas: () => carregarConversas(),
+    conversasMais: () => carregarConversas({ mais: true }),
+    "abrir-conversa": el => abrirConversa(el.dataset.id),
+    voltarConversas: () => voltarConversas(),
+    atualizarConversa: () => { registrarUsoConversas(); carregarConversaAberta({ comAgenda: true }); },
+    mensagensAntigas: () => carregarMensagensAntigas(),
+    irAoFimDaConversa: () => irAoFimDaConversa(),
+    enviarConversa: () => enviarConversa(),
+    retomarRobo: () => retomarRobo(),
+
     "menu-perfil": () => alternarMenuPerfil(),
     abrirAtalhos, fecharAtalhos,
 
@@ -4969,6 +5973,8 @@ function buscarNaLista() {
 
 const ACOES_CAMPO = {
     renderFilaHoje, renderTabelaAgendamentos, buscarNaLista, buscarRgPronto, atualizarPreviaAvisoPopup,
+    filtrarConversas: el => filtrarConversas(el),
+    ajustarCampoConversa: el => ajustarCampoConversa(el),
     alternarProgramacaoData, alternarProgramacaoAviso, alternarProgLoteFlex,
     alterarVigenciaGrade: el => alterarVigenciaGrade(el),
     alterarDataInicioGrade: el => alterarDataInicioGrade(el),

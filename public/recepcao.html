@@ -69,6 +69,7 @@
                         <button type="button" class="btn-vista ativo" id="btn-vista-hoje" role="tab" aria-selected="true" aria-controls="vista-hoje" data-acao="vista" data-vista="hoje"><i class="fa-solid fa-calendar-day" aria-hidden="true"></i><span class="nav-rotulo-longo">Atendimentos do dia</span><span class="nav-rotulo-curto">Hoje</span></button>
                         <button type="button" class="btn-vista" id="btn-vista-lista" role="tab" aria-selected="false" aria-controls="vista-lista" data-acao="vista" data-vista="lista"><i class="fa-solid fa-table-list" aria-hidden="true"></i><span class="nav-rotulo-longo">Agendamentos</span><span class="nav-rotulo-curto">Agenda</span></button>
                         <button type="button" class="btn-vista" id="btn-vista-retirada" role="tab" aria-selected="false" aria-controls="vista-retirada" data-acao="vista" data-vista="retirada"><i class="fa-solid fa-id-card" aria-hidden="true"></i><span class="nav-rotulo-longo">RG pronto</span><span class="nav-rotulo-curto">RG pronto</span></button>
+                        <button type="button" class="btn-vista" id="btn-vista-conversas" role="tab" aria-selected="false" aria-controls="vista-conversas" data-acao="vista" data-vista="conversas"><svg class="icone-marca" aria-hidden="true"><use href="#ico-whatsapp"></use></svg><span class="nav-rotulo-longo">Conversas</span><span class="nav-rotulo-curto">Conversas</span></button>
                         <button type="button" class="btn-vista" id="btn-vista-config" role="tab" aria-selected="false" aria-controls="vista-config" data-acao="vista" data-vista="config"><i class="fa-solid fa-gear" aria-hidden="true"></i><span class="nav-rotulo-longo">Configuração</span><span class="nav-rotulo-curto">Ajustes</span></button>
                         <button type="button" class="btn-vista" id="btn-vista-relatorios" role="tab" aria-selected="false" aria-controls="vista-relatorios" data-acao="vista" data-vista="relatorios"><i class="fa-solid fa-chart-column" aria-hidden="true"></i><span class="nav-rotulo-longo">Relatórios</span><span class="nav-rotulo-curto">Relatórios</span></button>
                     </div>
@@ -531,6 +532,59 @@
                     <tbody id="rg-pronto-marcados"><tr><td colspan="4" class="td-vazio">Nenhum ainda.</td></tr></tbody>
                 </table>
             </div>
+        </section>
+
+        <!-- Conversas do WhatsApp do RG (29/12/2026). O painel nao fala com o
+             WhatsApp: tudo passa pela callable conversasWhatsappAdmin. As
+             mensagens sao desenhadas por recepcao.js; aqui fica so a moldura. -->
+        <section id="vista-conversas" role="tabpanel" aria-labelledby="btn-vista-conversas" hidden>
+            <div class="vista-cabecalho">
+                <div>
+                    <h1>Conversas do WhatsApp</h1>
+                    <p>As mensagens do número do RG, <span class="inteiro">(35) 98421-5361</span>. O robô responde sozinho. Se você responder por aqui, ele para de responder a essa pessoa por 24 horas.</p>
+                </div>
+                <div class="vista-acoes">
+                    <span class="atualizado-em" id="conversas-atualizado" aria-live="polite"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Aguardando atualização</span>
+                    <button type="button" class="btn btn-secundario" data-acao="carregarConversas"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Atualizar</button>
+                </div>
+            </div>
+            <div class="cartao conversas" id="conversas">
+                <div class="conversas-coluna">
+                    <div class="campo-busca conversas-busca">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <label class="sr-only" for="conversas-busca">Buscar conversa por nome ou número</label>
+                        <input id="conversas-busca" type="search" autocomplete="off" placeholder="Buscar por nome ou número" data-input="filtrarConversas">
+                    </div>
+                    <ul class="conversas-lista" id="conversas-lista" aria-label="Conversas, da mais recente para a mais antiga">
+                        <li class="conversas-recado">Carregando as conversas...</li>
+                    </ul>
+                </div>
+                <div class="conversa" id="conversa">
+                    <div class="conversa-vazia" id="conversa-vazia">
+                        <svg class="icone-marca" aria-hidden="true"><use href="#ico-whatsapp"></use></svg>
+                        <p>Escolha uma conversa para ler as mensagens e responder.</p>
+                    </div>
+                    <div class="conversa-aberta" id="conversa-aberta" hidden>
+                        <div class="conversa-topo">
+                            <button type="button" class="btn btn-fantasma conversa-voltar" data-acao="voltarConversas"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Conversas</button>
+                            <div class="conversa-quem">
+                                <h2 id="conversa-nome" tabindex="-1"></h2>
+                                <span id="conversa-numero"></span>
+                            </div>
+                            <button type="button" class="btn btn-secundario btn-icone" data-acao="atualizarConversa" aria-label="Atualizar esta conversa" title="Atualizar esta conversa"><i class="fa-solid fa-rotate" aria-hidden="true"></i></button>
+                        </div>
+                        <div class="conversa-avisos" id="conversa-avisos"></div>
+                        <div class="conversa-mensagens" id="conversa-mensagens" tabindex="0" aria-label="Mensagens da conversa"></div>
+                        <div class="conversa-resposta">
+                            <label class="sr-only" for="conversa-texto">Resposta</label>
+                            <textarea id="conversa-texto" rows="1" maxlength="1500" placeholder="Escreva a resposta" data-input="ajustarCampoConversa"></textarea>
+                            <button type="button" class="btn btn-primario" id="conversa-enviar" data-acao="enviarConversa"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Enviar</button>
+                        </div>
+                        <p class="conversa-nota" id="conversa-nota"></p>
+                    </div>
+                </div>
+            </div>
+            <p class="sr-only" role="status" id="conversas-anuncio"></p>
         </section>
 
         <section id="vista-relatorios" role="tabpanel" aria-labelledby="btn-vista-relatorios" hidden>
