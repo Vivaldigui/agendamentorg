@@ -14,9 +14,14 @@
 //   (22/11/2026, pedido do responsavel: "similar ao bot 1010 da Sucupira").
 // - Evento session.status do WAHA e mensagem de conta de empresa (operadora, loja):
 //   so viram evento (cin_cidinho_eventos). Empresa nao recebe resposta.
-// - Qualquer outra mensagem: o Cidinho (whatsapp/robo/) responde, com rajada,
-//   teto, menu, consulta e cancelamento pelo codigo CIN- (function cinRoboAgendamento)
-//   e IA com o contexto do ultimo aviso. O codigo dos nos fica em codigo-entrada/.
+// - Qualquer outra mensagem: o robo (whatsapp/robo/) responde, com rajada, teto, menu,
+//   consulta e cancelamento do horario marcado com o celular de quem escreve (function
+//   cinRoboAgendamento) e IA com o contexto do ultimo aviso. O codigo dos nos fica em
+//   codigo-entrada/.
+//
+// 28/12/2026 (pedidos do responsavel): o robo nao tem mais nome para quem conversa (era
+// "Cidinho"; o nome ficou so nos arquivos, nos nos e nas tabelas) e o codigo CIN- saiu:
+// ver e cancelar o horario e pelo celular que escreve.
 // - Ignora grupo, status, canal e as mensagens que o proprio fluxo mandou (API).
 //
 // 21/12/2026 (decisao do responsavel): o atendimento e todo automatico. Nao ha mais
@@ -74,7 +79,7 @@ const SESSAO = 'cin';
 const NUMERO_PROPRIO = '553584215361';
 const SITE = 'https://cin.itanhandu.cam.mg.gov.br';
 const LINK_CONSULTAR = `${SITE}/cin/consultar-ou-cancelar/`;
-// Consulta e cancelamento pelo codigo CIN- (functions/whatsapp-cin-robo.js), com o
+// Consulta e cancelamento pelo celular (functions/whatsapp-cin-robo.js), com o
 // token do robo na credencial "Robo da CIN (functions)"; a function guarda so o SHA-256.
 const ROBO_URL = 'https://southamerica-east1-agendamento-cin-itanhandu.cloudfunctions.net/cinRoboAgendamento';
 const credencialWaha = { credentials: { httpHeaderAuth: { id: 'CinWahaKey000001', name: 'WAHA da CIN' } } };
@@ -102,34 +107,34 @@ const TABELA_EVENTOS = 'cin_cidinho_eventos';
 const TEXTO_MIDIA = 'Não consigo ver foto, vídeo nem documento. 🙏 Escreva o que aparece na tela ou qual é a sua dúvida. Se preferir, mande um áudio.';
 const TEXTO_AUDIO = 'Não consegui entender o seu áudio. 🙏 Pode mandar de novo ou escrever a sua dúvida?';
 const TEXTO_TETO = 'Por hoje já trocamos muitas mensagens. 🙏 Volto a responder aqui amanhã.\n\nAgendar, consultar ou cancelar: ' + SITE;
-const TEXTO_QUAL_CODIGO = 'Achei mais de um agendamento neste WhatsApp. Mande o *código* (começa com CIN-) do que você quer consultar ou cancelar. Ele está em cada mensagem de confirmação.';
 const TEXTO_FALHA_IA = 'Desculpe, não consegui responder agora. 🙏 Mande de novo daqui a alguns minutos ou responda *MENU* para ver as opções.';
 // Pediu atendente sem contar o problema. Com o problema na conversa, a IA resolve (CONTEXTO_PESSOA).
-const TEXTO_PESSOA = 'Por aqui quem atende sou eu, o *Cidinho*, assistente virtual, a qualquer hora. 😊\nMe conte o que aconteceu (por exemplo: não consigo agendar, perdi o código, a carteira não chegou, é urgente) e eu ajudo a resolver.';
+const TEXTO_PESSOA = 'Por aqui quem atende sou eu, o assistente virtual do RG, a qualquer hora. 😊\nMe conte o que aconteceu (por exemplo: não consigo agendar, quero cancelar, a carteira não chegou, é urgente) e eu ajudo a resolver.';
 const CONTEXTO_PESSOA = 'A pessoa pediu para falar com uma pessoa. Não há atendente neste número: quem resolve é você. Use o que ela já escreveu e diga o que ela faz agora; se não der para saber o que ela precisa, pergunte em uma frase.';
-// ---- menu com numeros (18/11/2026). Opcoes 2 a 6 com resposta fixa (sem IA); a 1 vai
-// para a IA (depende da agenda do momento); a 3 consulta direto quando a confirmacao
-// recente tem o codigo. A 6 era "Falar com uma pessoa" ate 21/12/2026; virou o motivo que
-// mais levava a ela: nao conseguir agendar.
+// ---- menu com numeros (18/11/2026). Opcoes 2, 4, 5 e 6 com resposta fixa (sem IA); a 1
+// vai para a IA (depende da agenda do momento); a 3 procura o horario marcado com o
+// celular de quem escreve (preparar-cidinho.js, passo 5). A 6 era "Falar com uma pessoa"
+// ate 21/12/2026; virou o motivo que mais levava a ela: nao conseguir agendar.
 const MENU_OPCOES = [
   'Responda com o número:',
   '',
   '1️⃣ Agendar / tem vaga?',
   '2️⃣ O que levar',
-  '3️⃣ Consultar ou cancelar',
+  '3️⃣ Ver ou cancelar meu horário',
   '4️⃣ RG de criança',
   '5️⃣ Prazo e entrega',
   '6️⃣ Não consegui agendar',
   '',
   'Ou escreva sua dúvida.',
 ].join('\n');
-const MENU_APRESENTACAO = 'Oi! Sou o *Cidinho*, do RG da Câmara de Itanhandu. 👋\n' + MENU_OPCOES;
+const MENU_APRESENTACAO = 'Oi! Sou o assistente virtual do RG da Câmara de Itanhandu. 👋\n' + MENU_OPCOES;
 const OPCAO_1_PERGUNTA = 'Quero agendar o RG. Tem vaga?';
 // Texto pronto do botao "Duvidas? WhatsApp" do site (editorial/modelos/base.mjs e
 // public/index.html). Sozinho ou com cumprimento, abre o menu sem gastar IA.
 const TEXTO_DO_BOTAO_SITE = 'Olá! Tenho uma dúvida sobre o RG.';
 const TEXTO_DO_BOTAO_NORMAL = TEXTO_DO_BOTAO_SITE.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .split(/[^a-z0-9]+/).filter(Boolean).join(' ');
+// "cidinho" continua aqui: e como parte das pessoas ainda chama o robo.
 const CUMPRIMENTO = ['oi', 'oii', 'oiii', 'ola', 'opa', 'e', 'ai', 'eai', 'bom', 'boa', 'dia', 'tarde', 'noite', 'cidinho', 'menu', 'opcoes', 'opcao', 'inicio', 'ajuda', 'tudo', 'bem'];
 const OPCOES_FIXAS = {
   2: [
@@ -141,11 +146,6 @@ const OPCOES_FIXAS = {
     '• Número do CPF',
     '• Comprovante de endereço',
     'Xerox e foto da certidão de papel não valem.',
-  ].join('\n'),
-  3: [
-    'Para consultar ou cancelar por aqui, mande o *código do agendamento* (começa com CIN-). Ele está na mensagem de confirmação que enviamos neste WhatsApp.',
-    `Ou pelo site, com CPF, data de nascimento e código: ${LINK_CONSULTAR}`,
-    'Não dá para trocar o dia: cancele e agende de novo quando abrirem vagas.',
   ].join('\n'),
   4: [
     'A criança *precisa ir*, com pai, mãe ou responsável (com RG ou CNH).',
@@ -371,7 +371,7 @@ no('Conversa recente', 'n8n-nodes-base.dataTable', 1.1, [5940, 480], {
   // Precisa caber o teto inteiro (30 respostas e as perguntas): com 40 ele nunca disparava.
   returnAll: false, limit: 200, orderBy: true, orderByColumn: 'createdAt', orderByDirection: 'DESC',
 }, { executeOnce: true, alwaysOutputData: true });
-// Avisos e respostas que o numero mandou nesta conversa (o codigo CIN- vem da confirmacao).
+// Avisos e respostas que o numero mandou nesta conversa (a confirmacao recente diz que ha horario marcado).
 no('Últimas do WhatsApp', 'n8n-nodes-base.httpRequest', 4.2, [6160, 480], {
   method: 'GET',
   url: `={{ '${WAHA}/api/${SESSAO}/chats/' + encodeURIComponent(${M}.chatId) + '/messages' }}`,
@@ -383,7 +383,7 @@ no('Últimas do WhatsApp', 'n8n-nodes-base.httpRequest', 4.2, [6160, 480], {
 }, { ...credencialWaha, executeOnce: true, alwaysOutputData: true, onError: 'continueRegularOutput' });
 noCodigo('Preparar Cidinho', [6380, 480], codigo('preparar-cidinho.js', {
   TETO: CIDINHO_TETO_24H, TEXTO_TETO, MENU_APRESENTACAO, MENU_OPCOES, OPCAO_1_PERGUNTA, OPCOES_FIXAS,
-  TEXTO_PESSOA, CONTEXTO_PESSOA, TEXTO_MIDIA, TEXTO_AUDIO, TEXTO_QUAL_CODIGO, BOTAO: TEXTO_DO_BOTAO_NORMAL, CUMPRIMENTO,
+  TEXTO_PESSOA, CONTEXTO_PESSOA, TEXTO_MIDIA, TEXTO_AUDIO, BOTAO: TEXTO_DO_BOTAO_NORMAL, CUMPRIMENTO,
 }, ['empresa.js']));
 no('Minha vez?', 'n8n-nodes-base.if', 2.2, [6600, 480], {
   conditions: condicoes([verdadeiro('={{ $json.minhaVez }}')]),
@@ -462,15 +462,16 @@ no('Resposta fixa', 'n8n-nodes-base.set', 3.4, [7260, 520], {
   options: {},
 });
 
-// ---- consulta e cancelamento pelo codigo CIN-
-no('Agendamento pelo protocolo', 'n8n-nodes-base.httpRequest', 4.2, [7260, 700], {
+// ---- consulta e cancelamento pelo celular de quem escreve. "quando" e "nome" so vao no
+// cancelamento: e o horario que a pessoa viu na conversa.
+no('Agendamento pelo celular', 'n8n-nodes-base.httpRequest', 4.2, [7260, 700], {
   method: 'POST',
   url: ROBO_URL,
   authentication: 'genericCredentialType',
   genericAuthType: 'httpHeaderAuth',
   sendBody: true,
   specifyBody: 'json',
-  jsonBody: `={{ JSON.stringify({ acao: ${P}.acao, protocolo: ${P}.protocolo, telefone: ${M}.telefone }) }}`,
+  jsonBody: `={{ JSON.stringify({ acao: ${P}.acao, telefone: ${M}.telefone, quando: ${P}.quando || '', nome: ${P}.nome || '' }) }}`,
   options: { timeout: 20000 },
 }, { ...credencialRobo, onError: 'continueRegularOutput' });
 noCodigo('Resposta do agendamento', [7480, 700], codigo('resposta-do-agendamento.js', { SITE, LINK_CONSULTAR }));
@@ -566,7 +567,7 @@ liga('Minha vez?', 'Marcar como lida', 0);
 liga('Marcar como lida', 'Caminho');
 liga('Caminho', 'Digitando', 0);
 liga('Caminho', 'Resposta fixa', 1);
-liga('Caminho', 'Agendamento pelo protocolo', 2);
+liga('Caminho', 'Agendamento pelo celular', 2);
 liga('Caminho', 'Eventos', 3);
 liga('Digitando', 'Perguntar ao Cidinho');
 liga('Perguntar ao Cidinho', 'Resposta da IA');
@@ -576,7 +577,7 @@ liga('Ainda é a última?', 'Tem o que dizer?', 0);
 liga('Tem o que dizer?', 'Resposta final', 0);
 liga('Tem o que dizer?', 'Eventos', 1);
 liga('Resposta fixa', 'Resposta final');
-liga('Agendamento pelo protocolo', 'Resposta do agendamento');
+liga('Agendamento pelo celular', 'Resposta do agendamento');
 liga('Resposta do agendamento', 'Resposta final');
 liga('Resposta final', 'Enviar resposta do Cidinho');
 liga('Enviar resposta do Cidinho', 'Resposta para guardar');
@@ -599,7 +600,7 @@ for (const { de, para, saida } of ligacoes) {
 }
 const fluxo = {
   id: 'CinWhatsEntrada1',
-  name: 'CIN — receber mensagens do WhatsApp (SAIR, pausa e Cidinho)',
+  name: 'CIN — receber mensagens do WhatsApp (SAIR, pausa e robô)',
   active: false,
   nodes: nos,
   connections,

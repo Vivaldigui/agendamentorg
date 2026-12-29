@@ -1,34 +1,43 @@
 "use strict";
 
-// Consulta e cancelamento do agendamento pelo WhatsApp da CIN (Cidinho).
+// Consulta e cancelamento do agendamento pelo WhatsApp do RG.
 // Pedido do responsavel em 22/11/2026: "cancelar e consultar pelo chat, para
-// aqueles que nao conseguem. O bot consulta/cancela pelo protocolo."
+// aqueles que nao conseguem."
 //
 // Quem chama: o fluxo de entrada do n8n da Camara (CinWhatsEntrada1), com o
 // token no cabecalho X-Cin-Robo. Aqui fica so o SHA-256 dele
 // (WHATSAPP_CIN_ROBO_TOKEN_SHA256 no .env do projeto); sem ele, tudo e recusado.
 //
-// Dois fatores, como no site (onde o protocolo e o fator que manda):
-//   - o protocolo CIN-XXXXXXXX, que esta no comprovante e na confirmacao do WhatsApp;
-//   - o celular que escreve no WhatsApp, que tem de ser o do cadastro.
-// Celular diferente recebe a mesma resposta de "nao encontrado": nao confirma
-// que o protocolo existe. A resposta nunca leva CPF, nascimento nem nome inteiro.
+// Ate 28/12/2026 a pessoa mandava o codigo CIN-XXXXXXXX, e o celular tinha de
+// ser o do cadastro. O codigo saiu a pedido do responsavel: confundia as
+// pessoas, que achavam que tinham de leva-lo no dia do atendimento. A chave
+// passou a ser so o celular que escreve. O WhatsApp garante de quem e o numero,
+// e o agendamento e achado pelo indice telefones_agendados, o mesmo do teto por
+// celular, gravado quando a pessoa marca pelo site. Agendamento feito pela
+// recepcao (encaixe) nao entra no indice: a resposta e "nao encontrado", e a
+// pessoa usa o site.
+//
+// A resposta nunca leva CPF, nascimento nem nome inteiro: so o primeiro nome, o
+// dia e a hora.
+//
+// Um celular pode ter mais de um horario (o teto e 2: gente da mesma familia).
+// A consulta devolve a lista. O cancelamento so acontece quando o pedido aponta
+// um unico horario: "quando" (o dia e a hora, do jeito que a consulta mostrou)
+// e, se preciso, "nome" (o primeiro nome). Assim o CANCELAR vale para o horario
+// que a pessoa viu na conversa, e nao para outro marcado depois.
 //
 // O cancelamento repete a transacao do site (cancelarAgendamentoCidadao): so
 // horario futuro, e so apaga a vaga e os indices de CPF que ainda apontam para
 // este agendamento (contencao B5). canceladoPor "whatsapp": o gatilho dos
-// avisos nao manda a mensagem de cancelamento, que o Cidinho ja deu na conversa.
+// avisos nao manda a mensagem de cancelamento, que o robo ja deu na conversa.
 
 const crypto = require("node:crypto");
 const { telefoneWhatsApp, dataPorExtenso, horaFalada, primeiroNome, quandoAbremAsVagas } = require("./whatsapp-cin");
+const { telefoneDocId } = require("./limites-agendamento");
 
 const ACOES = new Set(["consultar", "cancelar", "status"]);
-
-// "CIN-AB12CD34", "cin ab12cd34", "CIN AB12CD34" -> "CIN-AB12CD34"; o resto, vazio.
-function normalizarProtocoloRobo(valor) {
-  const m = /^\s*CIN[\s-]*([A-Za-z0-9]{8})\s*$/i.exec(String(valor || ""));
-  return m ? `CIN-${m[1].toUpperCase()}` : "";
-}
+// O indice guarda poucos ids por celular (o teto e 2); o corte e so uma trava.
+const MAX_AGENDAMENTOS_POR_CELULAR = 20;
 
 function sha256Hex(texto) {
   return crypto.createHash("sha256").update(String(texto), "utf8").digest("hex");
@@ -47,6 +56,12 @@ function quandoFalado(dataISO, hora) {
   const dia = dataPorExtenso(dataISO).replace("-feira", "");
   const h = horaFalada(hora);
   return dia && h ? `${dia}, às ${h}` : dia;
+}
+
+// Para comparar o que o n8n devolve com o que a consulta mostrou: sem acento,
+// sem maiuscula e sem espaco sobrando.
+function textoSimples(valor) {
+  return String(valor || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 
 // agendado: vale e o horario ainda nao chegou (pode cancelar)
@@ -84,37 +99,71 @@ function criarServicoRoboAgendamento({
     };
   }
 
-  // Protocolo + celular do cadastro. Mais de um documento com o mesmo protocolo
-  // (colisao, quase impossivel): fica o que ainda vale, depois o mais recente.
-  async function localizar(protocolo, telefone) {
-    if (!protocolo || !telefone) return null;
-    const snap = await db.collection("dados_cidadaos").where("protocolo", "==", protocolo).limit(5).get();
-    const docs = snap.docs
-      .filter((doc) => telefoneWhatsApp((doc.data() || {}).telefone) === telefone)
-      .sort((x, y) => (Number(agendamentoEstaAtivo(y.data())) - Number(agendamentoEstaAtivo(x.data())))
-        || String(y.data().dataISO || "").localeCompare(String(x.data().dataISO || "")));
-    return docs.length ? { ref: docs[0].ref, id: docs[0].id, dados: docs[0].data() } : null;
+  // Os agendamentos deste celular, do mais proximo para o mais distante. O
+  // indice so mostra o caminho: o telefone de cada documento e conferido de novo.
+  // "telefone" chega como 55 + DDD + numero; o indice usa DDD + numero.
+  async function localizar(telefone) {
+    if (!telefone) return [];
+    const indice = await db.collection("telefones_agendados").doc(telefoneDocId(telefone.slice(2))).get();
+    const dadosIndice = indice.exists ? indice.data() || {} : {};
+    const ids = Array.isArray(dadosIndice.agendamentoIds)
+      ? [...new Set(dadosIndice.agendamentoIds.filter((id) => typeof id === "string" && id))].slice(0, MAX_AGENDAMENTOS_POR_CELULAR)
+      : [];
+    if (!ids.length) return [];
+    const docs = await Promise.all(ids.map((id) => db.collection("dados_cidadaos").doc(id).get()));
+    return docs
+      .filter((doc) => doc.exists && telefoneWhatsApp((doc.data() || {}).telefone) === telefone)
+      .map((doc) => ({ ref: doc.ref, id: doc.id, dados: doc.data(), resumo: resumo(doc.data()) }))
+      .sort((x, y) => `${x.resumo.dataISO}T${x.resumo.hora}`.localeCompare(`${y.resumo.dataISO}T${y.resumo.hora}`)
+        || x.id.localeCompare(y.id));
   }
 
-  async function consultar({ protocolo, telefone }) {
-    const achado = await localizar(protocolo, telefone);
-    if (!achado) return { ok: false, motivo: "nao_encontrado" };
-    return { ok: true, ...resumo(achado.dados) };
+  // O horario que ainda vale, ou a lista deles. Sem nenhum valendo, o mais
+  // recente dos outros (passou, atendido, faltou ou cancelado), para a resposta
+  // dizer o que aconteceu com ele.
+  async function consultar({ telefone }) {
+    const todos = await localizar(telefone);
+    if (!todos.length) return { ok: false, motivo: "nao_encontrado" };
+    const marcados = todos.filter((a) => a.resumo.situacao === "agendado");
+    const principal = marcados[0] || todos[todos.length - 1];
+    return {
+      ok: true,
+      ...principal.resumo,
+      quantos: marcados.length,
+      ...(marcados.length > 1 ? { lista: marcados.map((a) => a.resumo) } : {})
+    };
   }
 
-  async function cancelar({ protocolo, telefone }) {
-    const achado = await localizar(protocolo, telefone);
-    if (!achado) return { ok: false, motivo: "nao_encontrado" };
+  async function cancelar({ telefone, quando = "", nome = "" }) {
+    const todos = await localizar(telefone);
+    if (!todos.length) return { ok: false, motivo: "nao_encontrado" };
+    const apontado = (a) => (!quando || textoSimples(a.resumo.quando) === textoSimples(quando))
+      && (!nome || textoSimples(a.resumo.primeiroNome) === textoSimples(nome));
+    const alvos = todos.filter((a) => a.resumo.situacao === "agendado" && apontado(a));
+    if (!alvos.length) {
+      // O horario apontado nao esta mais marcado: a resposta diz como ele ficou.
+      const outro = todos.filter((a) => a.resumo.situacao !== "agendado" && apontado(a)).pop();
+      return outro ? { ok: false, motivo: "nao_pode_cancelar", ...outro.resumo } : { ok: false, motivo: "nao_encontrado" };
+    }
+    // Mais de um horario cabe no pedido: nada e cancelado; a conversa pergunta qual.
+    if (alvos.length > 1) {
+      return { ok: false, motivo: "varios", quantos: alvos.length, lista: alvos.map((a) => a.resumo) };
+    }
+    const achado = alvos[0];
     let resultado = { ok: false, motivo: "erro" };
     await db.runTransaction(async (t) => {
       const agDoc = await t.get(achado.ref);
       const dados = agDoc.exists ? agDoc.data() : null;
-      // Relido dentro da transacao: protocolo e celular ainda conferem?
-      if (!dados || normalizarProtocoloRobo(dados.protocolo) !== protocolo || telefoneWhatsApp(dados.telefone) !== telefone) {
+      // Relido dentro da transacao: o celular ainda confere e o horario e o mesmo?
+      if (!dados || telefoneWhatsApp(dados.telefone) !== telefone) {
         resultado = { ok: false, motivo: "nao_encontrado" };
         return;
       }
       const atual = resumo(dados);
+      if (atual.dataISO !== achado.resumo.dataISO || atual.hora !== achado.resumo.hora) {
+        resultado = { ok: false, motivo: "nao_encontrado" };
+        return;
+      }
       if (!atual.podeCancelar) {
         resultado = { ok: false, motivo: "nao_pode_cancelar", ...atual };
         return;
@@ -185,17 +234,17 @@ function criarServicoRoboAgendamento({
         res.status(200).json(await status());
         return;
       }
-      const protocolo = normalizarProtocoloRobo(corpo.protocolo);
+      // O fluxo antigo do n8n ainda manda "protocolo": e ignorado.
       const telefone = telefoneWhatsApp(corpo.telefone);
       const r = acao === "cancelar"
-        ? await cancelar({ protocolo, telefone })
-        : await consultar({ protocolo, telefone });
+        ? await cancelar({ telefone, quando: String(corpo.quando || "").slice(0, 80), nome: String(corpo.nome || "").slice(0, 60) })
+        : await consultar({ telefone });
       // "Novas vagas: segunda, 04/01, às 8h". O cancelamento ja esta feito: sem a data,
-      // o Cidinho manda ver no site.
+      // o robo manda ver no site.
       if (r.situacao === "cancelado") {
         r.proximasVagas = await dataNovasVagas().then((data) => quandoAbremAsVagas(data, agora().getTime())).catch(() => "");
       }
-      registrar({ acao, ok: r.ok, motivo: r.motivo || "", situacao: r.situacao || "" });
+      registrar({ acao, ok: r.ok, motivo: r.motivo || "", situacao: r.situacao || "", quantos: r.quantos || 0 });
       res.status(200).json(r);
     } catch (err) {
       registrar({ acao, ok: false, motivo: "erro", erro: String(err && err.message || err).slice(0, 200) });
@@ -207,10 +256,10 @@ function criarServicoRoboAgendamento({
 }
 
 module.exports = {
-  normalizarProtocoloRobo,
   tokenConfere,
   sha256Hex,
   quandoFalado,
+  textoSimples,
   situacaoDoAgendamento,
   criarServicoRoboAgendamento
 };

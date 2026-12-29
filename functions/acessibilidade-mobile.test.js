@@ -139,9 +139,10 @@ test("o link da mensagem abre direto em Cancelar e nao prende quem recarrega", (
 // ---------------------------------------------------------------------------
 
 test("controles tocaveis declaram ao menos 44px de altura", () => {
-  // .btn-alterar e .acao-atualizar-agenda so existem em estados que a varredura
-  // inicial nao alcancou (formulario aberto e banner de erro).
-  const alvos = ["\\.agora button", "\\.agora \\.outra a", "\\.ja-marcou button", "\\.links-rodape a", "\\.aba", "\\.modal-btn", "\\.btn-alterar", "\\.acao-atualizar-agenda"];
+  // .acao-atualizar-agenda so existe num estado que a varredura inicial nao
+  // alcancou (banner de erro). O botao do cartao (.agora button, o lembrete da
+  // abertura) e o de copiar o codigo (.btn-alterar) sairam em 28/12/2026.
+  const alvos = ["\\.agora \\.outra a", "\\.ja-marcou button", "\\.links-rodape a", "\\.aba", "\\.modal-btn", "\\.acao-atualizar-agenda"];
   for (const alvo of alvos) {
     const regra = new RegExp(`${alvo} \\{[^}]*min-height: (\\d+)px;`).exec(sitePublico);
     assert.ok(regra, `${alvo}: altura minima nao declarada.`);
@@ -149,7 +150,7 @@ test("controles tocaveis declaram ao menos 44px de altura", () => {
   }
 
   // touch-action evita o atraso de 300ms e o zoom por duplo toque.
-  for (const seletor of ["\\.agora button", "\\.ja-marcou button", "\\.aba"]) {
+  for (const seletor of ["\\.ja-marcou button", "\\.aba"]) {
     assert.match(sitePublico, new RegExp(`${seletor} \\{[^}]*touch-action: manipulation;`));
   }
 

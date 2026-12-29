@@ -66,20 +66,23 @@ test("todo botao de letra branca tem contraste AA", () => {
   assert.deepEqual(fracos.map(([seletor, valor]) => `${seletor} ${valor.toFixed(2)}:1`), []);
 });
 
-test("quem perdeu o codigo encontra o WhatsApp da Camara nos dois formularios", () => {
+test("quem nao lembra o celular encontra o WhatsApp da Camara nos dois formularios", () => {
+  // Ate 28/12/2026 a ajuda era "Perdeu o código?". A chave da busca passou a ser
+  // o celular informado ao marcar: quem trocou de numero ou nao lembra qual deu
+  // precisa do mesmo caminho.
   for (const id of ["cons-fator", "cancelar-fator"]) {
     const grupo = new RegExp(
-      `<input id="${id}"[^>]*/>\\s*<p class="ajuda-campo ajuda-codigo-perdido">([\\s\\S]*?)</p>`
+      `<input id="${id}"[^>]*/>\\s*<p class="ajuda-campo ajuda-outro-numero">([\\s\\S]*?)</p>`
     ).exec(sitePublico);
-    assert.ok(grupo, `${id}: orientacao para codigo perdido ausente logo apos o campo.`);
-    assert.match(grupo[1], /Perdeu o código\?/);
+    assert.ok(grupo, `${id}: orientacao para quem nao lembra o numero ausente logo apos o campo.`);
+    assert.match(grupo[1], /Não lembra o número\?/);
     assert.match(grupo[1], /href="https:\/\/wa\.me\/553535040397"/);
     assert.match(grupo[1], /rel="noopener noreferrer"/);
   }
   // O link fica dentro de texto pequeno: sem altura minima, vira alvo de toque
   // dificil justamente para quem tem menos pratica com o celular.
-  const altura = /\.ajuda-codigo-perdido a \{[^}]*min-height: (\d+)px;/.exec(sitePublico);
-  assert.ok(altura && Number(altura[1]) >= 44, "o link de codigo perdido precisa de ao menos 44px de altura.");
+  const altura = /\.ajuda-outro-numero a \{[^}]*min-height: (\d+)px;/.exec(sitePublico);
+  assert.ok(altura && Number(altura[1]) >= 44, "o link de ajuda do celular precisa de ao menos 44px de altura.");
 });
 
 test("Perdi o horario orienta pelo WhatsApp e avisa do bloqueio, igual no texto e no schema", () => {

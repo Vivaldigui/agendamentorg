@@ -7,7 +7,7 @@ titulo_seo: "Como agendar RG e CIN em Itanhandu: vagas e horários"
 descricao: "As vagas da CIN em Itanhandu abrem às 8h, só pelo site, que mostra a data da próxima abertura. Veja como se preparar e o que fazer se acabarem."
 resposta: "O agendamento da CIN em Itanhandu é feito somente pelo site. A data da próxima abertura de vagas aparece na primeira tela, sempre às 8h, para atendimento de segunda a sexta da mesma semana. Geralmente são oferecidas 50 vagas, mas a quantidade pode variar e algumas semanas podem ficar sem atendimento. Quando as vagas acabam, aguarde a próxima abertura."
 publicado: 2026-09-11
-atualizado: 2026-12-28
+atualizado: 2026-12-29
 conferido: 2026-09-11
 conferido_por: "Responsável pelo projeto — aprovação registrada em conversa; conferência técnica por OpenAI Codex"
 cluster: agendamento
@@ -29,7 +29,7 @@ As vagas abrem às 8h, somente pelo site, normalmente numa segunda-feira. Nem to
 
 Abra a página inicial do agendamento. Quando há vaga, ela diz **Tem vaga** e mostra os dias livres. Toque em **Marcar meu horário**, preencha os dados de quem vai fazer o RG e marque **Concordo**. Os dados ficam guardados enquanto a página estiver aberta. Depois, toque em **Escolher o dia e a hora** e toque no horário que quiser. Na tela seguinte, confira o dia, a hora e os dados e toque em **Confirmar agendamento**. Preencher os dados não reserva a vaga: a reserva só acontece na confirmação.
 
-Guarde o código `CIN-` que aparece na tela **Horário marcado**. Nessa tela, **Guardar o comprovante** salva em PDF ou imprime, e **Enviar o comprovante pelo WhatsApp** manda o comprovante para quem você escolher. A confirmação, com o dia, o horário e o código, também chega pelo WhatsApp (35) 98421-5361 no celular informado no cadastro.
+Na tela **Horário marcado**, **Guardar o comprovante** salva em PDF ou imprime, e **Enviar o comprovante pelo WhatsApp** manda o comprovante para quem você escolher. A confirmação, com o dia e o horário, também chega pelo WhatsApp (35) 98421-5361 no celular informado no cadastro. O agendamento não tem código: para ver ou cancelar depois, o site pede o CPF, a data de nascimento e esse celular.
 
 ## Quantas vagas abrem por semana
 
@@ -37,7 +37,7 @@ Geralmente são oferecidas 50 vagas por semana. A quantidade pode aumentar ou di
 
 ## Como se preparar para o horário da abertura
 
-Na primeira tela do site, toque em **Pôr lembrete no celular** para a agenda do seu celular avisar no dia da abertura. Nesse dia, entre antes das 8h, toque em **Adiantar meus dados**, preencha o formulário e toque em **Escolher o dia e a hora**. Espere nessa tela: os dias e as horas aparecem sozinhos, sem atualizar a página.
+Anote a data da abertura ou ponha um alarme no celular. Nesse dia, entre antes das 8h, toque em **Adiantar meus dados**, preencha o formulário e toque em **Escolher o dia e a hora**. Espere nessa tela: os dias e as horas aparecem sozinhos, sem atualizar a página.
 
 Separe antes o nome, o CPF, a data de nascimento, o telefone e, se quiser informar, o e-mail da pessoa atendida. Confira também os documentos que serão levados ao posto.
 

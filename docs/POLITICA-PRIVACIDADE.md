@@ -73,8 +73,8 @@ Ao agendar, você informa:
 | Telefone / WhatsApp | entrar em contato se houver mudança no atendimento e mandar os avisos do agendamento pelo WhatsApp (item 5-A) | sim |
 | E-mail | enviar o comprovante, se você quiser | **não** |
 
-O sistema também gera um **protocolo**, que fica guardado no seu próprio aparelho
-para facilitar a consulta depois.
+O seu próprio aparelho guarda só o dia e a hora do horário marcado, para lembrar
+você depois. O sistema também gera um **protocolo** interno, usado pela recepção.
 
 Para controlar o uso abusivo do sistema, registramos uma **marca embaralhada** do
 seu endereço de internet. O endereço em si não é guardado: ele é transformado por
@@ -123,7 +123,7 @@ Usamos o telefone informado para mandar, pelo WhatsApp, só mensagens sobre o
   Se o WhatsApp não chegar e você tiver pedido o convite por e-mail, ele vai por
   e-mail.
 
-As mensagens levam o primeiro nome, a data e o horário, o endereço, o protocolo e
+As mensagens levam o primeiro nome, a data e o horário, o endereço e
 a lista de documentos. **Nunca levam CPF nem data de nascimento.** Não mandamos
 propaganda nem mensagem de outro assunto.
 

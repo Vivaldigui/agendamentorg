@@ -1,4 +1,6 @@
-// Gera whatsapp/robo/cidinho.json: o intermediário do Cidinho no n8n da Câmara.
+// Gera whatsapp/robo/cidinho.json: o intermediário da IA do robô do RG no n8n da Câmara.
+// Desde 28/12/2026 o robô não tem nome para quem conversa (era "Cidinho"); o nome ficou só
+// neste arquivo, no id do fluxo, no endereço do webhook e na credencial.
 // Mesmo esquema dos robôs da Sucupira: um webhook interno (só 127.0.0.1) que
 // guarda a chave da Anthropic, marca o prompt fixo com cache de 1 h e conta o
 // uso. Quem chama (o fluxo de entrada do WhatsApp) manda só a conversa.
@@ -42,7 +44,7 @@ no("Agenda agora", "n8n-nodes-base.httpRequest", 4.2, [220, 200], {
   method: "GET",
   url: "https://cin.itanhandu.cam.mg.gov.br/api/agenda-publica",
   options: { timeout: 8000, response: { response: { responseFormat: "json" } } }
-}, { onError: "continueRegularOutput", notes: "Se o site não responder, o Cidinho segue sem a agenda do momento.", notesInFlow: true });
+}, { onError: "continueRegularOutput", notes: "Se o site não responder, o robô segue sem a agenda do momento.", notesInFlow: true });
 
 const codigoMontar = `// Why Code: monta o pedido à Anthropic com o mesmo núcleo da bateria (whatsapp/robo/nucleo.mjs).
 const PROMPT = ${JSON.stringify(prompt)};
@@ -159,7 +161,7 @@ for (const { de, para, saida } of ligacoes) {
 }
 const fluxo = {
   id: "CinCidinhoIA0001",
-  name: "CIN — Cidinho: intermediário da IA (Sonnet/Haiku com cache)",
+  name: "CIN — robô do RG: intermediário da IA (Sonnet/Haiku com cache)",
   active: false,
   nodes: nos,
   connections,

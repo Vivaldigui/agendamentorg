@@ -4,7 +4,7 @@
 // Quase toda visita chega sem vaga aberta: o cartao diz se tem e quando abre a
 // proxima. Sem vaga o formulario some da tela, entao esconder no momento errado e
 // o maior risco: quem acabou de marcar a ultima vaga precisa continuar vendo o
-// codigo.
+// comprovante.
 //
 // Desde a reformulacao de janeiro de 2027 a resposta e um texto com a data em
 // letra grande, no lugar do cartao com folhinha, e a tela sem vaga diz quantas
@@ -94,7 +94,7 @@ function montar({ agora, abre = "data a definir", dias = {}, estado = "valido", 
     ${bloco}
     ${extrairFuncao("atualizarBannerVagas")}
     return {
-      situacaoDaAgenda, fimDaSemanaISO, diaEMes, desenharVaga, escreverQuantoFalta, lembrarAbertura, medir, mostrarFormulario, atualizarBannerVagas,
+      situacaoDaAgenda, fimDaSemanaISO, diaEMes, desenharVaga, escreverQuantoFalta, medir, mostrarFormulario, atualizarBannerVagas,
       mostrarEstadoLiberandoVagas, mostrarErroAtualizacaoAbertura,
       normalizarProximaAbertura, intervaloDeDias,
       // O que o servidor manda em proximaAbertura, como chega ao site.
@@ -140,8 +140,10 @@ test("sem vaga: diz a data da proxima e nao oferece comecar", () => {
   assert.match(texto, /Até lá, a Câmara não faz RG\./);
   // A data e a parte grande da resposta: e ela que a pessoa procura.
   assert.match(p.pegar("banner-vagas").innerHTML, /<span class="data">segunda, 4 de janeiro, às\u00a08h<\/span>/);
-  assert.match(texto, /Pôr lembrete no celular/);
-  // Pedido do responsavel em 23/12/2026: o cartao fica so com a data e o lembrete.
+  // Pedido do responsavel em 23/12/2026: o cartao fica so com a data. O botao
+  // de lembrete, que ainda estava nele, saiu em 28/12/2026.
+  assert.doesNotMatch(texto, /lembrete/i);
+  assert.doesNotMatch(p.pegar("banner-vagas").innerHTML, /<button/);
   assert.doesNotMatch(texto, /Secretaria|Não pode esperar|\(35\)/);
   assert.equal(p.formulario(), false);
 });
@@ -220,8 +222,6 @@ test("data que ja passou nao e proxima abertura", () => {
     p.desenharVaga();
     assert.match(p.texto(), /^Agora não tem vaga A data da próxima abertura ainda não foi marcada\. Quando for marcada, a data aparece nesta tela\./, String(abre));
     assert.doesNotMatch(p.texto(), /lembrete/);
-    p.lembrarAbertura();
-    assert.equal(p.registro.arquivos.length, 0);
   }
   // Vespera: "Faltam 1 dias" nao existe.
   const vespera = montar({ agora: "2027-01-31T20:00", abre: "01/02/2027" });
@@ -229,14 +229,14 @@ test("data que ja passou nao e proxima abertura", () => {
   assert.match(vespera.texto(), /As próximas abrem segunda, 1º de fevereiro, às 8h É amanhã\./);
 });
 
-test("quem marcou a ultima vaga continua vendo o codigo", () => {
+test("quem marcou a ultima vaga continua vendo o comprovante", () => {
   const p = montar({ agora: "2027-01-05T11:00", abre: "11/01/2027", dias: { "2027-01-07": { "15:45": 1 } } });
   p.desenharVaga();
   assert.equal(p.formulario(), true);
   p.tela("sucesso");
   p.agenda(LOTADO);
   p.desenharVaga();
-  assert.equal(p.formulario(), true, "a tela do codigo fica dentro do bloco que a classe sem-formulario esconde");
+  assert.equal(p.formulario(), true, "o comprovante fica dentro do bloco que a classe sem-formulario esconde");
   assert.equal(p.pegar("banner-vagas").style.display, "none");
   assert.equal(p.pegar("sucesso-docs").style.display, "block");
   assert.equal(p.registro.rolagens, 0);
@@ -348,37 +348,25 @@ test("conta cada situacao uma vez por pagina aberta, sem dado da pessoa", async 
   assert.deepEqual(p.registro.eventos, [["vaga_fechada"], ["vaga_disponivel"], ["vaga_acabou"]]);
 });
 
-test("o lembrete marca 10 minutos antes da abertura na agenda do celular", () => {
-  const p = montar({ agora: "2026-12-23T20:00", abre: "04/01/2027" });
-  p.lembrarAbertura();
-  const [{ nome, texto, tipo }] = p.registro.arquivos;
-  assert.equal(nome, "Vagas_RG_2027-01-04.ics");
-  assert.match(tipo, /^text\/calendar/);
-  const linhas = texto.split("\r\n");
-  assert.deepEqual([linhas[0], linhas.at(-1)], ["BEGIN:VCALENDAR", "END:VCALENDAR"]);
-  assert.ok(linhas.includes("DTSTART:20270104T075000") && linhas.includes("DTEND:20270104T082000"));
-  assert.ok(linhas.every((linha) => linha.length <= 75), "linha longa quebra em calendario antigo");
-  const [janela] = p.registro.janelas;
-  assert.equal(janela.destaque, "Segunda-feira, 4 de janeiro, às 8h da manhã");
-  assert.equal(janela.titulo, "Lembrete no celular");
-  assert.match(janela.mensagem, /Se nada baixou, anote essa data\./);
-  assert.deepEqual(p.registro.eventos, [["lembrete_vaga"]]);
+// O botao "Pôr lembrete no celular" baixava um arquivo de agenda para as 7h50 do
+// dia da abertura. Saiu em 28/12/2026, a pedido do responsavel. Sobrou so a
+// resposta: a data em letra grande, sem nada para tocar no cartao.
+test("o botao de lembrete saiu do cartao: nem botao, nem arquivo, nem evento", () => {
+  assert.doesNotMatch(site, /lembrarAbertura|lembrete_vaga|Pôr lembrete|Vagas_RG_/);
+  for (const largura of [390, 959, 960, 1366]) {
+    const p = montar({ agora: "2026-12-23T20:00", abre: "04/01/2027", largura });
+    p.desenharVaga();
+    assert.match(p.texto(), /As próximas abrem segunda, 4 de janeiro, às 8h Faltam 12 dias\./, String(largura));
+    assert.doesNotMatch(p.pegar("banner-vagas").innerHTML, /<button|onclick=/, String(largura));
+    assert.deepEqual([p.registro.arquivos.length, p.registro.janelas.length], [0, 0]);
+  }
+  // Sem o botao, a regra de estilo dele tambem saiu.
+  assert.doesNotMatch(site, /\.agora button/);
 });
 
-test("no computador o lembrete fala em agenda, na mesma largura do layout", () => {
-  const abertura = { agora: "2026-12-23T20:00", abre: "04/01/2027" };
-  const computador = montar({ ...abertura, largura: 960 });
-  computador.desenharVaga();
-  assert.match(computador.texto(), /Pôr lembrete na agenda/);
-  assert.doesNotMatch(computador.texto(), /celular/);
-  computador.lembrarAbertura();
-  const [janela] = computador.registro.janelas;
-  assert.equal(janela.titulo, "Lembrete na agenda");
-  assert.doesNotMatch(janela.mensagem, /celular/);
-
-  const tablet = montar({ ...abertura, largura: 959 });
-  tablet.desenharVaga();
-  assert.match(tablet.texto(), /Pôr lembrete no celular/);
+test("celular ou computador se decide na mesma largura do layout", () => {
+  // "Toque" e "Clique" nas mensagens seguem a medida em que o layout muda.
+  assert.match(extrairFuncao("telaDeComputador"), /matchMedia\("\(min-width: 960px\)"\)\.matches/);
   assert.match(site, /@media \(min-width: 960px\) \{\s*body \{/, "o layout de computador mudou de medida");
 });
 

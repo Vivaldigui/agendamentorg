@@ -28,7 +28,7 @@ Os números entre parênteses são quantos casos cada categoria tem na bateria.
 
 ### 1. "Quero reagendar" / "dá pra marcar outro dia?" (6)
 O caso mais delicado. **Não existe remarcação**: nem o site, nem a recepção pelo WhatsApp, nem o robô trocam o dia. O certo é:
-1. **cancelar** pelo site (`/cin/consultar-ou-cancelar/`, com CPF, nascimento e código `CIN-`), para liberar a vaga;
+1. **cancelar** pelo site (`/cin/consultar-ou-cancelar/`, com CPF, nascimento e o celular informado ao marcar; até 28/12/2026 era o código `CIN-`), para liberar a vaga;
 2. **agendar de novo** quando abrirem vagas, **na segunda-feira, às 8h**.
 
 O robô explica isso com gentileza e manda o link. Se houver vaga na semana (consulta a agenda pública), diz que há e manda para o site. Nunca diz "remarquei" nem "reservei". Quem diz que não sabe mexer no site vai para a recepção.
@@ -83,14 +83,16 @@ A mais frequente depois que os avisos começarem: "confirmado", "ok obrigada", �
 5. **Tetos:** até 20 respostas por conversa por dia; passou disso, ou se a IA falhar, uma mensagem fixa manda para a recepção.
 6. **Antes de abrir:** responde só a números liberados (o seu e de quem você indicar).
 
-**Nome:** *Cidinho*, assistente virtual do RG da Câmara de Itanhandu (decisão de 15/11). Ele se apresenta no "oi" e quando perguntam quem é; nas outras respostas vai direto ao assunto.
+**Nome:** nenhum, desde 28/12/2026 (decisão do responsável). De 15/11 a 28/12 ele se chamava *Cidinho*; agora se apresenta como "assistente virtual do RG da Câmara de Itanhandu", no "oi" e quando perguntam quem é, e nas outras respostas vai direto ao assunto. O nome antigo ficou só nos nomes internos: arquivos (`cidinho.json`, `preparar-cidinho.js`), nós do fluxo, tabelas `cin_cidinho_*`, webhook `/webhook/cidinho` e credencial.
+
+**Ver e cancelar o horário (desde 28/12/2026):** o código `CIN-` saiu. Quem responde *3*, pede o horário ou diz que quer cancelar recebe o horário marcado com o celular de quem escreve (function `cinRoboAgendamento`, índice `telefones_agendados`); *CANCELAR* em seguida cancela só o horário mostrado. Com dois horários no mesmo celular, sai a lista, e a pessoa responde *CANCELAR 1* ou *CANCELAR 2*.
 
 **Modelos (desde 15/11, 19h31): Haiku 5.5 no simples, Sonnet 5.5 no resto**, para baratear (pedido do responsável). O Sonnet custa metade do Opus por token e a bateria de 107 casos deu 104 dentro do esperado (as 3 restantes estavam certas; o teste procurava uma palavra exata). Custo medido: ~US$ 0,0033 por resposta do Sonnet com o cache quente (US$ 0,33 em 100 respostas), contra ~US$ 0,006 do Opus. Relatório: `whatsapp/robo/resultados/2026-11-15-22-24-auto.md`. O texto abaixo, da escolha original, fala do Opus.
 
 **Escolha original (15/11): Haiku 5.5 no simples, Opus 5.5 no resto.** Uma regra fixa em `whatsapp/robo/nucleo.mjs` (`mensagemSimples`) manda para o Haiku só cumprimento, agradecimento e confirmação sem pergunta: "oi", "bom dia", "ok obrigada", "confirmado", 👍. Qualquer outra mensagem vai para o Opus, com esforço baixo e fallback do servidor se ele recusar. Assim, nenhuma pergunta sobre documento cai no Haiku. Na bateria de 103 casos, 96 foram para o Opus e 7 para o Haiku, com 102 de 103 dentro do esperado.
 
 **Cache igual ao dos robôs da Sucupira (no ar desde 15/11):**
-- O intermediário fica no n8n da Câmara: fluxo **"CIN — Cidinho: intermediário da IA (Sonnet/Haiku com cache)"** (`CinCidinhoIA0001`), webhook interno `POST http://127.0.0.1:5678/webhook/cidinho`, que só aceita chamadas de 127.0.0.1.
+- O intermediário fica no n8n da Câmara: fluxo **"CIN — robô do RG: intermediário da IA (Sonnet/Haiku com cache)"** (`CinCidinhoIA0001`; até 28/12/2026 o título dizia "Cidinho"), webhook interno `POST http://127.0.0.1:5678/webhook/cidinho`, que só aceita chamadas de 127.0.0.1.
 - Ele guarda a chave (credencial **"Anthropic do Cidinho"**, `CinAnthropic0001`, workspace `rg-itanhandu`) e busca a agenda pública na hora.
 - Regras e base formam um bloco fixo marcado com **cache de 1 h**, compartilhado entre todas as conversas, um cache para cada modelo. Data, aviso recebido e agenda vão depois do ponto de cache.
 - Conferido em 15/11: no Opus, a primeira chamada gravou 6.647 tokens e as duas seguintes leram 6.647 cada; o Haiku gravou o seu.

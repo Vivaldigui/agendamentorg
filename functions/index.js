@@ -150,8 +150,9 @@ exports.processarFilaWhatsappCin = onSchedule({
   }
 });
 
-// Consulta e cancelamento pelo protocolo, chamados pelo Cidinho (n8n da Camara)
-// quando a pessoa manda o codigo CIN- no WhatsApp. So o n8n chama: token no
+// Consulta e cancelamento pelo WhatsApp, chamados pelo robo do RG (n8n da
+// Camara). Desde 28/12/2026 o agendamento e achado pelo celular de quem
+// escreve, sem codigo. So o n8n chama: token no
 // cabecalho X-Cin-Robo, conferido pelo SHA-256 em WHATSAPP_CIN_ROBO_TOKEN_SHA256
 // (vazio = tudo recusado). Regras em functions/whatsapp-cin-robo.js.
 const whatsappCinRoboTokenSha256 = defineString("WHATSAPP_CIN_ROBO_TOKEN_SHA256", { default: "" });
@@ -1365,45 +1366,44 @@ exports.verificarDisponibilidadeSlotCidadao = onCall(verificacaoSlotOptions, asy
 const ERRO_SEM_AGENDAMENTO = "Nenhum agendamento encontrado com os dados informados.";
 
 function validarFatorExtra(dados, telefoneInformado, protocoloInformado) {
-  // A guarda anterior era `if (!dados.protocolo) return`, e ela nao devolvia
-  // apenas os agendamentos antigos ao comportamento antigo: ignorava TAMBEM o
-  // telefone gravado. Ou seja, para todo documento sem protocolo, CPF mais data
-  // de nascimento continuavam bastando para consultar e cancelar -- o bypass
-  // inteiro seguia aberto. Em 24/08/2026 isso valia para os 40 agendamentos
-  // ativos, que eram todos anteriores a gravacao de protocolo.
+  // CPF e data de nascimento nunca bastam: sem um terceiro dado gravado no
+  // agendamento, a recusa e certa. A guarda antiga (`if (!dados.protocolo)
+  // return`) deixava todo documento sem protocolo aberto so com CPF e
+  // nascimento; em 24/08/2026 isso valia para os 40 agendamentos ativos.
   //
-  // O criterio e o fator que o documento tem, e o protocolo TEM PRECEDENCIA:
-  //   tem protocolo -> so o protocolo abre
-  //   so telefone   -> telefone (legados que nunca tiveram protocolo)
-  //   nenhum        -> recusa; o cidadao resolve pela recepcao
+  // De 24/08/2026 a 28/12/2026 o protocolo (CIN-XXXXXXXX) teve precedencia:
+  // agendamento com protocolo so abria com ele. O raciocinio: CPF, nascimento e
+  // telefone sao tres dados estaticos, e o protocolo, um segredo aleatorio
+  // entregue no comprovante.
   //
-  // Por que o protocolo exclui o telefone quando ambos existem: CPF, nascimento
-  // e telefone sao TRES dados estaticos. Quem os obtiver num unico vazamento
-  // consulta e cancela sem possuir nada da vitima. O protocolo e segredo
-  // aleatorio, entregue no comprovante, no PDF e na mensagem de WhatsApp.
-  // Aceitar telefone como alternativa deixava o agendamento protegido apenas
-  // pelo elo mais fraco.
+  // Em 28/12/2026 o responsavel pediu a retirada do codigo do site: as pessoas
+  // se confundiam ao consultar e cancelar e achavam que tinham de leva-lo no dia
+  // do atendimento. A terceira chave passou a ser o CELULAR INFORMADO AO MARCAR:
+  //   telefone gravado confere  -> abre
+  //   protocolo gravado confere -> abre
+  //   nenhum dos dois gravado   -> recusa; a recepcao resolve
   //
-  // Impacto medido em producao no momento da mudanca: 3 agendamentos ativos so
-  // com protocolo, 40 so com telefone, ZERO com os dois. Ou seja, ninguem com
-  // agendamento marcado perde acesso hoje -- a regra passa a valer para os
-  // agendamentos criados a partir de agora, que nascem com protocolo.
+  // O protocolo continua sendo gerado e gravado (o painel da recepcao busca por
+  // ele) e continua aceito aqui, para a pagina antiga que ainda estiver aberta
+  // no aparelho de alguem. Voltar a regra anterior e so trocar a linha de
+  // `conferiu`: nada no banco mudou.
   //
-  // Rede de seguranca de quem perder o protocolo: a recepcao localiza no painel
-  // e o protocolo aparece na tabela. ATENCAO: por CPF so funciona para quem tem
-  // CPF gravado. Encaixes manuais podem nascer sem CPF, sem nascimento e sem
-  // telefone -- verificado em 24/08/2026, os tres encaixes ativos estavam
-  // assim. Esses registros nao alcancam o autoatendimento por nenhum fator, e a
-  // busca no painel tem de ser por nome ou data.
+  // O que a troca custa: quem souber o CPF, o nascimento e o celular de outra
+  // pessoa ve o dia e a hora dela e consegue cancelar. O que segura: o aviso de
+  // cancelamento chega ao WhatsApp do titular, os tetos de tentativas por CPF e
+  // por origem, o App Check e a resposta unica de "nao encontrado".
+  //
+  // Encaixes manuais podem nascer sem CPF, sem nascimento e sem telefone
+  // (verificado em 24/08/2026): esses registros nao alcancam o autoatendimento,
+  // e a busca no painel tem de ser por nome ou data.
   const protocoloSalvo = normalizarProtocolo(dados && dados.protocolo);
   const temTelefoneSalvo = digitosTelefone(dados && dados.telefone).length >= 10;
   if (!protocoloSalvo && !temTelefoneSalvo) {
     throw new HttpsError("not-found", ERRO_SEM_AGENDAMENTO);
   }
 
-  const conferiu = protocoloSalvo
-    ? normalizarProtocolo(protocoloInformado) === protocoloSalvo
-    : telefonesConferem(telefoneInformado, dados && dados.telefone);
+  const conferiu = (temTelefoneSalvo && telefonesConferem(telefoneInformado, dados && dados.telefone))
+    || (Boolean(protocoloSalvo) && normalizarProtocolo(protocoloInformado) === protocoloSalvo);
 
   if (!conferiu) {
     throw new HttpsError("not-found", ERRO_SEM_AGENDAMENTO);
@@ -1461,9 +1461,10 @@ exports.consultarAgendamentoCidadao = onCall(publicCallableOptions, async (reque
   // punir quem legitimamente usa celular e computador.
   await aplicarRateLimitOrigem(request, "consultar_agendamento_origem", 20, 10 * 60 * 1000, digitosCpf(request.data && request.data.cpf));
   const encontrado = await localizarAgendamento(request.data.cpf, request.data.nascimento);
-  // Campo unico no site: a pessoa digita telefone OU protocolo e as duas
-  // comparacoes sao tentadas. Um telefone exige 10+ digitos e um protocolo
-  // comeca por CIN-, entao nao ha como um valor casar pelo criterio errado.
+  // Campo unico: o site manda o celular informado ao marcar; a pagina antiga,
+  // o protocolo. As duas comparacoes sao tentadas. Um telefone exige 10+
+  // digitos e um protocolo comeca por CIN-, entao nao ha como um valor casar
+  // pelo criterio errado.
   validarFatorExtra(encontrado.dados, request.data.fatorExtra, request.data.fatorExtra);
   validarAgendamentoPublicoFuturo(encontrado.dados, "Este agendamento ja passou do horario e nao pode mais ser consultado pelo site.");
   return {
@@ -1579,9 +1580,9 @@ exports.criarAgendamentoCidadao = onCall(agendamentoPicoOptions, comMetricaAbert
 
   const criado = new Date().toISOString();
   const agendamentoRef = db.collection("dados_cidadaos").doc();
-  // Segundo fator do agendamento do cidadao. Sem protocolo gravado,
-  // validarFatorExtra devolve cedo e CPF + nascimento continuam bastando para
-  // consultar e cancelar o agendamento de qualquer pessoa.
+  // O protocolo continua nascendo com o agendamento: o painel da recepcao busca
+  // por ele. Para o cidadao, desde 28/12/2026 a chave de ver e cancelar e o
+  // celular informado ao marcar (validarFatorExtra).
   const protocolo = gerarProtocolo(agendamentoRef.id);
   const cpfRef = db.collection("cpfs_agendados").doc(cpfHashId);
   const cpfLegadoRef = db.collection("cpfs_agendados").doc(cpfNum);

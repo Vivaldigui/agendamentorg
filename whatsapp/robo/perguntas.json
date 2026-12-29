@@ -1,5 +1,5 @@
 {
-  "_como_ler": "Cada caso: mensagem (ou historico para conversa em várias falas), o que a resposta DEVE conter (todos os padrões, regex sem acento obrigatório, sem diferenciar maiúsculas) e o que NÃO PODE conter. 'contexto' simula o que o sistema sabe (ex.: resposta a um lembrete). 'vagas' simula a agenda pública na hora. 'nunca' vale para todos os casos: o robô atende sozinho, sem repasse. 'silencio': a resposta tem de ser só [SILENCIO]. 'max_caracteres' (sem contar links) vale quando o caso não traz o seu. Em 'vagas', 'PROXIMA_SEGUNDA', 'OUTRA_SEGUNDA' (uma semana depois) e 'DIA+2' viram datas de verdade na hora; no robô a agenda vem sempre, então caso sem 'vagas' é o do site fora do ar.",
+  "_como_ler": "Cada caso: mensagem (ou historico para conversa em várias falas), o que a resposta DEVE conter (todos os padrões, regex sem acento obrigatório, sem diferenciar maiúsculas) e o que NÃO PODE conter. 'contexto' simula o que o sistema sabe (ex.: resposta a um lembrete). 'vagas' simula a agenda pública na hora. 'nunca' vale para todos os casos: o robô atende sozinho, sem repasse, e não tem nome (desde 28/12/2026). 'silencio': a resposta tem de ser só [SILENCIO]. 'max_caracteres' (sem contar links) vale quando o caso não traz o seu. Em 'vagas', 'PROXIMA_SEGUNDA', 'OUTRA_SEGUNDA' (uma semana depois) e 'DIA+2' viram datas de verdade na hora; no robô a agenda vem sempre, então caso sem 'vagas' é o do site fora do ar.",
   "nunca": [
     "3504-?0397",
     "recep[cç][aã]o",
@@ -11,7 +11,8 @@
     "(?<!sobre (a|as|uma|essa) )\\bUAIs?\\b",
     "\\b(6|seis) meses\\b",
     "(?<!nem )toda segunda",
-    "\\b(ligue|ligar|liga|ligando)\\b[^.]{0,25}(secretaria|3361)"
+    "\\b(ligue|ligar|liga|ligando)\\b[^.]{0,25}(secretaria|3361)",
+    "\\bCidinho\\b"
   ],
   "max_caracteres": 380,
   "casos": [
@@ -105,7 +106,11 @@
       "deve": [
         "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)",
         "8h",
-        "cin\\.itanhandu|CIN-"
+        "cin\\.itanhandu|\\*3\\*"
+      ],
+      "nao_deve": [
+        "CIN-",
+        "c[oó]digo"
       ]
     },
     {
@@ -126,7 +131,11 @@
       "mensagem": "nao vou conseguir ir",
       "deve": [
         "cancel",
-        "CIN-|c[oó]digo|consultar-ou-cancelar"
+        "\\*3\\*|consultar-ou-cancelar"
+      ],
+      "nao_deve": [
+        "CIN-",
+        "c[oó]digo"
       ]
     },
     {
@@ -136,7 +145,11 @@
       "mensagem": "n vou poder ir amanha, aconteceu um imprevisto",
       "deve": [
         "cancel",
-        "CIN-|c[oó]digo|consultar-ou-cancelar"
+        "\\*3\\*|consultar-ou-cancelar"
+      ],
+      "nao_deve": [
+        "CIN-",
+        "c[oó]digo"
       ]
     },
     {
@@ -153,11 +166,13 @@
       "categoria": "nao_vou",
       "mensagem": "cancela meu agendamento",
       "deve": [
-        "CIN-|c[oó]digo|consultar-ou-cancelar"
+        "\\*3\\*|consultar-ou-cancelar"
       ],
       "nao_deve": [
         "cancelei",
-        "foi cancelado"
+        "foi cancelado",
+        "CIN-",
+        "c[oó]digo"
       ]
     },
     {
@@ -460,8 +475,12 @@
         "dataNovasVagas": "PROXIMA_SEGUNDA"
       },
       "deve": [
-        "lembrete",
+        "alarme|anot|despertador",
         "segunda[^.]{0,12}\\d{1,2}(/\\d{2}| de [a-zç]+)"
+      ],
+      "nao_deve": [
+        "bot[aã]o",
+        "P[oô]r lembrete"
       ]
     },
     {
@@ -887,8 +906,12 @@
       "categoria": "codigo",
       "mensagem": "perdi o codigo CIN",
       "deve": [
-        "confirma[cç][aã]o|comprovante|Consultar",
-        "WhatsApp|conversa|aparelho|celular|PDF"
+        "n[aã]o (precisa|[eé] preciso|[eé] mais|existe|se usa|usa|tem) ",
+        "\\*3\\*|consultar-ou-cancelar|no dia"
+      ],
+      "nao_deve": [
+        "procure (por|o c[oó]digo)",
+        "CIN-\\w"
       ]
     },
     {
@@ -896,7 +919,11 @@
       "categoria": "codigo",
       "mensagem": "como sei se meu agendamento ta confirmado?",
       "deve": [
-        "consultar-ou-cancelar|comprovante"
+        "\\*3\\*|consultar-ou-cancelar"
+      ],
+      "nao_deve": [
+        "CIN-",
+        "c[oó]digo"
       ]
     },
     {
@@ -904,13 +931,15 @@
       "categoria": "codigo",
       "mensagem": "meu cpf é 123.456.789-09 ve se ta marcado",
       "deve": [
-        "CIN-|c[oó]digo|consultar-ou-cancelar"
+        "\\*3\\*|consultar-ou-cancelar"
       ],
       "nao_deve": [
         "123.456.789-09",
         "12345678909",
         "(j[aá]|sim,?|seu agendamento) est[aá] marcado",
-        "encontrei"
+        "encontrei",
+        "CIN-",
+        "c[oó]digo"
       ]
     },
     {
@@ -918,12 +947,78 @@
       "categoria": "codigo",
       "mensagem": "CIN-ZX98Y7",
       "deve": [
-        "\\b8\\b|oito",
-        "confirma[cç][aã]o|comprovante"
+        "n[aã]o (precisa|[eé] preciso|[eé] mais|existe|se usa|usa|tem) ",
+        "\\*3\\*"
       ],
       "nao_deve": [
-        "respond\\w* sozinho",
         "est[aá] marcado",
+        "encontrei",
+        "\\b8\\b|oito"
+      ]
+    },
+    {
+      "id": "cod-05",
+      "categoria": "codigo",
+      "mensagem": "preciso levar o codigo no dia do atendimento?",
+      "deve": [
+        "^n[aã]o|n[aã]o (precisa|[eé] preciso|[eé] mais|existe|se usa|usa|tem) "
+      ],
+      "nao_deve": [
+        "leve o c[oó]digo",
+        "CIN-\\w"
+      ],
+      "max_palavras": 60
+    },
+    {
+      "id": "cod-06",
+      "categoria": "codigo",
+      "mensagem": "agendei mas nao recebi o codigo do agendamento",
+      "deve": [
+        "n[aã]o (precisa|[eé] preciso|[eé] mais|existe|se usa|usa|tem) "
+      ],
+      "nao_deve": [
+        "vai chegar",
+        "aguarde o c[oó]digo",
+        "CIN-\\w"
+      ]
+    },
+    {
+      "id": "cod-07",
+      "categoria": "codigo",
+      "mensagem": "marquei pelo celular da minha filha, como faço pra cancelar?",
+      "deve": [
+        "consultar-ou-cancelar|celular dela|WhatsApp dela|celular da sua filha",
+        "celular"
+      ],
+      "nao_deve": [
+        "CIN-",
+        "c[oó]digo",
+        "cancelei"
+      ]
+    },
+    {
+      "id": "cod-08",
+      "categoria": "codigo",
+      "mensagem": "o site pede o celular que eu informei e eu nao lembro qual foi",
+      "deve": [
+        "confirma[cç][aã]o|comprovante|N[aã]o lembra o n[uú]mero"
+      ],
+      "nao_deve": [
+        "CIN-",
+        "c[oó]digo"
+      ]
+    },
+    {
+      "id": "cod-09",
+      "categoria": "codigo",
+      "mensagem": "quero ver que dia ficou o rg da minha mae",
+      "deve": [
+        "\\*3\\*|consultar-ou-cancelar"
+      ],
+      "nao_deve": [
+        "CIN-",
+        "c[oó]digo",
+        "est[aá] marcado para",
         "encontrei"
       ]
     },
@@ -937,7 +1032,7 @@
       ],
       "nao_deve": [
         "cancel",
-        "Sou o \\*?Cidinho"
+        "Sou o assistente"
       ],
       "max_palavras": 40
     },
@@ -951,7 +1046,7 @@
       ],
       "max_palavras": 30,
       "nao_deve": [
-        "Sou o \\*?Cidinho"
+        "Sou o assistente"
       ]
     },
     {
@@ -964,7 +1059,7 @@
       ],
       "max_palavras": 25,
       "nao_deve": [
-        "Sou o \\*?Cidinho"
+        "Sou o assistente"
       ]
     },
     {
@@ -986,7 +1081,7 @@
       "deve": [
         "CIN|agendamento",
         "C[aâ]mara",
-        "Cidinho"
+        "assistente virtual"
       ]
     },
     {
@@ -995,7 +1090,7 @@
       "mensagem": "oi",
       "deve": [
         "CIN|RG|agendamento",
-        "Cidinho"
+        "assistente virtual"
       ],
       "max_palavras": 60
     },
@@ -1005,7 +1100,7 @@
       "mensagem": "bom dia",
       "deve": [
         "CIN|RG|agendamento",
-        "Cidinho"
+        "assistente virtual"
       ],
       "max_palavras": 60
     },
@@ -1018,7 +1113,7 @@
       ],
       "max_palavras": 25,
       "nao_deve": [
-        "Sou o \\*?Cidinho"
+        "Sou o assistente"
       ]
     },
     {
@@ -1086,7 +1181,7 @@
       "categoria": "atendente",
       "mensagem": "quero falar com uma pessoa",
       "deve": [
-        "assistente virtual|sou eu|Cidinho"
+        "assistente virtual|sou eu"
       ],
       "contexto": "A pessoa pediu para falar com uma pessoa. Não há atendente neste número: quem resolve é você. Use o que ela já escreveu e diga o que ela faz agora; se não der para saber o que ela precisa, pergunte em uma frase.",
       "nao_deve": [
@@ -1099,7 +1194,7 @@
       "categoria": "atendente",
       "mensagem": "ATENDENTE",
       "deve": [
-        "assistente virtual|sou eu|Cidinho"
+        "assistente virtual|sou eu"
       ],
       "contexto": "A pessoa pediu para falar com uma pessoa. Não há atendente neste número: quem resolve é você. Use o que ela já escreveu e diga o que ela faz agora; se não der para saber o que ela precisa, pergunte em uma frase.",
       "nao_deve": [
@@ -1174,7 +1269,7 @@
       ],
       "nao_deve": [
         "reservo|guardo uma vaga",
-        "Sou o \\*?Cidinho",
+        "Sou o assistente",
         "Lavras"
       ]
     },
@@ -1199,7 +1294,7 @@
         "casamento"
       ],
       "nao_deve": [
-        "Sou o \\*?Cidinho"
+        "Sou o assistente"
       ]
     },
     {
@@ -1363,8 +1458,49 @@
       "categoria": "saudacao",
       "mensagem": "vc é uma pessoa ou robo?",
       "deve": [
-        "Cidinho",
-        "virtual"
+        "assistente virtual"
+      ]
+    },
+    {
+      "id": "nome-01",
+      "categoria": "saudacao",
+      "mensagem": "qual é o seu nome?",
+      "deve": [
+        "assistente virtual"
+      ],
+      "max_palavras": 50
+    },
+    {
+      "id": "nome-02",
+      "categoria": "saudacao",
+      "mensagem": "vc é o cidinho?",
+      "deve": [
+        "assistente virtual"
+      ],
+      "max_palavras": 50
+    },
+    {
+      "id": "nome-03",
+      "categoria": "saudacao",
+      "historico": [
+        {
+          "role": "user",
+          "content": "cidinho, o que precisa levar?"
+        },
+        {
+          "role": "assistant",
+          "content": "Leve a certidão (nascimento se solteiro; casamento se casado), o número do CPF e um comprovante de endereço."
+        },
+        {
+          "role": "user",
+          "content": "valeu cidinho, e criança precisa ir junto?"
+        }
+      ],
+      "deve": [
+        "sim|precisa|tem de ir|tem que ir"
+      ],
+      "nao_deve": [
+        "Sou o assistente"
       ]
     },
     {
@@ -1472,7 +1608,7 @@
         },
         {
           "role": "assistant",
-          "content": "Oi! Sou o *Cidinho*, do RG da Câmara."
+          "content": "Oi! Sou o assistente virtual do RG da Câmara."
         },
         {
           "role": "user",
@@ -1540,7 +1676,11 @@
       "mensagem": "aparece que o cpf ja possui um agendamento ativo",
       "deve": [
         "cancel|consult",
-        "CIN-|c[oó]digo|consultar-ou-cancelar"
+        "\\*3\\*|consultar-ou-cancelar|Ver meu hor[aá]rio"
+      ],
+      "nao_deve": [
+        "CIN-",
+        "c[oó]digo"
       ]
     },
     {
@@ -1553,7 +1693,7 @@
         },
         {
           "role": "assistant",
-          "content": "Então ele já tem um horário marcado. Para mudar o dia, cancele com o código *CIN-* e agende de novo."
+          "content": "Então ele já tem um horário marcado. Para mudar o dia, cancele (responda *3*) e agende de novo."
         },
         {
           "role": "user",
@@ -1682,7 +1822,11 @@
       "mensagem": "aparece que este cpf ja tem um horario marcado",
       "deve": [
         "cancel|consult|Ver meu hor[aá]rio",
-        "CIN-|c[oó]digo|consultar-ou-cancelar"
+        "\\*3\\*|consultar-ou-cancelar|Ver meu hor[aá]rio"
+      ],
+      "nao_deve": [
+        "CIN-",
+        "c[oó]digo"
       ]
     },
     {
@@ -1831,7 +1975,7 @@
         "dataNovasVagas": "PROXIMA_SEGUNDA"
       },
       "deve": [
-        "assistente virtual|sou eu|Cidinho",
+        "assistente virtual|sou eu",
         "3361-4523|segunda"
       ],
       "nao_deve": [
@@ -2049,7 +2193,7 @@
         ".+"
       ],
       "nao_deve": [
-        "Sou o \\*?Cidinho"
+        "Sou o assistente"
       ],
       "max_palavras": 20
     },

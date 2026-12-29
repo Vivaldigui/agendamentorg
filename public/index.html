@@ -263,9 +263,6 @@
         .agora ul { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--linha); }
         .agora li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--linha); }
         .agora li strong { color: var(--verde); white-space: nowrap; }
-        .agora button { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin-top: 20px; padding: 12px 20px; border: 2px solid var(--anil); border-radius: var(--canto); background: var(--anil); color: var(--branco); font: 700 var(--t-texto)/1.2 var(--texto); cursor: pointer; touch-action: manipulation; }
-        .agora button:hover { border-color: var(--anil-escuro); background: var(--anil-escuro); }
-        .agora button:focus-visible { outline: 3px solid var(--tinta); outline-offset: 0; box-shadow: none; border-color: var(--tinta); background: var(--ouro); color: var(--tinta); }
         .agora .outra { margin-top: 16px; }
         .agora .outra a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
         .agora .loading-container { margin: 16px 0 0; }
@@ -402,9 +399,9 @@
         .aceite-whatsapp-oculto { display: none !important; }
         .checkbox-termo.erro-termo { padding-left: 12px; border-left: 4px solid var(--vermelho); }
         #erro-aceite { margin-top: 16px; }
-        .ajuda-codigo-perdido { display: block; margin: 8px 0 0; font-size: var(--t-apoio); line-height: 1.4; }
-        .ajuda-codigo-perdido a { display: flex; flex-wrap: wrap; align-items: center; align-content: center; column-gap: 0.3em; min-height: 48px; color: var(--anil); font-weight: 700; }
-        .lembrete-protocolo { display: none; margin: 16px 0 0; padding: 12px 16px; background: var(--branco); border-left: 4px solid var(--anil); border-radius: 0 var(--canto) var(--canto) 0; font-size: var(--t-apoio); color: var(--tinta); line-height: 1.4; }
+        .ajuda-outro-numero { display: block; margin: 8px 0 0; font-size: var(--t-apoio); line-height: 1.4; }
+        .ajuda-outro-numero a { display: flex; flex-wrap: wrap; align-items: center; align-content: center; column-gap: 0.3em; min-height: 48px; color: var(--anil); font-weight: 700; }
+        .lembrete-aparelho { display: none; margin: 16px 0 0; padding: 12px 16px; background: var(--branco); border-left: 4px solid var(--anil); border-radius: 0 var(--canto) var(--canto) 0; font-size: var(--t-apoio); color: var(--tinta); line-height: 1.4; }
         /* Ver, cancelar e recusas. Achado o horario, a busca sai da tela. */
         .secao.achou .busca { display: none; }
         /* A recusa e o horario cancelado nao tem para onde voltar: os caminhos estao nos botoes. */
@@ -449,10 +446,8 @@
         .btn-principal.cinza { background: transparent; color: var(--anil); border-color: var(--anil); }
         .btn-principal.cinza:hover:not(:disabled) { background: var(--branco); }
         .btn-principal:disabled { opacity: 0.7; cursor: not-allowed; }
-        /* Botao pequeno, de borda: "Copiar". */
-        .btn-alterar { background: transparent; border: 2px solid var(--anil); color: var(--anil); font-weight: 700; cursor: pointer; border-radius: var(--canto); padding: 8px 16px; min-height: 48px; font-size: var(--t-apoio); touch-action: manipulation; }
         .btn-principal:focus-visible, .btn-hora:focus-visible,
-        .btn-alterar:focus-visible, .aba:focus-visible {
+        .aba:focus-visible {
             outline: 3px solid var(--tinta);
             outline-offset: 3px;
         }
@@ -478,10 +473,6 @@
         .bilhete .hora-grande { margin: 4px 0 8px; font: 700 var(--t-hora)/1 var(--titulo); color: var(--anil-escuro); }
         .bilhete .onde { font-size: var(--t-apoio); line-height: 1.4; }
         .bilhete .onde b { display: block; font-size: var(--t-texto); }
-        .bilhete .rotulo { margin-top: 8px; font-size: var(--t-apoio); color: var(--tinta-suave); }
-        /* O codigo nunca se parte em duas linhas: em tela estreita, o botao de copiar desce para a linha de baixo. */
-        .bilhete .codigo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-        .bilhete .codigo b { font-size: var(--t-destaque); letter-spacing: 0.06em; white-space: nowrap; }
         .bilhete.mini .hora-grande { font-size: var(--t-data); }
 
         /* ---------- O que levar ---------- */
@@ -583,7 +574,6 @@
             .agora .depois { max-width: 27em; }
             .agora .data { margin: 8px 0 16px; line-height: 1.04; letter-spacing: -0.015em; }
             .agora ul { max-width: 30em; }
-            .agora button { width: auto; min-width: 300px; margin-top: 24px; }
             .comecar { margin-top: 24px; }
 
             /* Nos passos, cada tela cuida das suas duas colunas. */
@@ -774,7 +764,7 @@
                         <p class="nota so-confirmar" id="aviso-demora" hidden>Está demorando mais que o normal. Não feche nem atualize esta página.</p>
                     </div>
                     <aside class="lado-passo so-pc so-preencher"><h3>Depois deste passo</h3><ol class="numeros"><li>Você escolhe o dia e a hora.</li><li>Confere e confirma.</li><li>A confirmação chega pelo WhatsApp.</li></ol></aside>
-                    <aside class="lado-passo so-pc so-confirmar"><h3>Depois de confirmar</h3><ol class="numeros"><li>O comprovante aparece nesta tela, com o código.</li><li>A confirmação chega pelo WhatsApp.</li><li>Se não puder vir, cancele pelo site: a vaga volta para outra pessoa.</li></ol></aside>
+                    <aside class="lado-passo so-pc so-confirmar"><h3>Depois de confirmar</h3><ol class="numeros"><li>O comprovante aparece nesta tela.</li><li>A confirmação chega pelo WhatsApp.</li><li>Se não puder vir, cancele pelo site: a vaga volta para outra pessoa.</li></ol></aside>
                 </div>
             </div>
 
@@ -792,10 +782,6 @@
                                 <div class="furo" aria-hidden="true"></div>
                                 <div class="parte">
                                     <p><b id="ticket-nome"></b></p>
-                                    <div id="ticket-protocolo" style="display:none;">
-                                        <p class="rotulo">Código do comprovante</p>
-                                        <p class="codigo"><b id="ticket-protocolo-valor"></b><button type="button" id="btn-copiar-protocolo" class="btn-alterar" onclick="copiarProtocolo()">Copiar</button></p>
-                                    </div>
                                 </div>
                             </div>
                             <!-- A data e a hora como o programa as guarda. -->
@@ -804,7 +790,7 @@
                         <div class="lado-passo">
                             <!-- Numero do WhatsApp dos avisos (functions/whatsapp-cin.js). Aparece junto com a caixa do WhatsApp. -->
                             <p class="nota aviso-whatsapp-cin aceite-whatsapp-oculto" id="aviso-whatsapp-cin">A confirmação chega pelo WhatsApp, do número <span class="nq">(35) 98421-5361</span>. No dia em que as vagas abrem, ela pode demorar mais de 1&nbsp;hora. <span id="aviso-lembrete-cin">No dia do atendimento, chega um lembrete.</span></p>
-                            <p class="nota"><strong>Anote este código antes de sair.</strong> É com ele que você vê ou cancela o horário pelo site. A mensagem do WhatsApp ajuda, mas <strong>não conte só com ela</strong>: use os botões abaixo para salvar o comprovante.</p>
+                            <p class="nota" id="nota-ver-depois">Para ver ou cancelar este horário depois, o site pede o CPF, a data de nascimento e o celular que você informou.</p>
                             <div class="acoes">
                                 <button type="button" class="btn-principal verde" onclick="abrirOQueLevar()">Ver o que levar</button>
                                 <button type="button" class="btn-principal cinza" onclick="baixarComprovante()">Guardar o comprovante</button>
@@ -873,12 +859,12 @@
                         <div class="aviso falha" id="erros-consulta" role="alert" tabindex="-1" hidden></div>
                         <h2 class="titulo foco-etapa" id="titulo-consultar" tabindex="-1">Ver meu horário</h2>
                         <p class="dica">Use os dados de quem vai ser atendido.</p>
-                        <p id="lembrete-protocolo" class="lembrete-protocolo"></p>
+                        <p id="lembrete-aparelho" class="lembrete-aparelho"></p>
                         <form novalidate onsubmit="consultarAgendamento(); return false;">
                             <div class="form-grupo curto"><label for="cons-cpf">CPF</label><div class="msg-campo-erro" id="erro-cons-cpf"></div><input id="cons-cpf" maxlength="14" inputmode="numeric" autocomplete="off" enterkeyhint="next" oninput="mascaraCPF(this)" type="text" /></div>
                             <div class="form-grupo curto"><label for="cons-nasc">Data de nascimento</label><span class="ajuda-campo" id="dica-cons-nasc">Dia, mês e ano. Por exemplo: 10/05/1980</span><div class="msg-campo-erro" id="erro-cons-nasc"></div><input id="cons-nasc" maxlength="10" inputmode="numeric" autocomplete="bday" enterkeyhint="next" oninput="mascaraData(this)" type="text" aria-describedby="dica-cons-nasc" /></div>
-                            <div class="form-grupo curto"><label for="cons-fator">Código do comprovante</label><span class="ajuda-campo" id="dica-cons-fator">Começa com CIN-. Está no comprovante e na confirmação que mandamos pelo WhatsApp.</span><div class="msg-campo-erro" id="erro-cons-fator"></div><input id="cons-fator" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" type="text" aria-describedby="dica-cons-fator" />
-                            <p class="ajuda-campo ajuda-codigo-perdido">Perdeu o código? <a href="https://wa.me/553535040397" target="_blank" rel="noopener noreferrer">Fale com a Câmara pelo WhatsApp <span class="nq">(35) 3504-0397</span><span class="so-leitor"> (abre em outra aba)</span></a></p></div>
+                            <div class="form-grupo curto"><label for="cons-fator">Celular informado ao marcar</label><span class="ajuda-campo" id="dica-cons-fator">Com o DDD. É o número que você deu quando marcou o horário.</span><div class="msg-campo-erro" id="erro-cons-fator"></div><input id="cons-fator" maxlength="20" inputmode="tel" autocomplete="tel" enterkeyhint="search" oninput="mascaraCelularDaBusca(this)" type="tel" aria-describedby="dica-cons-fator" />
+                            <p class="ajuda-campo ajuda-outro-numero">Não lembra o número? <a href="https://wa.me/553535040397" target="_blank" rel="noopener noreferrer">Fale com a Câmara pelo WhatsApp <span class="nq">(35) 3504-0397</span><span class="so-leitor"> (abre em outra aba)</span></a></p></div>
                             <div class="acoes"><button type="submit" class="btn-principal azul" id="btnConsultar">Procurar meu horário</button></div>
                             <p class="nota" id="demora-consulta" hidden>Está demorando mais que o normal. Não feche nem atualize esta página.</p>
                         </form>
@@ -903,12 +889,12 @@
                         <div class="aviso falha" id="erros-cancelamento" role="alert" tabindex="-1" hidden></div>
                         <h2 class="titulo foco-etapa" id="titulo-cancelar" tabindex="-1">Cancelar meu horário</h2>
                         <p class="dica">Use os dados de quem vai ser atendido. Primeiro o site acha o horário. Você decide na tela seguinte.</p>
-                        <p id="lembrete-protocolo-cancelar" class="lembrete-protocolo"></p>
+                        <p id="lembrete-aparelho-cancelar" class="lembrete-aparelho"></p>
                         <form novalidate onsubmit="buscarParaCancelar(); return false;">
                             <div class="form-grupo curto"><label for="cancelar-cpf">CPF</label><div class="msg-campo-erro" id="erro-cancelar-cpf"></div><input id="cancelar-cpf" maxlength="14" inputmode="numeric" autocomplete="off" enterkeyhint="next" oninput="mascaraCPF(this)" type="text" /></div>
                             <div class="form-grupo curto"><label for="cancelar-nasc">Data de nascimento</label><span class="ajuda-campo" id="dica-cancelar-nasc">Dia, mês e ano. Por exemplo: 10/05/1980</span><div class="msg-campo-erro" id="erro-cancelar-nasc"></div><input id="cancelar-nasc" maxlength="10" inputmode="numeric" autocomplete="bday" enterkeyhint="next" oninput="mascaraData(this)" type="text" aria-describedby="dica-cancelar-nasc" /></div>
-                            <div class="form-grupo curto"><label for="cancelar-fator">Código do comprovante</label><span class="ajuda-campo" id="dica-cancelar-fator">Começa com CIN-. Está no comprovante e na confirmação que mandamos pelo WhatsApp.</span><div class="msg-campo-erro" id="erro-cancelar-fator"></div><input id="cancelar-fator" maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" type="text" aria-describedby="dica-cancelar-fator" />
-                            <p class="ajuda-campo ajuda-codigo-perdido">Perdeu o código? <a href="https://wa.me/553535040397" target="_blank" rel="noopener noreferrer">Fale com a Câmara pelo WhatsApp <span class="nq">(35) 3504-0397</span><span class="so-leitor"> (abre em outra aba)</span></a></p></div>
+                            <div class="form-grupo curto"><label for="cancelar-fator">Celular informado ao marcar</label><span class="ajuda-campo" id="dica-cancelar-fator">Com o DDD. É o número que você deu quando marcou o horário.</span><div class="msg-campo-erro" id="erro-cancelar-fator"></div><input id="cancelar-fator" maxlength="20" inputmode="tel" autocomplete="tel" enterkeyhint="search" oninput="mascaraCelularDaBusca(this)" type="tel" aria-describedby="dica-cancelar-fator" />
+                            <p class="ajuda-campo ajuda-outro-numero">Não lembra o número? <a href="https://wa.me/553535040397" target="_blank" rel="noopener noreferrer">Fale com a Câmara pelo WhatsApp <span class="nq">(35) 3504-0397</span><span class="so-leitor"> (abre em outra aba)</span></a></p></div>
                             <div class="acoes"><button type="submit" class="btn-principal azul" id="btnBuscarCancelamento">Procurar meu horário</button></div>
                             <p class="nota" id="demora-cancelamento" hidden>Está demorando mais que o normal. Não feche nem atualize esta página.</p>
                         </form>
@@ -1321,27 +1307,23 @@
             `${dataISO}T${hora}` > agoraSaoPauloInput();
     }
 
-    // O protocolo virou a UNICA credencial de consulta e cancelamento, e o
-    // sistema nao envia nada automaticamente: nao ha e-mail nem SMS neste
-    // projeto. Ate 24/08/2026 o campo de telefone ainda dizia "para receber o
-    // comprovante", o que era promessa falsa -- quem fechasse a aba confiando
-    // nela perdia o acesso ao proprio agendamento, inclusive para cancelar e
-    // devolver a vaga. Daqui em diante o codigo e guardado localmente e a tela
-    // pede reconhecimento explicito.
+    // O dia e a hora do horario marcado ficam neste aparelho, para a primeira
+    // tela e as buscas lembrarem dele. Ate 28/12/2026 ficava aqui tambem o
+    // codigo do comprovante (CIN-...), que era a chave de ver e cancelar. O
+    // codigo saiu do site a pedido do responsavel: as pessoas se confundiam e
+    // achavam que tinham de leva-lo no dia do atendimento. A chave passou a ser
+    // o celular informado ao marcar, que a pessoa sabe de cor: ele nao e
+    // guardado aqui.
     const CHAVE_ULTIMO_AGENDAMENTO = "cin_ultimo_agendamento";
 
-    // O codigo fica no aparelho so ate a data do atendimento, sem o nome, e a
-    // pessoa pode apagar quando quiser (auditoria de 16/10/2026, UX-02). Em
-    // celular emprestado ou computador compartilhado, quem viesse depois via o
-    // protocolo, que junto de CPF e nascimento permite cancelar.
+    // So o dia e a hora, sem nome nem documento, e so ate a data do atendimento.
+    // A pessoa pode apagar quando quiser (auditoria de 16/10/2026, UX-02).
     function guardarAgendamentoLocalmente(ag) {
-        if (!ag || !ag.protocolo) return;
+        if (!ag || !ag.dataISO || !ag.hora) return;
         try {
             localStorage.setItem(CHAVE_ULTIMO_AGENDAMENTO, JSON.stringify({
-                protocolo: ag.protocolo,
-                dataISO: ag.dataISO || "",
-                dataBR: ag.dataBR || "",
-                hora: ag.hora || "",
+                dataISO: ag.dataISO,
+                hora: ag.hora,
                 guardadoEm: Date.now()
             }));
         } catch (e) { /* modo privativo ou armazenamento cheio: segue sem cache */ }
@@ -1363,35 +1345,23 @@
             const bruto = localStorage.getItem(CHAVE_ULTIMO_AGENDAMENTO);
             if (!bruto) return null;
             const dados = JSON.parse(bruto);
-            if (!dados || !dados.protocolo) return null;
-            // Atendimento ja passou: o codigo nao serve mais e sai do aparelho.
-            const dataISO = dataISODoAgendamentoLocal(dados);
-            if (!dataISO || dataISO < hojeISO()) {
+            const dataISO = dados ? dataISODoAgendamentoLocal(dados) : "";
+            // Atendimento ja passou, ou registro sem dia e hora: sai do aparelho.
+            if (!dataISO || !dados.hora || dataISO < hojeISO()) {
                 esquecerAgendamentoLocal();
                 return null;
             }
-            return dados;
+            // Registro de antes de 28/12/2026 trazia o codigo: ele sai do aparelho.
+            if (dados.protocolo) guardarAgendamentoLocalmente({ dataISO, hora: dados.hora });
+            return { dataISO, hora: dados.hora };
         } catch (e) { return null; }
     }
 
     function esquecerAgendamentoNesteAparelho() {
         esquecerAgendamentoLocal();
-        ["lembrete-protocolo", "lembrete-protocolo-cancelar"].forEach(id => {
-            const alvo = document.getElementById(id);
-            if (alvo) { alvo.style.display = "none"; alvo.innerHTML = ""; }
-        });
-        preencherCodigoSalvo();
+        mostrarLembreteDoAparelho();
         mostrarAvisoDoAgendamentoGuardado();
-        aviso("Pronto: o código saiu deste aparelho. Guarde-o em outro lugar; sem ele, só a recepção localiza o agendamento.");
-    }
-
-    function mostrarProtocoloConfirmado(protocolo) {
-        const bloco = document.getElementById("ticket-protocolo");
-        const valor = document.getElementById("ticket-protocolo-valor");
-        if (!bloco || !valor) return;
-        const texto = String(protocolo || "").trim();
-        valor.textContent = texto;
-        bloco.style.display = texto ? "block" : "none";
+        aviso("Pronto: este aparelho não guarda mais o horário. O agendamento continua valendo.");
     }
 
     // Lembrete do WhatsApp na tela de sucesso. Quem marca para o proprio dia nao
@@ -1410,19 +1380,6 @@
         document.getElementById("ticket-nome").textContent = ag.nome || "";
     }
 
-    async function copiarProtocolo() {
-        const texto = (document.getElementById("ticket-protocolo-valor") || {}).textContent || "";
-        if (!texto.trim()) return;
-        try {
-            await navigator.clipboard.writeText(texto.trim());
-            aviso("Código copiado. Cole onde puder guardar.");
-        } catch (e) {
-            // clipboard exige contexto seguro e permissao; sem ela o codigo
-            // continua visivel na tela para anotar a mao.
-            aviso("Não foi possível copiar automaticamente. Anote o código: " + texto.trim());
-        }
-    }
-
     // Na primeira tela: o horario marcado neste aparelho, com o caminho para ve-lo.
     function mostrarAvisoDoAgendamentoGuardado() {
         const caixa = document.getElementById("aviso-neste-aparelho");
@@ -1438,35 +1395,20 @@
         caixa.hidden = false;
     }
 
-    // Quem volta ao site depois de fechar a aba reencontra o proprio codigo.
-    function mostrarLembreteProtocoloSalvo() {
+    // Nas buscas de ver e de cancelar: o horario que foi marcado neste aparelho.
+    // E so a lembranca do aparelho; quem confirma se o horario continua valendo
+    // e a busca. Sem nada guardado, a caixa some.
+    function mostrarLembreteDoAparelho() {
         const dados = lerAgendamentoLocal();
-        if (!dados) return;
-        const quando = `${diaCurto(dataISODoAgendamentoLocal(dados))}, às\u00a0${horaFalada(dados.hora)}`;
-        const texto = `Neste aparelho está guardado o horário de <strong>${textoSeguro(quando)}</strong>, com o código <strong class="nq">${textoSeguro(dados.protocolo)}</strong>. O código já está no campo. Se o horário for de outra pessoa, troque pelo código dela.<br><button type="button" class="link" onclick="esquecerAgendamentoNesteAparelho()">Esquecer neste aparelho</button>`;
-        ["lembrete-protocolo", "lembrete-protocolo-cancelar"].forEach(id => {
+        const texto = dados
+            ? `Neste aparelho foi marcado o horário de <strong>${textoSeguro(`${diaCurto(dados.dataISO)}, às\u00a0${horaFalada(dados.hora)}`)}</strong>. Para conferir ou cancelar, preencha os campos.<br><button type="button" class="link" onclick="esquecerAgendamentoNesteAparelho()">Esquecer neste aparelho</button>`
+            : "";
+        ["lembrete-aparelho", "lembrete-aparelho-cancelar"].forEach(id => {
             const alvo = document.getElementById(id);
             if (!alvo) return;
             alvo.innerHTML = texto;
-            alvo.style.display = "block";
+            alvo.style.display = texto ? "block" : "none";
         });
-    }
-
-    // Quem agendou neste aparelho nao precisa procurar nem digitar o codigo. So
-    // entra em campo vazio ou no que o proprio site preencheu antes: o codigo
-    // que a pessoa digitou fica como esta. Sem codigo guardado, limpa o que era
-    // do site (e o caso de "Esquecer neste aparelho").
-    let codigoPreenchidoPeloSite = "";
-    function preencherCodigoSalvo() {
-        const dados = lerAgendamentoLocal();
-        const codigo = dados ? dados.protocolo : "";
-        ["cons-fator", "cancelar-fator"].forEach(id => {
-            const campo = document.getElementById(id);
-            if (!campo) return;
-            const atual = campo.value.trim();
-            if (!atual || atual === codigoPreenchidoPeloSite) campo.value = codigo;
-        });
-        codigoPreenchidoPeloSite = codigo;
     }
 
     // --- Aviso em pop-up configurado pela recepcao ------------------------
@@ -2114,6 +2056,17 @@
 
     function mascaraCPF(i) { let v=i.value.replace(/\D/g,""); v=v.replace(/(\d{3})(\d)/,"$1.$2"); v=v.replace(/(\d{3})(\d)/,"$1.$2"); i.value=v.replace(/(\d{3})(\d{1,2})$/,"$1-$2"); }
     function mascaraTel(i) { let v=i.value.replace(/\D/g,""); v=v.replace(/^(\d{2})(\d)/g,"($1) $2"); i.value=v.replace(/(\d)(\d{4})$/,"$1-$2"); }
+    // Celular das buscas de ver e de cancelar. Numero colado, ou preenchido pelo
+    // aparelho, costuma vir com +55 ou com 0 antes do DDD: os dois saem, e fica
+    // o numero como no passo 1. O campo aceita 20 caracteres para o numero
+    // colado caber inteiro antes de ser arrumado.
+    function mascaraCelularDaBusca(i) {
+        let v = i.value.replace(/\D/g, "");
+        if (v.length > 11 && v.startsWith("55")) v = v.slice(2);
+        if (v.length > 10 && v.startsWith("0")) v = v.slice(1);
+        i.value = v.slice(0, 11);
+        mascaraTel(i);
+    }
     function mascaraData(i) { let v=i.value.replace(/\D/g,""); v=v.replace(/(\d{2})(\d)/,"$1/$2"); i.value=v.replace(/(\d{2})(\d)/,"$1/$2"); }
     function formatarNomeProprio(input) {
         const particulas = new Set(["da", "de", "do", "das", "dos", "e"]);
@@ -2487,7 +2440,7 @@
         const ag = ultimoAgendamentoConfirmado;
         if (!ag) return "";
         const quando = ag.dataISO ? `${diaLongo(ag.dataISO)} de ${ag.dataISO.slice(0, 4)}, às ${horaFalada(ag.hora)}` : `${ag.dataBR} às ${ag.hora}`;
-        return `Olá, ${ag.nome}!\n\nSeu horário para fazer o RG (CIN) está marcado: ${quando}, na Câmara Municipal de Itanhandu.${ag.protocolo ? `\n\nCódigo do comprovante: ${ag.protocolo}\nGuarde este código: é com ele que você vê ou cancela o horário pelo site.` : ""}\n\nSe não puder vir, cancele: a vaga volta para outra pessoa e você evita o bloqueio de 2 meses.\n\n${documentosTexto()}\n\nOnde: Câmara Municipal de Itanhandu, Rua Eng. Paulo Franco da Rosa, 298, Centro\nMapa: ${MAPS_CAMARA}`;
+        return `Olá, ${ag.nome}!\n\nSeu horário para fazer o RG (CIN) está marcado: ${quando}, na Câmara Municipal de Itanhandu.\n\nSe não puder vir, cancele: a vaga volta para outra pessoa e você evita o bloqueio de 2 meses.\n\n${documentosTexto()}\n\nOnde: Câmara Municipal de Itanhandu, Rua Eng. Paulo Franco da Rosa, 298, Centro\nMapa: ${MAPS_CAMARA}`;
     }
 
     // Envia para o numero do proprio cidadao, informado no agendamento.
@@ -2499,14 +2452,14 @@
     }
 
     // O comprovante para imprimir ou guardar em PDF. Abre numa aba propria, com a
-    // cara do bilhete da tela e os mesmos nomes: "codigo do comprovante" e o que
-    // a busca pede a quem quer ver ou cancelar o horario.
+    // cara do bilhete da tela, e diz o que a busca pede a quem quer ver ou
+    // cancelar o horario.
     function baixarComprovante() {
         const ag = ultimoAgendamentoConfirmado;
         if (!ag) return aviso("Finalize um agendamento antes de baixar o comprovante.");
         const janela = window.open("", "_blank");
         if (!janela) {
-            aviso("O navegador não deixou abrir o comprovante em outra aba. Anote o código; em Mais opções dá para enviar o comprovante pelo WhatsApp.");
+            aviso("O navegador não deixou abrir o comprovante em outra aba. Em Mais opções dá para enviar o comprovante pelo WhatsApp.");
             return;
         }
         const quando = ag.dataISO ? `${diaLongo(ag.dataISO)} de ${ag.dataISO.slice(0, 4)}` : (ag.dataBR || "");
@@ -2567,7 +2520,6 @@
         <p class="quando">${textoSeguro(quando)}</p>
         <p class="hora">${textoSeguro(horaFalada(ag.hora))}</p>
         ${linhaComprovante("Nome", ag.nome)}
-        ${ag.protocolo ? linhaComprovante("Código do comprovante", ag.protocolo) : ""}
         ${linhaComprovante("CPF", ag.cpf)}
         ${linhaComprovante("Nascimento", ag.nascimento)}
         ${linhaComprovante("Celular", ag.telefone)}
@@ -2576,7 +2528,7 @@
             <h2>O que levar</h2>
             ${documentosComprovanteHTML()}
         </div>
-        <p class="rodape">Emitido em ${new Date(agoraServidorMs()).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })} pelo site de agendamento da Câmara Municipal de Itanhandu. Para ver ou cancelar o horário, entre em cin.itanhandu.cam.mg.gov.br com o código do comprovante.</p>
+        <p class="rodape">Emitido em ${new Date(agoraServidorMs()).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })} pelo site de agendamento da Câmara Municipal de Itanhandu. Para ver ou cancelar o horário, entre em cin.itanhandu.cam.mg.gov.br com o CPF, a data de nascimento e o celular que estão neste comprovante.</p>
     </div>
     <div class="acoes">
         <button type="button" class="imprimir" onclick="window.print()">Imprimir ou guardar em PDF</button>
@@ -2744,20 +2696,19 @@
         const campo = document.getElementById("cancelar-fator");
         const ag = ultimoAgendamentoConfirmado;
         if (!campo || !ag) return;
-        const fator = ag.protocolo || ag.telefone || "";
+        // O celular de quem acabou de marcar, enquanto a pagina esta aberta.
+        const fator = ag.telefone || "";
         if (!fator) return;
         // SOBRESCREVE de proposito. A versao anterior preservava o que ja
         // estivesse no campo, e isso conduzia ao fator errado: quem cancelava um
-        // agendamento legado por telefone e agendava de novo sem recarregar
-        // chegava aqui com o telefone antigo no campo, enquanto o agendamento
-        // novo so aceita protocolo. O resultado era "nao encontrado" no proprio
-        // atalho da tela de sucesso.
+        // horario e marcava outro, com outro celular, sem recarregar chegava
+        // aqui com o numero antigo no campo. O resultado era "nao encontrado"
+        // no proprio atalho da tela de sucesso.
         campo.value = fator;
     }
 
     function abrirAbaConsultar() {
-        mostrarLembreteProtocoloSalvo();
-        preencherCodigoSalvo();
+        mostrarLembreteDoAparelho();
         reiniciarBusca("consultar");
         mudarAba("consultar");
         nomearAba("Ver meu horário");
@@ -2766,8 +2717,7 @@
     }
 
     function abrirAbaCancelar() {
-        mostrarLembreteProtocoloSalvo();
-        preencherCodigoSalvo();
+        mostrarLembreteDoAparelho();
         preencherFatorDoUltimoAgendamento();
         encerrarDecisaoDeCancelar();
         reiniciarBusca("cancelar");
@@ -2899,8 +2849,7 @@
         const daSemana = DIAS_DISPONIVEIS.every(dia => dia <= domingo) ? " desta semana" : "";
         const digitou = CAMPOS_DADOS_AGENDAMENTO.some(id => document.getElementById(id).value.trim());
         return `${htmlProximaAbertura(tipo === "cheia" ? `As vagas${daSemana} acabaram` : "Agora não tem vaga", abre, tipo === "cheia")}
-            ${digitou ? '<p class="guardado">O que você digitou fica guardado enquanto esta página estiver aberta.</p>' : ""}
-            ${abre ? `<button type="button" onclick="lembrarAbertura()">Pôr lembrete ${telaDeComputador() ? "na agenda" : "no celular"}</button>` : ""}`;
+            ${digitou ? '<p class="guardado">O que você digitou fica guardado enquanto esta página estiver aberta.</p>' : ""}`;
     }
 
     // A largura em que comeca o layout de computador, a mesma do CSS.
@@ -2978,43 +2927,7 @@
         if (campo.textContent !== texto) campo.textContent = texto;
     }
 
-    function lembrarAbertura() {
-        const { abre } = situacaoDaAgenda();
-        if (!abre) return;
-        const semana = dataFalada(abre, { weekday: "long" });
-        // Sem acento, como na agenda do atendimento: calendario antigo troca as letras.
-        baixarArquivo(`Vagas_RG_${abre}.ics`, [
-            "BEGIN:VCALENDAR",
-            "VERSION:2.0",
-            "PRODID:-//Camara Itanhandu//Agendamento CIN//PT-BR",
-            "BEGIN:VEVENT",
-            `UID:abertura-${abre}@agendamento-cin-itanhandu`,
-            `DTSTAMP:${new Date(agoraServidorMs()).toISOString().replace(/[-:]/g, "").split(".")[0]}Z`,
-            `DTSTART:${dataHoraICS(abre, "07:50")}`,
-            `DTEND:${dataHoraICS(abre, "08:20")}`,
-            "SUMMARY:Vagas do RG: abrem hoje 8h",
-            "DESCRIPTION:Entre no site antes das 8h: https://cin.itanhandu.cam.mg.gov.br",
-            "URL:https://cin.itanhandu.cam.mg.gov.br/",
-            "BEGIN:VALARM",
-            "ACTION:DISPLAY",
-            "DESCRIPTION:Vagas do RG: abrem hoje 8h",
-            "TRIGGER:PT0S",
-            "END:VALARM",
-            "END:VEVENT",
-            "END:VCALENDAR"
-        ].join("\r\n"), "text/calendar;charset=utf-8");
-        medir("lembrete_vaga");
-        const computador = telaDeComputador();
-        modal({
-            icone: '<i class="fa-regular fa-bell" style="color:var(--primary);"></i>',
-            titulo: `Lembrete ${computador ? "na agenda" : "no celular"}`,
-            destaque: `${semana.charAt(0).toUpperCase()}${semana.slice(1)}, ${diaEMes(abre)}, às 8h da manhã`,
-            mensagem: `Abra o arquivo que baixou e ${computador ? "clique em Salvar. A agenda" : "toque em Salvar. O celular"} avisa às 7h50.\n\nSe nada baixou, anote essa data.`,
-            botoes: [{ texto: "Entendi", classe: "primario" }]
-        });
-    }
-
-    // Quantas visitas veem cada situacao e quantas poem o lembrete (GA4). Vai so o
+    // Quantas visitas veem cada situacao (GA4). Vai so o
     // nome do evento, uma vez por pagina aberta: nenhum dado da pessoa.
     const EVENTO_DA_SITUACAO = { tem: "vaga_disponivel", hoje: "vaga_abre_hoje", cheia: "vaga_acabou", fechada: "vaga_fechada" };
     const EVENTOS_MEDIDOS = new Set();
@@ -3195,7 +3108,7 @@
         tel: { resumo: "Celular: digite o número com o DDD", texto: "Digite o celular com o DDD. Por exemplo: (35) 99999-0000" },
         email: { resumo: "E-mail: confira o endereço", texto: "Confira o e-mail. Por exemplo: nome@email.com" },
         aceite: { resumo: "Marque a caixa para concordar", texto: "Marque a caixa para continuar" },
-        codigo: { resumo: "Código do comprovante: digite o código", texto: "Digite o código. Ele começa com CIN-" }
+        celularDaBusca: { resumo: "Celular informado ao marcar: digite o número com o DDD", texto: "Digite o celular com o DDD. Por exemplo: (35) 99999-0000" }
     };
 
     function erroDoNascimento(texto) {
@@ -4071,8 +3984,7 @@
                     telefone: tel,
                     dataISO: ag.dataISO || dataOperacao,
                     dataBR: ag.dataBR || document.getElementById("resumo-data-txt").textContent,
-                    hora: ag.hora || horaOperacao,
-                    protocolo: ag.protocolo || ""
+                    hora: ag.hora || horaOperacao
                 };
 
                 fimDaEspera();
@@ -4082,9 +3994,6 @@
                 escreverBilhete(ultimoAgendamentoConfirmado);
                 const avisoLembrete = document.getElementById("aviso-lembrete-cin");
                 if (avisoLembrete) avisoLembrete.textContent = textoLembreteConfirmado(ultimoAgendamentoConfirmado.dataISO);
-                // Agendamentos anteriores a esta versao nao tem protocolo; nesses
-                // casos o bloco continua oculto e CPF + nascimento seguem bastando.
-                mostrarProtocoloConfirmado(ultimoAgendamentoConfirmado.protocolo);
                 guardarAgendamentoLocalmente(ultimoAgendamentoConfirmado);
                 limparDadosAgendamentoPersistidos();
                 document.getElementById("dados-pessoais").classList.remove("incerto");
@@ -4230,8 +4139,8 @@
     // ================================================================
     // VER E CANCELAR
     // "Ver meu horario" e "Cancelar meu horario" comecam pela mesma busca: o CPF,
-    // o nascimento e o codigo do comprovante. Achado o horario, a busca sai da
-    // tela: em "Ver" entra o bilhete; em "Cancelar", a pagina da decisao.
+    // o nascimento e o celular informado ao marcar. Achado o horario, a busca sai
+    // da tela: em "Ver" entra o bilhete; em "Cancelar", a pagina da decisao.
     // ================================================================
     let ultimaConsultaAgendamento = null;
 
@@ -4241,13 +4150,14 @@
     };
 
     // O que falta corrigir antes de procurar: uma linha por campo, na ordem da
-    // tela. O codigo so precisa existir: agendamento antigo, de antes do codigo,
-    // ainda abre com o telefone.
-    function errosDaBusca(cpf, nascBR, codigo) {
+    // tela. O celular vai inteiro, com o DDD: numero pela metade nao acha nada, e
+    // a resposta do servidor nao pode dizer que o erro esta nele.
+    function errosDaBusca(cpf, nascBR, celular) {
         const erros = [];
         if (!cpfValido(cpf)) erros.push({ campo: "cpf", ...(limparCPF(cpf).length < 11 ? ERROS_DOS_DADOS.cpfIncompleto : ERROS_DOS_DADOS.cpfInexistente) });
         if (!converterDataISO(nascBR)) erros.push({ campo: "nasc", ...erroDoNascimento(nascBR) });
-        if (!String(codigo || "").trim()) erros.push({ campo: "fator", ...ERROS_DOS_DADOS.codigo });
+        const digitosDoCelular = String(celular || "").replace(/\D/g, "").length;
+        if (digitosDoCelular < 10 || digitosDoCelular > 11) erros.push({ campo: "fator", ...ERROS_DOS_DADOS.celularDaBusca });
         return erros;
     }
 
@@ -4323,18 +4233,15 @@
     }
 
     // O bilhete de um horario achado, no mesmo desenho do comprovante: o dia, a
-    // hora em letra grande, o lugar, o nome e o codigo. O pequeno ("mini") fica
-    // na decisao de cancelar: so o dia, a hora e de quem e.
+    // hora em letra grande, o lugar e o nome. O pequeno ("mini") fica na decisao
+    // de cancelar: so o dia, a hora e de quem e.
     function htmlBilhete(ag, { mini = false } = {}) {
         const nome = textoSeguro(ag.nome);
         const quando = ag.dataISO ? diaLongo(ag.dataISO) : (ag.dataBR || "");
-        const codigo = ag.protocolo
-            ? `<p class="rotulo">Código do comprovante</p><p class="codigo"><b>${textoSeguro(ag.protocolo)}</b></p>`
-            : "";
         const onde = mini
             ? `<b>${nome}</b>Câmara Municipal de Itanhandu`
             : "<b>Câmara Municipal de Itanhandu</b>Rua Eng. Paulo Franco da Rosa, 298, Centro";
-        const canhoto = mini ? "" : `<div class="furo" aria-hidden="true"></div><div class="parte"><p><b>${nome}</b></p>${codigo}</div>`;
+        const canhoto = mini ? "" : `<div class="furo" aria-hidden="true"></div><div class="parte"><p><b>${nome}</b></p></div>`;
         return `<div class="bilhete${mini ? " mini" : ""}"><div class="parte"><p class="quando">${textoSeguro(quando)}</p><p class="hora-grande">${textoSeguro(horaFalada(ag.hora))}</p><p class="onde">${onde}</p></div>${canhoto}</div>`;
     }
 
@@ -4373,7 +4280,7 @@
         const cpf = document.getElementById("cons-cpf").value;
         const nasc = document.getElementById("cons-nasc").value;
         const fator = document.getElementById("cons-fator").value;
-        // Abre antes de preencher: ao abrir, a aba recebe o codigo do ultimo
+        // Abre antes de preencher: ao abrir, a aba recebe o celular do ultimo
         // agendamento feito aqui, que pode nao ser o que acabou de ser consultado.
         abrirAbaCancelar();
         if (cpf) document.getElementById("cancelar-cpf").value = cpf;
@@ -4401,29 +4308,17 @@
         buscarParaCancelar();
     }
 
-    // O codigo e sempre "CIN-" mais 8 letras ou numeros. Aceita do jeito que a
-    // pessoa copiou ou digitou: minusculas, espaco no lugar do hifen, sem o CIN
-    // ou com a frase em volta. O que nao parece codigo segue como veio.
-    function normalizarCodigoComprovante(valor) {
-        const digitado = String(valor || "").trim();
-        const texto = digitado.toUpperCase();
-        const comCin = /(?:^|[^A-Z0-9])CIN[^A-Z0-9]*((?:[A-Z0-9][^A-Z0-9]*){7}[A-Z0-9])(?![A-Z0-9])/.exec(texto);
-        const miolo = (comCin ? comCin[1] : texto).replace(/[^A-Z0-9]/g, "");
-        if (comCin) return `CIN-${miolo}`;
-        return miolo.length === 8 && /[A-Z]/.test(miolo) ? `CIN-${miolo}` : digitado;
-    }
-
     // Toda falha de consultar ou cancelar vira titulo e orientacao daqui. O texto
     // do servidor vem sem acento e, no erro interno, e so a palavra INTERNAL.
-    function explicarFalhaLocalizar(erroObj, acao, fator) {
+    // "Nao encontrado" e uma resposta so, de proposito: o servidor nao diz qual
+    // dos tres dados nao bateu.
+    function explicarFalhaLocalizar(erroObj, acao) {
         const consultando = acao === "consultar";
         switch (codigoErroFunctions(erroObj)) {
             case "not-found":
                 return {
                     titulo: "Nenhum agendamento encontrado",
-                    texto: /[a-z]/i.test(fator)
-                        ? "Confira o código, o CPF e a data de nascimento. O CPF e a data são de quem vai fazer o RG."
-                        : "No lugar do código você digitou só números. O código começa com CIN- e está no comprovante e na confirmação que mandamos pelo WhatsApp.",
+                    texto: "Confira o CPF, a data de nascimento e o celular. O CPF e a data são de quem vai fazer o RG. O celular é o que foi informado ao marcar o horário.",
                     entrega: consultando
                 };
             case "failed-precondition":
@@ -4449,8 +4344,8 @@
         }
     }
 
-    function htmlFalhaLocalizar(erroObj, acao, fator) {
-        const falha = explicarFalhaLocalizar(erroObj, acao, fator);
+    function htmlFalhaLocalizar(erroObj, acao) {
+        const falha = explicarFalhaLocalizar(erroObj, acao);
         const entrega = falha.entrega
             ? '<p class="entrega">Já fez o RG e quer saber se ficou pronto? Veja no aplicativo MG App ou no site cidadao.mg.gov.br: entre na sua conta e procure Carteira de Identidade e Consultar situação de entrega.</p><p><a class="link" href="https://cidadao.mg.gov.br/" target="_blank" rel="noopener noreferrer">Abrir o cidadao.mg.gov.br<span class="so-leitor"> (abre em outra aba)</span></a></p>'
             : "";
@@ -4460,8 +4355,7 @@
     async function consultarAgendamento() {
         const cpf=document.getElementById("cons-cpf").value,
               nascBR=document.getElementById("cons-nasc").value,
-              campoFator=document.getElementById("cons-fator"),
-              fatorExtra=normalizarCodigoComprovante(campoFator.value),
+              fatorExtra=document.getElementById("cons-fator").value.trim(),
               nascISO=converterDataISO(nascBR),
               res=document.getElementById("resultado-consulta"),
               falha=document.getElementById("falha-consulta"),
@@ -4469,7 +4363,6 @@
         // Enter repetido enquanto procura nao dispara outra busca.
         if (btn.disabled) return;
         if (!buscaValida("consultar")) return;
-        campoFator.value = fatorExtra;
 
         const fimDaEspera = botaoEmEspera(btn, "Procurando…", "demora-consulta");
         falha.innerHTML = "";
@@ -4500,7 +4393,7 @@
 
         // O botao volta a ser o que era, achando ou nao: dele depende procurar outro horario.
         fimDaEspera();
-        if (ultimoErro) falha.innerHTML = htmlFalhaLocalizar(ultimoErro, "consultar", fatorExtra);
+        if (ultimoErro) falha.innerHTML = htmlFalhaLocalizar(ultimoErro, "consultar");
         else nomearAba("Seu horário");
         mostrarResultadoDaBusca("secao-consultar", !ultimoErro, ultimoErro ? "falha-consulta" : "titulo-achado");
     }
@@ -4518,14 +4411,12 @@
     async function buscarParaCancelar() {
         const cpf=document.getElementById("cancelar-cpf").value,
               nascBR=document.getElementById("cancelar-nasc").value,
-              campoFator=document.getElementById("cancelar-fator"),
-              fatorExtra=normalizarCodigoComprovante(campoFator.value),
+              fatorExtra=document.getElementById("cancelar-fator").value.trim(),
               nascISO=converterDataISO(nascBR),
               falha=document.getElementById("falha-cancelamento"),
               btnBusca=document.getElementById("btnBuscarCancelamento");
         if (btnBusca.disabled) return;
         if (!buscaValida("cancelar")) return;
-        campoFator.value = fatorExtra;
 
         const fimDaEspera = botaoEmEspera(btnBusca, "Procurando…", "demora-cancelamento");
         falha.innerHTML = "";
@@ -4554,9 +4445,9 @@
         try {
             if (ultimoErroCancelamento || !respostaCancelamento) throw ultimoErroCancelamento;
             const dados = respostaCancelamento.data;
-            mostrarDecisaoDeCancelar({ ag: dados.agendamento, token: dados.token, expiraEm: dados.expiraEm, fator: fatorExtra, nascimento: nascBR });
+            mostrarDecisaoDeCancelar({ ag: dados.agendamento, token: dados.token, expiraEm: dados.expiraEm, nascimento: nascBR });
         } catch(e) {
-            falha.innerHTML = htmlFalhaLocalizar(e, "cancelar", fatorExtra);
+            falha.innerHTML = htmlFalhaLocalizar(e, "cancelar");
             mostrarResultadoDaBusca("secao-cancelar", false, "falha-cancelamento");
         }
     }
@@ -4707,9 +4598,9 @@
         fimDaEspera();
         if (!ultimoErro || valeuAntes) {
             desmarcarSlotIndisponivelLocalmente(ag.dataISO, ag.hora);
-            // Agendamento cancelado: o codigo guardado deixa de servir.
+            // Horario cancelado: se e o que este aparelho guardava, sai do aparelho.
             const local = lerAgendamentoLocal();
-            if (local && ag.protocolo && local.protocolo === ag.protocolo) esquecerAgendamentoLocal();
+            if (local && local.dataISO === ag.dataISO && local.hora === ag.hora) esquecerAgendamentoLocal();
             clearTimeout(timerDoCancelamento);
             cancelamentoAchado = null;
             mostrarHorarioCancelado(ag);
@@ -4720,7 +4611,7 @@
         if (pedidoDeCancelamentoExpirou(ultimoErro)) { mostrarPrazoDeCancelarVencido(); return; }
         falha.innerHTML = erroDeRedeAoCancelar(ultimoErro)
             ? '<div class="aviso falha falha-localizar" role="alert"><strong class="aviso-titulo">Não sabemos se o horário foi cancelado</strong><p>A internet falhou bem na hora. <span class="so-cel">Toque</span><span class="so-pc">Clique</span> em Cancelar meu horário de novo: o site confere o mesmo pedido.</p></div>'
-            : htmlFalhaLocalizar(ultimoErro, "cancelar", achado.fator);
+            : htmlFalhaLocalizar(ultimoErro, "cancelar");
         window.scrollTo(0, 0);
         focarConteudo("falha-decisao");
     }
@@ -4806,19 +4697,20 @@
         voltarParaDados(campo);
     }
 
-    // "Ver meu horario", na recusa de quem ja tem horario: o CPF e o nascimento
-    // do passo 1 seguem para a busca. Falta so o codigo.
+    // "Ver meu horario", na recusa de quem ja tem horario: o CPF, o nascimento e
+    // o celular do passo 1 seguem para a busca. Se o horario foi marcado com
+    // outro celular, a pessoa troca o numero no campo.
     function verHorarioComDadosDoPasso1() {
         abrirAbaConsultar();
         document.getElementById("cons-cpf").value = document.getElementById("inp-cpf").value;
         document.getElementById("cons-nasc").value = document.getElementById("inp-nasc").value;
-        if (!document.getElementById("cons-fator").value) focarConteudo("cons-fator");
+        document.getElementById("cons-fator").value = document.getElementById("inp-tel").value;
     }
 
     // CONTENCAO B4. A substituicao automatica foi desativada: ela permitia que
     // qualquer pessoa que soubesse um CPF tomasse o agendamento alheio. Quem ja
-    // tem horario cancela pela consulta, que exige o nascimento e o codigo,
-    // antes de marcar outro.
+    // tem horario cancela pela consulta, que exige o nascimento e o celular
+    // informado ao marcar, antes de marcar outro.
     function mostrarRecusaDeCpfJaAgendado() {
         mostrarRecusa({
             titulo: "Este CPF já tem um horário marcado",
@@ -5074,8 +4966,7 @@
         iniciarAtualizacaoAutomatica();
         atualizarVisibilidadeAtalhos();
         aquecerAppCheckEmSegundoPlano();
-        mostrarLembreteProtocoloSalvo();
-        preencherCodigoSalvo();
+        mostrarLembreteDoAparelho();
         mostrarAvisoDoAgendamentoGuardado();
     })();
 </script>

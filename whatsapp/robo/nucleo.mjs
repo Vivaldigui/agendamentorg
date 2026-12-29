@@ -1,4 +1,5 @@
-// Núcleo do Cidinho: escolhe o modelo e monta o pedido à API da Anthropic.
+// Núcleo do robô do RG (os arquivos e o fluxo ainda levam o nome antigo, "cidinho"):
+// escolhe o modelo e monta o pedido à API da Anthropic.
 // O mesmo código roda na bateria (rodar-bateria.mjs) e no intermediário do
 // n8n (montar-cidinho.mjs copia estas funções para o nó Code; por isso nada
 // aqui usa import, require ou APIs que o nó Code não tem).
@@ -63,7 +64,7 @@ export function escolherModelo(mensagens) {
 // O fluxo de entrada sabe se há fala anterior; a bateria também.
 export function contextoDaConversa(primeiraMensagem) {
   return primeiraMensagem
-    ? "Esta é a primeira mensagem da pessoa nas últimas 24 horas: comece se apresentando como o Cidinho, a não ser que ela só agradeça ou confirme."
+    ? "Esta é a primeira mensagem da pessoa nas últimas 24 horas: comece com a linha curta de apresentação, a não ser que ela só agradeça ou confirme."
     : "A conversa já começou: NÃO se apresente de novo e não cumprimente outra vez; responda direto.";
 }
 

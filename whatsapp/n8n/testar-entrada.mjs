@@ -1,7 +1,7 @@
 // Testa, sem n8n, o codigo dos nos do fluxo de entrada (cin-whatsapp-entrada.json):
-// leitura do evento do WAHA, tipo da mensagem, decisao do Cidinho (trava contra outro
-// robo, menu, opcoes, codigo CIN-, cancelamento, midia, emoji, pausa, contexto),
-// resposta do agendamento e eventos. Roda o codigo gerado, com $ e $input falsos.
+// leitura do evento do WAHA, tipo da mensagem, decisao do robo (trava contra outro
+// robo, menu, opcoes, ver e cancelar o horario pelo celular, midia, emoji, pausa,
+// contexto), resposta do agendamento e eventos. Roda o codigo gerado, com $ e $input falsos.
 //
 // Uso: node whatsapp/n8n/testar-entrada.mjs
 import assert from 'node:assert/strict';
@@ -102,8 +102,8 @@ await caso('Tipo: foto com legenda, figurinha, áudio, localização e mensagem 
   assert.equal(aud.tipo, 'audio'); assert.equal(aud.urlAudio, 'http://camara-itanhandu_waha-cin:3000/api/files/x.oga');
   const [loc] = await tipo({ id: 'm4', body: '' });
   assert.equal(loc.texto, '[mídia]');
-  const [cit] = await tipo({ id: 'm5', body: 'cancelar', replyTo: { body: '✅ *Maria, seu RG está agendado: quinta, 27/11, às 14h30*\nCódigo: CIN-AB12CD34' } });
-  assert.match(cit.citado, /CIN-AB12CD34/);
+  const [cit] = await tipo({ id: 'm5', body: 'cancelar', replyTo: { body: '✅ *Maria, seu RG está agendado: quinta, 27/11, às 14h30*\n📍 Câmara de Itanhandu' } });
+  assert.match(cit.citado, /seu RG está agendado: quinta, 27\/11/);
 });
 
 // ---------- Preparar Cidinho
@@ -112,7 +112,13 @@ const iso = (minAtras) => new Date(Date.now() - minAtras * 60000).toISOString();
 let seq = 0;
 const fala = (papel, texto, minAtras) => ({ id: ++seq, telefone: '5535999990000', papel, texto, quando: iso(minAtras), msgid: 'm' + seq });
 const aviso = (texto, horasAtras) => ({ fromMe: true, source: 'api', body: texto, timestamp: Math.floor((Date.now() - horasAtras * 3600000) / 1000) });
-const CONF = (cod) => `✅ *Maria, seu RG está agendado: quinta, 27/11, às 14h30*\n📍 Câmara de Itanhandu\nCódigo: ${cod}\n\nLeve:`;
+// A confirmacao que o numero manda (functions/whatsapp-cin.js). Ate 28/12/2026 ela trazia o codigo.
+const CONF = '✅ *Maria, seu RG está agendado: quinta, 27/11, às 14h30*\n📍 Câmara de Itanhandu\n\nLeve:';
+const CONF_ANTIGA = (cod) => `✅ *Maria, seu RG está agendado: quinta, 27/11, às 14h30*\n📍 Câmara de Itanhandu\nCódigo: ${cod}\n\nLeve:`;
+// O que o robo responde na consulta (resposta-do-agendamento.js): um horario, ou a lista.
+const CONSULTA = 'O RG de *Maria* está marcado para *quinta, 27/11, às 14h30*, na Câmara.\nLeve a certidão (original, digital ou autenticada), o CPF e o comprovante de endereço.\nPara cancelar, responda *CANCELAR*.';
+const LISTA = 'Neste celular há 2 horários marcados:\n*1.* Maria: *quinta, 27/11, às 14h30*\n*2.* João: *quinta, 27/11, às 14h50*\nPara cancelar um deles, responda *CANCELAR 1* ou *CANCELAR 2*.';
+const consultou = (texto = CONSULTA, min = 5) => [fala('user', 'meu horário', min + 1), fala('assistant', texto, min)];
 async function preparar(rajada, { historico = [], whats = [], citado = '' } = {}) {
   const falas = [...historico];
   rajada.forEach((t, i) => falas.push(fala('user', t, 0.5 - i * 0.1)));
@@ -129,7 +135,30 @@ const BOTAO = 'Olá! Tenho uma dúvida sobre o RG.';
 
 await caso('Preparar: botão do site abre o menu com apresentação, sem IA', async () => {
   const r = await preparar([BOTAO]);
-  assert.equal(r.caminho, 'fixa'); assert.match(r.resposta, /^Oi! Sou o \*Cidinho\*/); assert.deepEqual(r.eventos, ['menu']);
+  assert.equal(r.caminho, 'fixa'); assert.match(r.resposta, /^Oi! Sou o assistente virtual do RG da Câmara de Itanhandu\. 👋\nResponda com o número:/); assert.deepEqual(r.eventos, ['menu']);
+  assert.match(r.resposta, /3️⃣ Ver ou cancelar meu horário/);
+});
+// Pedidos do responsavel em 28/12/2026: o robo sem nome e sem o codigo do comprovante.
+await caso('Nada do que a pessoa lê chama o robô de Cidinho nem fala em código', async () => {
+  // O nome ficou so nos nomes dos nos, das tabelas e do webhook (e, minusculo, na lista de
+  // cumprimentos, porque ha quem ainda chame o robo assim).
+  const nomesDosNos = fluxo.nodes.map((x) => x.name);
+  for (const no of fluxo.nodes) {
+    const codigo = String(no.parameters.jsCode || '').split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+    let texto = codigo + JSON.stringify({ ...no.parameters, jsCode: '' });
+    for (const nome of nomesDosNos) texto = texto.split(nome).join('');
+    assert.doesNotMatch(texto, /Cidinho/, no.name);
+  }
+  // As respostas prontas: as constantes do no (uma por linha, em JSON) nao citam codigo.
+  // (As constantes vem no comeco do codigo, antes do primeiro comentario.)
+  const cabecalho = codigoDe('Preparar Cidinho').split('\n//')[0];
+  const constantes = [...cabecalho.matchAll(/^const ([A-Z_0-9]+) = (.*);$/gm)].map((m) => [m[1], JSON.stringify(JSON.parse(m[2]))]);
+  assert.ok(constantes.length >= 10, 'constantes do no nao encontradas');
+  // ("CIN-" so em maiuscula: o endereco do webhook e os nomes das tabelas comecam com "cin-" e "cin_".)
+  const FALA_DE_CODIGO = /[cC][oó]digo|[pP]rotocolo|CIN-/;
+  for (const [nome, valor] of constantes) assert.doesNotMatch(valor, FALA_DE_CODIGO, nome);
+  assert.ok(!constantes.some(([nome]) => nome === 'TEXTO_QUAL_CODIGO'));
+  for (const no of fluxo.nodes.filter((x) => !x.parameters.jsCode)) assert.doesNotMatch(JSON.stringify(no.parameters), FALA_DE_CODIGO, no.name);
 });
 await caso('Nenhuma resposta pronta promete vaga toda segunda nem manda ligar', async () => {
   assert.doesNotMatch(JSON.stringify(fluxo), /toda segunda|na segunda, às 8h|\blig(ue|ar) (para|pra)\b/i);
@@ -147,7 +176,7 @@ await caso('Preparar: "6" responde o que fazer quando não consegue agendar, sem
 await caso('Preparar: pede atendente sem contar o problema: convite fixo; com problema ou de novo, IA', async () => {
   for (const t of ['Atendimento', 'Quero falar com uma pessoa', 'atendente por favor', 'Falar com atendente']) {
     const r = await preparar([t]);
-    assert.equal(r.caminho, 'fixa', t); assert.match(r.resposta, /quem atende sou eu, o \*Cidinho\*, assistente virtual/); assert.deepEqual(r.eventos, ['pediu_pessoa']);
+    assert.equal(r.caminho, 'fixa', t); assert.match(r.resposta, /quem atende sou eu, o assistente virtual do RG, a qualquer hora/); assert.deepEqual(r.eventos, ['pediu_pessoa']);
   }
   const oi = await preparar(['atendente'], { historico: [fala('user', 'Bom dia', 5), fala('assistant', 'menu', 4)] });
   assert.equal(oi.caminho, 'fixa', 'cumprimento nao e problema');
@@ -157,63 +186,102 @@ await caso('Preparar: pede atendente sem contar o problema: convite fixo; com pr
   const denovo = await preparar(['quero falar com atendente'], { historico: [fala('user', 'atendente', 5), fala('assistant', convite, 4)] });
   assert.equal(denovo.caminho, 'ia', 'o convite nao se repete');
 });
-await caso('Preparar: código escrito consulta (mesmo junto de "cancelar")', async () => {
-  const a = await preparar(['CIN-ab12cd34']);
-  assert.equal(a.caminho, 'agendamento'); assert.equal(a.acao, 'consultar'); assert.equal(a.protocolo, 'CIN-AB12CD34');
-  const b = await preparar(['quero cancelar cin ab12cd34']);
-  assert.equal(b.acao, 'consultar'); assert.equal(b.protocolo, 'CIN-AB12CD34');
-});
-await caso('Preparar: código em duas partes ou sem o CIN- também consulta', async () => {
-  for (const t of ['CIN-AB12 CD34', 'cin-ab12-cd34', 'CIN \u2013 AB12CD34', 'ab12cd34', 'cin ab12cd34', 'meu código é CIN-AB12 CD34']) {
+await caso('Preparar: quem ainda manda o código antigo recebe a consulta pelo celular', async () => {
+  for (const t of ['CIN-ab12cd34', 'quero cancelar cin ab12cd34', 'CIN \u2013 AB12CD34', 'meu código é CIN-AB12CD34', 'CIN-ABCDEFGH']) {
     const r = await preparar([t]);
-    assert.equal(r.caminho, 'agendamento', t); assert.equal(r.acao, 'consultar', t); assert.equal(r.protocolo, 'CIN-AB12CD34', t);
+    assert.equal(r.caminho, 'agendamento', t); assert.equal(r.acao, 'consultar', t);
+    assert.deepEqual([r.quando, r.nome, 'protocolo' in r], ['', '', false], t);
+    assert.deepEqual(r.eventos, ['pedido_consulta'], t);
   }
-  assert.equal((await preparar(['oi', 'AB12CD34'])).protocolo, 'CIN-AB12CD34', 'codigo sozinho em uma das mensagens');
-  assert.equal((await preparar(['CIN-ABCDEFGH'])).protocolo, 'CIN-ABCDEFGH', 'codigo so com letras, com o hifen');
 });
 await caso('Preparar: palavra de 8 letras depois de "cin" não é código', async () => {
-  for (const t of ['cin primeira via é de graça?', 'a cin gratuita demora?', 'cin infantil precisa de quê', 'a cin custa 100?', 'dia 13 14h', 'obrigada', '35988887', 'CIN-AB12 quero cancelar', 'cin - como faço?']) {
+  for (const t of ['cin primeira via é de graça?', 'a cin gratuita demora?', 'cin infantil precisa de quê', 'a cin custa 100?', 'dia 13 14h', 'obrigada', '35988887', 'ab12cd34', 'cin - como faço?']) {
     assert.equal((await preparar([t])).caminho, 'ia', t);
   }
 });
-await caso('Preparar: CANCELAR depois da consulta cancela; passada meia hora, não', async () => {
-  const consulta = 'Seu RG (CIN-AB12CD34) está marcado para *quinta, 27/11, às 14h30*, na Câmara.\nPara cancelar, responda *CANCELAR*.';
-  const r = await preparar(['cancelar'], { historico: [fala('user', 'CIN-AB12CD34', 6), fala('assistant', consulta, 5)] });
-  assert.equal(r.caminho, 'agendamento'); assert.equal(r.acao, 'cancelar'); assert.equal(r.protocolo, 'CIN-AB12CD34');
-  const sim = await preparar(['Sim, pode cancelar'], { historico: [fala('user', 'CIN-AB12CD34', 6), fala('assistant', consulta, 5)] });
-  assert.equal(sim.acao, 'cancelar');
-  for (const t of [['Cancele', 'Cancelar'], ['sim por favor'], ['Quero cancelar o meu agendamento'], ['pode cancelar sim, obrigada'], ['CANCELAR.']]) {
-    const c = await preparar(t, { historico: [fala('user', 'CIN-AB12CD34', 6), fala('assistant', consulta, 5)] });
-    assert.equal(c.acao, 'cancelar', t.join(' + '));
+await caso('Preparar: CANCELAR depois da consulta cancela o horário mostrado; passada meia hora, consulta de novo', async () => {
+  const r = await preparar(['cancelar'], { historico: consultou() });
+  assert.equal(r.caminho, 'agendamento'); assert.equal(r.acao, 'cancelar');
+  // O dia, a hora e o nome que a pessoa viu: e so esse horario que a function cancela.
+  assert.deepEqual([r.quando, r.nome], ['quinta, 27/11, às 14h30', 'Maria']); assert.deepEqual(r.eventos, ['pedido_cancelar']);
+  for (const t of [['Sim, pode cancelar'], ['Cancele', 'Cancelar'], ['sim por favor'], ['Quero cancelar o meu agendamento'], ['pode cancelar sim, obrigada'], ['CANCELAR.'], ['cancelar 1'], ['cancelar o da Maria']]) {
+    const c = await preparar(t, { historico: consultou() });
+    assert.equal(c.acao, 'cancelar', t.join(' + ')); assert.equal(c.quando, 'quinta, 27/11, às 14h30', t.join(' + '));
   }
-  for (const t of ['não quero cancelar', 'ok obrigada', 'se eu cancelar perco a vaga?', 'cancelar o do meu filho']) {
-    const c = await preparar([t], { historico: [fala('user', 'CIN-AB12CD34', 6), fala('assistant', consulta, 5)] });
+  for (const t of ['não quero cancelar', 'ok obrigada', 'se eu cancelar perco a vaga?', 'cancelar o do meu filho', 'cancelar 2', 'cancelar o do João']) {
+    const c = await preparar([t], { historico: consultou() });
     assert.notEqual(c.acao, 'cancelar', t);
   }
-  const velho = await preparar(['cancelar'], { historico: [fala('user', 'CIN-AB12CD34', 41), fala('assistant', consulta, 40)] });
-  assert.equal(velho.caminho, 'ia', 'sem pedido pendente e sem confirmacao no WhatsApp: a IA pede o codigo');
+  // Consulta sem nome (cadastro antigo): vai so o dia e a hora.
+  const semNome = await preparar(['cancelar'], { historico: consultou('Seu RG está marcado para *quinta, 27/11, às 14h30*, na Câmara.\nPara cancelar, responda *CANCELAR*.') });
+  assert.deepEqual([semNome.acao, semNome.quando, semNome.nome], ['cancelar', 'quinta, 27/11, às 14h30', '']);
+  const velho = await preparar(['cancelar'], { historico: consultou(CONSULTA, 40) });
+  assert.deepEqual([velho.caminho, velho.acao, velho.quando], ['agendamento', 'consultar', ''], 'passou meia hora: mostra o horario de novo antes de cancelar');
 });
-await caso('Preparar: "não vou poder ir" usa o código da confirmação recente', async () => {
-  const r = await preparar(['Não vou poder ir amanhã'], { whats: [aviso(CONF('CIN-ZX98YU76'), 20)] });
-  assert.equal(r.caminho, 'agendamento'); assert.equal(r.acao, 'consultar'); assert.equal(r.protocolo, 'CIN-ZX98YU76');
+await caso('Preparar: dois horários no mesmo celular: o número ou o nome diz qual cancelar', async () => {
+  const com = (t) => preparar([t], { historico: consultou(LISTA) });
+  for (const [t, quando, nome] of [
+    ['CANCELAR 2', 'quinta, 27/11, às 14h50', 'João'], ['cancelar 1', 'quinta, 27/11, às 14h30', 'Maria'],
+    ['cancela o primeiro', 'quinta, 27/11, às 14h30', 'Maria'], ['pode cancelar o do João', 'quinta, 27/11, às 14h50', 'João'],
+    ['Cancelar o 2 do João', 'quinta, 27/11, às 14h50', 'João'], ['sim, o número 2', 'quinta, 27/11, às 14h50', 'João'],
+  ]) {
+    const r = await com(t);
+    assert.deepEqual([r.caminho, r.acao, r.quando, r.nome], ['agendamento', 'cancelar', quando, nome], t);
+  }
+  // So o numero ou o nome: pergunta antes, e o CANCELAR seguinte vale para esse horario.
+  for (const t of ['2', 'o segundo', 'João']) {
+    const r = await com(t);
+    assert.equal(r.caminho, 'fixa', t); assert.deepEqual(r.eventos, ['pedido_cancelar_qual'], t);
+    assert.equal(r.resposta, 'Para cancelar o horário de *João*, *quinta, 27/11, às 14h50*, responda *CANCELAR*.', t);
+    const depois = await preparar(['Cancelar'], { historico: [...consultou(LISTA, 8), fala('user', t, 3), fala('assistant', r.resposta, 2)] });
+    assert.deepEqual([depois.acao, depois.quando, depois.nome], ['cancelar', 'quinta, 27/11, às 14h50', 'João'], t);
+  }
+  // Sem dizer qual, numero que nao existe, dois numeros ou numero e nome que discordam: nada e cancelado.
+  for (const t of ['cancelar', 'sim', 'cancelar 3', 'cancelar 1 e 2', 'cancelar o 1 do João', 'cancelar os dois', 'cancelar o da minha filha']) {
+    const r = await com(t);
+    assert.notEqual(r.acao, 'cancelar', t);
+  }
+  assert.deepEqual([(await com('cancelar')).caminho, (await com('cancelar')).acao], ['agendamento', 'consultar'], 'a lista aparece de novo');
+  // Dois com o mesmo primeiro nome: o nome nao escolhe; o numero, sim.
+  const xara = LISTA.replace('*2.* João', '*2.* Maria');
+  assert.notEqual((await preparar(['cancelar o da Maria'], { historico: consultou(xara) })).acao, 'cancelar');
+  const dois = await preparar(['cancelar 2'], { historico: consultou(xara) });
+  assert.deepEqual([dois.acao, dois.quando, dois.nome], ['cancelar', 'quinta, 27/11, às 14h50', 'Maria']);
 });
-await caso('Preparar: mensagem citando a confirmação usa o código dela', async () => {
-  const r = await preparar(['quero cancelar'], { citado: CONF('CIN-QW12ER34') });
-  assert.equal(r.protocolo, 'CIN-QW12ER34');
+await caso('Preparar: quer cancelar, não vai poder ir ou opção 3: procura o horário pelo celular', async () => {
+  for (const t of ['Não vou poder ir amanhã', 'quero cancelar', 'como faço para desmarcar?', '3', '3.', 'CIN-AB12 quero cancelar',
+    'n vou poder ir amanha, aconteceu um imprevisto', 'nao vou conseguir ir', 'Não posso ir na quinta.', 'ñ vou poder comparecer', 'não dá pra ir', 'não vou mais ir']) {
+    const r = await preparar([t]);
+    assert.deepEqual([r.caminho, r.acao, r.quando, r.nome], ['agendamento', 'consultar', '', ''], t);
+    assert.deepEqual(r.eventos, ['pedido_consulta'], t);
+  }
+  // Nao depende de haver confirmacao recente no WhatsApp: a function procura pelo celular.
+  assert.equal((await preparar(['quero cancelar'], { whats: [aviso(CONF, 24 * 9)] })).acao, 'consultar');
 });
-await caso('Preparar: dois agendamentos no mesmo WhatsApp pedem o código', async () => {
-  const r = await preparar(['quero cancelar'], { whats: [aviso(CONF('CIN-AAAAAAA1'), 30), aviso(CONF('CIN-BBBBBBB2'), 20)] });
-  assert.equal(r.caminho, 'fixa'); assert.match(r.resposta, /mais de um agendamento/);
+await caso('Preparar: pedido direto de ver o horário consulta', async () => {
+  for (const t of ['meu horário', 'Qual é o meu horário?', 'quero ver meu agendamento', 'consultar', 'Quero consultar', 'Consultar agendamento', 'consultar meu agendamento por favor', 'que dia é o meu agendamento', 'que horas é o meu horário?', 'estou agendado?', 'Gostaria de saber a minha hora marcada']) {
+    const r = await preparar([t]);
+    assert.deepEqual([r.caminho, r.acao], ['agendamento', 'consultar'], t);
+  }
 });
-await caso('Preparar: opção 3 consulta direto com o código; sem código, texto fixo', async () => {
-  const a = await preparar(['3'], { whats: [aviso(CONF('CIN-ZX98YU76'), 20)] });
-  assert.equal(a.acao, 'consultar');
-  const b = await preparar(['3']);
-  assert.equal(b.caminho, 'fixa'); assert.match(b.resposta, /código do agendamento/);
-});
-await caso('Preparar: confirmação de mais de 8 dias não conta', async () => {
-  const r = await preparar(['quero cancelar'], { whats: [aviso(CONF('CIN-ZX98YU76'), 24 * 9)] });
-  assert.equal(r.caminho, 'ia');
+await caso('Preparar: frase que só cita o RG ou o horário consulta se a confirmação é recente; senão, IA', async () => {
+  const frases = ['quando é mesmo o meu rg?', 'esqueci que dia ficou o meu', 'bom dia, queria saber se ainda está valendo meu agendamento de quinta'];
+  for (const t of frases) {
+    assert.equal((await preparar([t])).caminho, 'ia', 'sem confirmacao: ' + t);
+    assert.equal((await preparar([t], { whats: [aviso(CONF, 24 * 9)] })).caminho, 'ia', 'confirmacao de mais de 8 dias: ' + t);
+    const r = await preparar([t], { whats: [aviso(CONF, 20)] });
+    assert.deepEqual([r.caminho, r.acao], ['agendamento', 'consultar'], 'com confirmacao: ' + t);
+    // Respondendo a propria confirmacao (mensagem citada).
+    assert.equal((await preparar([t], { citado: CONF })).caminho, 'agendamento', 'citando a confirmacao: ' + t);
+  }
+  // Confirmacao antiga, ainda com o codigo, tambem vale.
+  assert.equal((await preparar([frases[0]], { whats: [aviso(CONF_ANTIGA('CIN-ZX98YU76'), 20)] })).caminho, 'agendamento');
+  // O lembrete e o aviso de RG pronto nao dizem que ha horario a consultar.
+  assert.equal((await preparar([frases[0]], { whats: [aviso('Maria, seu RG chegou. Pode buscar na Câmara.', 3)] })).caminho, 'ia');
+  // Duvida que cita "meu RG" sem confirmacao recente nao e consulta.
+  for (const t of ['perdi meu RG, o que faço?', 'quando chega meu rg?', 'quero consultar se tem vaga', 'meu rg venceu, preciso renovar', 'como consulto a entrega da identidade?']) {
+    assert.equal((await preparar([t])).caminho, 'ia', t);
+  }
 });
 await caso('Preparar: só foto, áudio ruim e emoji', async () => {
   assert.match((await preparar(['[foto]'])).resposta, /Escreva o que aparece na tela/);
@@ -231,7 +299,7 @@ await caso('Preparar: na abertura de segunda, foto ou erro no site só registra 
 });
 await caso('Preparar: IA recebe o último aviso sem nome nem código, e a mensagem citada', async () => {
   const lembrete = '⏰ *Francisca, seu atendimento do RG é hoje, às 16h10*\n📍 Câmara de Itanhandu.';
-  const r = await preparar(['Foi ótimo atendimento'], { whats: [aviso(CONF('CIN-ZX98YU76'), 30), aviso(lembrete, 2)], citado: 'Francisca, como foi o seu atendimento do RG? Conte no Google' });
+  const r = await preparar(['Foi ótimo atendimento'], { whats: [aviso(CONF_ANTIGA('CIN-ZX98YU76'), 30), aviso(lembrete, 2)], citado: 'Francisca, como foi o seu atendimento do RG? Conte no Google' });
   assert.equal(r.caminho, 'ia');
   assert.match(r.contexto, /Último aviso .*seu atendimento do RG é hoje, às 16h10/);
   assert.doesNotMatch(r.contexto, /Francisca/); assert.doesNotMatch(r.contexto, /ZX98YU76/);
@@ -279,36 +347,78 @@ await caso('Trava: [SILENCIO] da IA não é enviado; resposta normal é', async 
 });
 
 // ---------- Resposta do agendamento
-const respostaAg = (acao, protocolo, resposta) => rodar('Resposta do agendamento', { nos: { 'Preparar Cidinho': [{ acao, protocolo }] }, input: [resposta] });
+const respostaAg = (acao, resposta, alvo = {}) => rodar('Resposta do agendamento', { nos: { 'Preparar Cidinho': [{ acao, quando: '', nome: '', ...alvo }] }, input: [resposta] });
+const SITE_CONSULTAR = 'pelo site, com o CPF, a data de nascimento e o celular informado ao marcar: https://cin.itanhandu.cam.mg.gov.br/cin/consultar-ou-cancelar/';
 await caso('Resposta do agendamento: consulta, cancelamento, não achado e falha', async () => {
-  const [c] = await respostaAg('consultar', 'CIN-AB12CD34', { ok: true, situacao: 'agendado', quando: 'quinta, 27/11, às 14h30', podeCancelar: true });
-  assert.match(c.resposta, /\(CIN-AB12CD34\).*\*quinta, 27\/11, às 14h30\*/); assert.match(c.resposta, /responda \*CANCELAR\*/); assert.equal(c.evento, 'consulta');
-  const [x] = await respostaAg('cancelar', 'CIN-AB12CD34', { ok: true, cancelado: true, situacao: 'cancelado', quando: 'quinta, 27/11, às 14h30' });
-  assert.match(x.resposta, /foi \*cancelado\*\.\nA data das próximas vagas está no site: https/); assert.equal(x.evento, 'cancelamento');
-  const [d] = await respostaAg('cancelar', 'CIN-AB12CD34', { ok: true, cancelado: true, situacao: 'cancelado', quando: 'quinta, 27/11, às 14h30', proximasVagas: 'segunda, 04/01, às 8h' });
-  assert.match(d.resposta, /foi \*cancelado\*\.\nNovas vagas: segunda, 04\/01, às 8h\. https:\/\/cin\./);
-  const [j] = await respostaAg('consultar', 'CIN-AB12CD34', { ok: true, situacao: 'cancelado', quando: 'quinta, 27/11, às 14h30', proximasVagas: 'segunda, 04/01, às 8h' });
-  assert.match(j.resposta, /está \*cancelado\*\.\nNovas vagas: segunda, 04\/01/); assert.equal(j.evento, 'consulta');
-  const [n] = await respostaAg('consultar', 'CIN-AB12CD34', { ok: false, motivo: 'nao_encontrado' });
-  assert.match(n.resposta, /Não achei o agendamento CIN-AB12CD34/); assert.equal(n.evento, 'protocolo_nao_encontrado');
-  const [f] = await respostaAg('consultar', 'CIN-AB12CD34', { error: { message: 'timeout' } });
-  assert.equal(f.evento, 'falha_agendamento');
-  const [p] = await respostaAg('cancelar', 'CIN-AB12CD34', { ok: false, motivo: 'nao_pode_cancelar', situacao: 'passou', quando: 'ontem' });
-  assert.match(p.resposta, /já passou/); assert.equal(p.evento, 'cancelamento_recusado');
-  const [t] = await respostaAg('consultar', 'CIN-AB12CD34', { ok: true, situacao: 'faltou', quando: 'terça, 01/12, às 15h' });
+  const [c] = await respostaAg('consultar', { ok: true, situacao: 'agendado', quando: 'quinta, 27/11, às 14h30', primeiroNome: 'Maria', podeCancelar: true, quantos: 1 });
+  assert.equal(c.resposta, CONSULTA); assert.equal(c.evento, 'consulta');
+  const [s] = await respostaAg('consultar', { ok: true, situacao: 'agendado', quando: 'quinta, 27/11, às 14h30', primeiroNome: '', podeCancelar: true, quantos: 1 });
+  assert.match(s.resposta, /^Seu RG está marcado para \*quinta, 27\/11, às 14h30\*, na Câmara\./); assert.match(s.resposta, /responda \*CANCELAR\*\.$/);
+  const alvo = { quando: 'quinta, 27/11, às 14h30', nome: 'Maria' };
+  const [x] = await respostaAg('cancelar', { ok: true, cancelado: true, situacao: 'cancelado', quando: 'quinta, 27/11, às 14h30', primeiroNome: 'Maria' }, alvo);
+  assert.equal(x.resposta, 'Pronto! ✅ O horário de Maria, *quinta, 27/11, às 14h30*, foi *cancelado*.\nA data das próximas vagas está no site: https://cin.itanhandu.cam.mg.gov.br'); assert.equal(x.evento, 'cancelamento');
+  const [d] = await respostaAg('cancelar', { ok: true, cancelado: true, situacao: 'cancelado', quando: 'quinta, 27/11, às 14h30', primeiroNome: '', proximasVagas: 'segunda, 04/01, às 8h' }, alvo);
+  assert.equal(d.resposta, 'Pronto! ✅ Seu horário de *quinta, 27/11, às 14h30* foi *cancelado*.\nNovas vagas: segunda, 04/01, às 8h. https://cin.itanhandu.cam.mg.gov.br');
+  const [j] = await respostaAg('consultar', { ok: true, situacao: 'cancelado', quando: 'quinta, 27/11, às 14h30', proximasVagas: 'segunda, 04/01, às 8h' });
+  assert.match(j.resposta, /^Esse agendamento \(quinta, 27\/11, às 14h30\) está \*cancelado\*\.\nNovas vagas: segunda, 04\/01/); assert.equal(j.evento, 'consulta');
+  const [n] = await respostaAg('consultar', { ok: false, motivo: 'nao_encontrado' });
+  assert.equal(n.resposta, 'Não achei horário marcado com este número de WhatsApp.\nSe você marcou com outro celular, veja ou cancele ' + SITE_CONSULTAR); assert.equal(n.evento, 'agendamento_nao_encontrado');
+  const [f] = await respostaAg('consultar', { error: { message: 'timeout' } });
+  assert.equal(f.evento, 'falha_agendamento'); assert.equal(f.resposta, 'Não consegui consultar agora. 🙏 Tente de novo daqui a alguns minutos ou veja ' + SITE_CONSULTAR);
+  const [p] = await respostaAg('cancelar', { ok: false, motivo: 'nao_pode_cancelar', situacao: 'passou', quando: 'quinta, 27/11, às 14h30' }, alvo);
+  assert.match(p.resposta, /^O horário desse agendamento \(quinta, 27\/11, às 14h30\) já passou/); assert.equal(p.evento, 'cancelamento_recusado');
+  const [t] = await respostaAg('consultar', { ok: true, situacao: 'faltou', quando: 'terça, 01/12, às 15h' });
   assert.match(t.resposta, /2 meses[\s\S]*Secretaria de Desenvolvimento Econômico[\s\S]*Vá até lá[\s\S]*Rua Nicolau Scarpa, 332[\s\S]*\(35\) 3361-4523/);
   assert.doesNotMatch(t.resposta, /UAI|\blig(ue|ar)\b/i);
+  for (const r of [c, s, x, d, j, n, f, p, t]) assert.doesNotMatch(r.resposta, /c[oó]digo|CIN-|undefined|null/i);
+});
+await caso('Resposta do agendamento: dois horários no celular viram lista numerada, na consulta e no cancelamento sem alvo', async () => {
+  const lista = [
+    { situacao: 'agendado', quando: 'quinta, 27/11, às 14h30', primeiroNome: 'Maria', podeCancelar: true },
+    { situacao: 'agendado', quando: 'quinta, 27/11, às 14h50', primeiroNome: 'João', podeCancelar: true },
+  ];
+  const [c] = await respostaAg('consultar', { ok: true, ...lista[0], quantos: 2, lista });
+  assert.equal(c.resposta, LISTA); assert.equal(c.evento, 'consulta');
+  const [v] = await respostaAg('cancelar', { ok: false, motivo: 'varios', quantos: 2, lista });
+  assert.equal(v.resposta, LISTA); assert.equal(v.evento, 'agendamento_varios');
+  const [tres] = await respostaAg('consultar', { ok: true, ...lista[0], quantos: 3, lista: [...lista, { ...lista[1], primeiroNome: '', quando: 'sexta, 28/11, às 9h' }] });
+  assert.match(tres.resposta, /^Neste celular há 3 horários marcados:\n[\s\S]*\n\*3\.\* \*sexta, 28\/11, às 9h\*\nPara cancelar um deles, responda \*CANCELAR\* e o número \(por exemplo, \*CANCELAR 1\*\)\.$/);
+});
+await caso('A resposta da consulta e o CANCELAR seguinte se entendem (um horário, a lista e o item sem nome)', async () => {
+  // O que a function devolve vira texto; o texto, guardado na conversa, vira o alvo do cancelamento.
+  const [um] = await respostaAg('consultar', { ok: true, situacao: 'agendado', quando: 'terça, 05/01, às 9h', primeiroNome: 'José', quantos: 1 });
+  const r = await preparar(['cancelar'], { historico: consultou(um.resposta) });
+  assert.deepEqual([r.acao, r.quando, r.nome], ['cancelar', 'terça, 05/01, às 9h', 'José']);
+  const lista = [{ quando: 'terça, 05/01, às 9h', primeiroNome: 'José' }, { quando: 'quarta, 06/01, às 15h40', primeiroNome: '' }];
+  const [varios] = await respostaAg('consultar', { ok: true, situacao: 'agendado', ...lista[0], quantos: 2, lista });
+  const dois = await preparar(['cancelar 2'], { historico: consultou(varios.resposta) });
+  assert.deepEqual([dois.acao, dois.quando, dois.nome], ['cancelar', 'quarta, 06/01, às 15h40', '']);
+  const so = await preparar(['2'], { historico: consultou(varios.resposta) });
+  assert.equal(so.resposta, 'Para cancelar o horário de *quarta, 06/01, às 15h40*, responda *CANCELAR*.');
+  const depois = await preparar(['sim'], { historico: [...consultou(varios.resposta, 8), fala('user', '2', 3), fala('assistant', so.resposta, 2)] });
+  assert.deepEqual([depois.acao, depois.quando, depois.nome], ['cancelar', 'quarta, 06/01, às 15h40', '']);
+});
+await caso('O pedido à function leva o celular e o horário apontado, sem código', async () => {
+  const no = fluxo.nodes.find((x) => x.name === 'Agendamento pelo celular');
+  assert.ok(no, 'no do pedido nao encontrado');
+  const expr = no.parameters.jsonBody.replace(/^=\{\{\s*/, '').replace(/\s*\}\}$/, '');
+  const corpo = (preparado) => JSON.parse(new Function('$', `return (${expr});`)((nome) => ({ first: () => ({ json: nome === 'Telefone' ? { telefone: '5535999990000' } : preparado }) })));
+  assert.deepEqual(corpo({ acao: 'consultar', quando: '', nome: '' }), { acao: 'consultar', telefone: '5535999990000', quando: '', nome: '' });
+  assert.deepEqual(corpo({ acao: 'cancelar', quando: 'quinta, 27/11, às 14h50', nome: 'João' }), { acao: 'cancelar', telefone: '5535999990000', quando: 'quinta, 27/11, às 14h50', nome: 'João' });
+  assert.deepEqual(destinos('Caminho', 2), ['Agendamento pelo celular']);
+  assert.deepEqual(destinos('Agendamento pelo celular'), ['Resposta do agendamento']);
+  assert.ok(!fluxo.nodes.some((x) => x.name === 'Agendamento pelo protocolo'));
 });
 
 // ---------- Eventos
 await caso('Eventos: resposta, caminho e falhas, sem texto nem telefone', async () => {
   const r = await rodar('Eventos', { nos: {
-    'Preparar Cidinho': [{ eventos: ['protocolo_consulta'] }],
+    'Preparar Cidinho': [{ eventos: ['pedido_consulta'] }],
     'Hash do telefone': [{ telefoneHash: 'abcdef0123456789' }],
     'Enviar resposta do Cidinho': [{ error: { message: 'x' } }],
     'Resposta do agendamento': [{ evento: 'consulta' }],
   } });
-  assert.deepEqual(r.map((x) => x.tipo), ['resposta', 'protocolo_consulta', 'falha_envio', 'consulta']);
+  assert.deepEqual(r.map((x) => x.tipo), ['resposta', 'pedido_consulta', 'falha_envio', 'consulta']);
   assert.ok(r.every((x) => x.pessoa === 'abcdef0123' && /^\d{4}-\d{2}-\d{2}$/.test(x.dia)));
 });
 await caso('Eventos: silêncio não conta como resposta', async () => {

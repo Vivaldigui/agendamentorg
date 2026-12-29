@@ -79,7 +79,8 @@ test("mensagens curtas: nome, data, nada de CPF nem nascimento", () => {
   }
   const confirmacao = montarMensagem("confirmacao", AG);
   assert.match(confirmacao, /^✅ \*Maria, seu RG está agendado: sexta, 20\/11, às 9h30\*/);
-  assert.match(confirmacao, /Código: CIN-ABC123/);
+  // O codigo saiu da confirmacao em 28/12/2026: as pessoas achavam que tinham de leva-lo no dia.
+  assert.doesNotMatch(confirmacao, /Código|CIN-/);
   assert.match(confirmacao, /\*Certidão\* original, digital ou autenticada \(nascimento ou casamento\)/);
   assert.match(confirmacao, /Número do CPF/);
   assert.match(confirmacao, /Comprovante de endereço/);
@@ -562,7 +563,7 @@ test("variacoes: a variante 0 e o texto de referencia e as outras mudam a primei
       assert.match(t, /9h30/);
       assert.equal((t.match(/https?:\/\//g) || []).length, 1);
     }
-    assert.match(montarMensagem("confirmacao", AG, { variante: v }), /sexta, 20\/11, às 9h30\*\n.*\nCódigo: CIN-ABC123/);
+    assert.match(montarMensagem("confirmacao", AG, { variante: v }), /sexta, 20\/11, às 9h30\*\n📍 .*\n\nLeve:/);
   }
   assert.equal(varianteDaChave("x"), varianteDaChave("x"), "mesma chave, mesmo texto");
 });

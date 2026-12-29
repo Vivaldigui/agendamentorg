@@ -82,10 +82,10 @@
       "conferido_em": "2026-12-23"
     },
     "consulta_cancelamento_dados": {
-      "valor": "CPF, data de nascimento e código CIN- do comprovante; o telefone não serve no lugar do código",
+      "valor": "CPF, data de nascimento e o celular informado ao marcar; o agendamento não tem código (o código CIN- deixou de ser usado em 28/12/2026, por decisão do responsável)",
       "status": "verificado",
-      "fonte": "public/index.html",
-      "conferido_em": "2026-12-23"
+      "fonte": "public/index.html; functions/index.js (validarFatorExtra)",
+      "conferido_em": "2026-12-29"
     },
     "bloqueio_falta": {
       "valor": "a falta sem cancelamento ou aviso prévio bloqueia novo agendamento por 2 meses (eram 6 até 23/12/2026); quem precisar do RG antes pode ir até a Secretaria de Desenvolvimento Econômico de Itanhandu, que também faz RG: Rua Nicolau Scarpa, 332, Centro, das 8h às 17h, telefone (35) 3361-4523; quem precisar de revisão deve procurar a Câmara pelo WhatsApp (35) 3504-0397",
@@ -99,11 +99,11 @@
       "fonte": "informação operacional fornecida para revisão editorial",
       "conferido_em": "2026-09-11"
     },
-    "orientacao_perdeu_codigo": {
-      "valor": "o código está na confirmação enviada pelo WhatsApp (35) 98421-5361 e, no aparelho em que o agendamento foi feito, na opção de consultar do site; se não encontrar, solicitar ajuda pelo WhatsApp (35) 3504-0397",
+    "orientacao_celular_esquecido": {
+      "valor": "o celular informado ao marcar é o que recebeu a confirmação pelo WhatsApp (35) 98421-5361 e aparece no comprovante em PDF ou impresso; se não encontrar, solicitar ajuda pelo WhatsApp (35) 3504-0397",
       "status": "verificado",
       "fonte": "functions/whatsapp-cin.js; public/index.html; informação operacional fornecida para revisão editorial",
-      "conferido_em": "2026-12-23"
+      "conferido_em": "2026-12-29"
     },
     "antecedencia_atendimento": {
       "valor": "chegar 5 minutos antes do horário marcado",

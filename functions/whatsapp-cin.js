@@ -205,7 +205,6 @@ function montarMensagem(tipo, dados, extras = {}) {
       return linhas(
         `✅ *${comNome(escolher(["Seu RG está agendado", "Seu RG foi agendado", "Agendamento do RG confirmado"], v))}: ${quando}*`,
         `📍 Câmara de Itanhandu – ${ENDERECO}`,
-        ...(dados.protocolo ? [`Código: ${dados.protocolo}`] : []),
         "",
         "Leve:",
         "• *Certidão* original, digital ou autenticada (nascimento ou casamento)",

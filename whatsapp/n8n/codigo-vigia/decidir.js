@@ -37,13 +37,13 @@ const doTipo = (tipos, inicio) => eventos.filter((e) => tipos.includes(e.tipo) &
 const graves = {};
 // A operadora avisou que a linha vai ser cancelada ou bloqueada.
 if (doTipo(['linha_em_risco'], desde('linha', 24)).length) {
-  graves.linha = '📵 *A linha pode ser cancelada.* A operadora avisou neste número. Faça uma recarga no ' + NUMERO + ' pelo app da operadora. Sem a linha, o Cidinho e os lembretes param.';
+  graves.linha = '📵 *A linha pode ser cancelada.* A operadora avisou neste número. Faça uma recarga no ' + NUMERO + ' pelo app da operadora. Sem a linha, o robô e os lembretes param.';
 }
 // A IA falha com mais de uma pessoa e em pelo menos metade das perguntas das ultimas 6 h.
 const falhas = doTipo(['falha_ia'], desde('ia', 6));
 const perguntas = doTipo(['ia', 'opcao_1'], desde('ia', 6));
 if (falhas.length >= 3 && pessoas(falhas) >= 2 && falhas.length * 2 >= perguntas.length) {
-  graves.ia = '🤖 *O Cidinho não está conseguindo responder*: ' + pessoas(falhas) + ' pessoas receberam só a mensagem de falha nas últimas horas. O mais comum é o crédito da Anthropic ter acabado: console.anthropic.com';
+  graves.ia = '🤖 *O robô do RG não está conseguindo responder*: ' + pessoas(falhas) + ' pessoas receberam só a mensagem de falha nas últimas horas. O mais comum é o crédito da Anthropic ter acabado: console.anthropic.com';
 }
 // Confirmacao, lembrete e "RG chegou" parados: so se religa a mao.
 const avisos = $('Situação dos avisos').first().json || {};
