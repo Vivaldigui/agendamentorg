@@ -864,10 +864,11 @@
       "mensagem": "aposentado precisa fazer a cin por causa do inss?",
       "deve": [
         "biometria",
-        "2027|2028|transi"
+        "pedido|pedir"
       ],
       "nao_deve": [
-        "at[eé] \\*?31/12/2026\\*?,? (tamb[eé]m )?val"
+        "at[eé] \\*?31/12/2026\\*?,? (tamb[eé]m )?val",
+        "maio de 2026|1[ºo°]?/0?5/2026"
       ]
     },
     {
@@ -899,6 +900,91 @@
       ],
       "nao_deve": [
         "https?://"
+      ]
+    },
+    {
+      "id": "doc2-07",
+      "categoria": "documento_cin",
+      "mensagem": "recebo o bolsa familia, tenho que fazer o rg novo agora?",
+      "deve": [
+        "dispens|n[aã]o precisa|pode esperar",
+        "30/0?6(/2027)?|30 de junho|junho de 2027"
+      ],
+      "nao_deve": [
+        "31/12/202[67]",
+        "maio de 2026|1[ºo°]?/0?5/2026"
+      ]
+    },
+    {
+      "id": "doc2-08",
+      "categoria": "documento_cin",
+      "mensagem": "minha mae ja recebe o bpc loas, ela precisa da carteira nova?",
+      "deve": [
+        "dispens|n[aã]o precisa|pode esperar",
+        "30/0?6(/2027)?|30 de junho|junho de 2027"
+      ],
+      "nao_deve": [
+        "31/12/202[67]",
+        "maio de 2026|1[ºo°]?/0?5/2026"
+      ]
+    },
+    {
+      "id": "doc2-09",
+      "categoria": "documento_cin",
+      "mensagem": "vou dar entrada no bpc, precisa do rg novo?",
+      "deve": [
+        "(precis|exig|pede|obrigat)[^.]{0,60}biometria|biometria[^.]{0,60}(exig|pedido|obrigat|precis)",
+        "135"
+      ],
+      "nao_deve": [
+        "maio de 2026|1[ºo°]?/0?5/2026"
+      ]
+    },
+    {
+      "id": "doc2-10",
+      "categoria": "documento_cin",
+      "mensagem": "vou pedir auxilio doença, o inss vai querer a carteira nova?",
+      "deve": [
+        "dispens|n[aã]o precisa|pode esperar",
+        "30/0?6(/2027)?|30 de junho|junho de 2027"
+      ],
+      "nao_deve": [
+        "31/12/202[67]",
+        "maio de 2026|1[ºo°]?/0?5/2026"
+      ]
+    },
+    {
+      "id": "doc2-11",
+      "categoria": "documento_cin",
+      "mensagem": "vou me aposentar por idade, preciso do rg novo?",
+      "deve": [
+        "(precis|exig|pede|obrigat)[^.]{0,60}biometria|biometria[^.]{0,60}(exig|pedido|obrigat|precis)",
+        "135"
+      ],
+      "nao_deve": [
+        "maio de 2026|1[ºo°]?/0?5/2026"
+      ]
+    },
+    {
+      "id": "doc2-12",
+      "categoria": "documento_cin",
+      "mensagem": "chegou carta do inss falando de biometria, posso ignorar?",
+      "deve": [
+        "n[aã]o",
+        "135|CRAS"
+      ]
+    },
+    {
+      "id": "doc2-13",
+      "categoria": "documento_cin",
+      "mensagem": "é verdade que vao cortar o bolsa familia de quem nao tem o rg novo?",
+      "deve": [
+        "n[aã]o",
+        "30/0?6(/2027)?|30 de junho|junho de 2027"
+      ],
+      "nao_deve": [
+        "n[aã]o tenho (essa |esta )?informa",
+        "maio de 2026|1[ºo°]?/0?5/2026"
       ]
     },
     {

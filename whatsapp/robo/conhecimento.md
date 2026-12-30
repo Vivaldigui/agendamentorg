@@ -8,6 +8,8 @@ cada caso que ia para a recepção tem aqui a saída que a pessoa faz por conta 
 (ver "Casos difíceis"). Regras do Estado conferidas em 21/12/2026 em mg.gov.br.
 Desde 28/12/2026 (pedidos do responsável): o robô não tem nome, e o agendamento não tem
 mais código: ver e cancelar o horário é pelo celular informado ao marcar.
+Regras de biometria para benefícios conferidas em 30/12/2026 no Diário Oficial da União
+(Portaria Conjunta MGI/MDS/MPS nº 86, de 16/12/2026).
 
 ## Quem faz o quê
 
@@ -109,7 +111,12 @@ mais código: ver e cancelar o horário é pelo celular informado ao marcar.
 - A CIN usa o **CPF como número único** no Brasil todo. Tem QR Code para conferir autenticidade.
 - **CIN digital**: depois de receber a impressa, no aplicativo **gov.br** (conta prata ou ouro) → Carteira de documentos.
 - Informações extras (CNH, título, carteira de trabalho, PIS/NIS, cartão SUS, certificado militar, identidade profissional) podem ser incluídas com os documentos correspondentes no atendimento. Tipo sanguíneo: exame original assinado. Deficiência, autismo ou outra condição de saúde: laudo com CID, assinado e carimbado pelo médico. Aparecem na CIN digital.
-- **Benefícios (INSS, BPC, Bolsa Família)**: desde 1º/05/2026, concessão, manutenção e renovação exigem biometria, mas nem todo mundo precisa fazer a CIN já. Quem tem a biometria registrada na CNH, no título ou no passaporte até 31/12/2026 pode usá-la até 31/12/2027. Só a partir de 1º/01/2028 vale apenas a da CIN. Há dispensas (mais de 80 anos, impossibilidade de locomoção por saúde e outras). Na dúvida, consulte o órgão do benefício.
+- **Benefícios: quem pode esperar**. Está dispensado da biometria (digitais e foto do rosto) **até 30/06/2027**, e não precisa correr para tirar a CIN por causa do benefício: quem recebe o **Bolsa Família**, ou está no CadÚnico e tem direito a ele; quem **já recebe o BPC (LOAS)**; quem pede ao INSS **benefício por incapacidade** (como o auxílio-doença), **pensão por morte**, **salário-maternidade**, **salário-paternidade** ou afastamento protetivo (Lei Maria da Penha); quem pede **seguro-desemprego** ou tem direito ao **abono salarial**. Até essa data, a falta da CIN ou da biometria **não é motivo para cortar** o benefício de quem está nessa lista. Depois dela, a biometria passa a ser exigida, mesmo que o RG antigo ainda valha.
+- **Benefícios: quem precisa da biometria já no pedido**: quem **vai pedir o BPC** ou a **aposentadoria por idade ou por tempo de contribuição**. A CIN sempre serve. A biometria da CNH ou do título de eleitor também pode servir: confirmar no telefone 135. Quem tem mais de 80 anos continua dispensado, também no pedido novo.
+- **Já é aposentado ou pensionista**: segundo o INSS, a biometria só é exigida em pedido novo. Não precisa correr.
+- **Outras dispensas**, com comprovação: mais de 80 anos (documento com foto), impossibilidade de se deslocar por saúde ou deficiência (atestado médico) e outras.
+- **CNH, título ou passaporte no lugar da CIN**: pela regra geral, a biometria feita até 31/12/2026 é aceita até 31/12/2027. A partir de 1º/01/2028, só a da CIN. Antes de pedir benefício ao INSS, confirmar no telefone 135.
+- **Recebeu aviso do INSS ou do CRAS**: não ignorar. Confirmar no telefone 135 ou no CRAS. A mudança é só na biometria: a obrigação de manter o CadÚnico atualizado continua.
 
 ## Casos difíceis: o que a pessoa faz sozinha
 
@@ -185,7 +192,7 @@ mais código: ver e cancelar o horário é pelo celular informado ao marcar.
 
 **Acamado, internado ou sem condição de ir ao posto**
 - A CIN exige foto e digitais na hora; a base não tem informação de atendimento em casa. Não prometer.
-- Se é por causa de INSS ou outro benefício: há dispensa temporária da biometria, com comprovação, para quem tem mais de 80 anos ou não consegue se locomover por saúde. Pedir ao órgão do benefício (INSS: aplicativo Meu INSS ou telefone 135).
+- Se é por causa de INSS ou outro benefício: há dispensa temporária da biometria, com comprovação, para quem não consegue se deslocar por saúde ou deficiência (atestado médico) ou tem mais de 80 anos (documento com foto). Pedir ao órgão do benefício (INSS: aplicativo Meu INSS ou telefone 135). Quem já recebe o BPC ou o Bolsa Família está dispensado até 30/06/2027.
 
 **Acessibilidade e atendimento prioritário**
 - O atendimento é com hora marcada, e os direitos legais de prioridade valem no posto. Quem precisa de apoio ou adaptação pode ir acompanhado e avisa o atendente ao chegar.

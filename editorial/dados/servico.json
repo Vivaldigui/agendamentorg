@@ -354,10 +354,11 @@
       "responsavel": "Prefeituras vizinhas"
     },
     "beneficios_prazos": {
-      "valor": "desde 1º de maio de 2026, concessão, manutenção e renovação de benefícios sociais dependem de cadastro biométrico; até 31 de dezembro de 2026, valem biometrias da CIN, CNH, título de eleitor ou passaporte; até 31 de dezembro de 2027, continuam válidas biometrias desses três documentos registradas até 31 de dezembro de 2026; a partir de 1º de janeiro de 2028, somente a biometria da CIN será aceita, com dispensas temporárias previstas pelo Governo Federal",
+      "valor": "até 30 de junho de 2027, estão dispensados da biometria: quem recebe o Bolsa Família ou está no CadÚnico e tem direito a ele; quem já recebe o BPC; quem pede ao INSS benefício por incapacidade, pensão por morte, salário-maternidade, salário-paternidade ou afastamento protetivo (Lei Maria da Penha); e quem pede seguro-desemprego ou tem direito ao abono salarial; a dispensa não vale para pedido novo de BPC e não inclui a aposentadoria por idade ou por tempo de contribuição; para quem já é aposentado ou pensionista, o INSS só exige a biometria em pedido novo; a biometria da CIN serve sempre; a da CNH, do título de eleitor ou do passaporte é aceita até 31 de dezembro de 2027, se feita até 31 de dezembro de 2026; a partir de 1º de janeiro de 2028, só a da CIN será aceita",
       "status": "verificado",
-      "fonte": "gov.br/governodigital/pt-br/identidade/cin/faq_biometria; Lei 15.077/2024; Decreto 12.561/2025",
-      "conferido_em": "2026-09-11"
+      "fonte": "Portaria Conjunta MGI/MDS/MPS 86/2026 (DOU 29/12/2026); Portaria DIRBEN/INSS 1.347/2026 (DOU 22/06/2026); Portaria SGD/MGI 2.907/2026 (DOU 06/04/2026); Portaria Conjunta MDS/INSS 36/2026 (DOU 11/02/2026); Decreto 12.561/2025; Lei 15.077/2024",
+      "conferido_em": "2026-12-30",
+      "nota": "Em 30/12/2026, a página gov.br/governodigital/pt-br/identidade/cin/faq_biometria mostrava datas maiores para CNH, título e passaporte (biometria feita até 30/06/2027, aceita até 30/06/2028), sem citar a norma. No Diário Oficial só foi achada a Portaria SGD/MGI 2.907/2026, com as datas usadas aqui. Se sair norma nova, trocar aqui, na página beneficios-sociais e em whatsapp/robo/conhecimento.md. A Portaria MDS/INSS 36/2026 pede, no pedido novo de BPC, biometria da CNH, do título ou do passaporte feita até 30/04/2026."
     },
     "correcao_prazo": {
       "valor": null,
